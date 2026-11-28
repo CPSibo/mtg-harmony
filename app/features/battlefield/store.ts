@@ -11,7 +11,12 @@ import {
   watch,
 } from 'vue';
 import { isCounter, type ModifierKey } from '~/types/MtgConcepts';
-import type { Battlefield, BoardCard, BoardCardStack } from '~/types/PlayArea';
+import type {
+  Battlefield,
+  BoardCard,
+  BoardCardStack,
+  PtValue,
+} from '~/types/PlayArea';
 import type { ScryfallCard } from '~/types/Scryfall';
 import { randomUUID } from '~/utils/randomUUID';
 import type { ElementSize, Position } from '@vueuse/core';
@@ -23,6 +28,7 @@ import {
   readSavedCard,
 } from './boardCard';
 import { findMeldPartner } from './meld';
+import { startingPt, stepPt } from './customPt';
 import {
   arrangeInGrid,
   arrangeToFit,
@@ -763,6 +769,40 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   }
 
   /**
+   * Turns custom P/T on, at the card's printed power and toughness (1/1
+   * without them), or off.
+   */
+  function toggleCustomPt(card: BoardCard) {
+    card.customPt = card.customPt ? undefined : startingPt(card);
+  }
+
+  /**
+   * Moves a card's custom power, toughness or both by `delta`. X and * stay
+   * as they are, and a card without custom P/T is left alone.
+   */
+  function stepCustomPt(
+    card: BoardCard,
+    part: 'power' | 'toughness' | 'both',
+    delta: number,
+  ) {
+    const pt = card.customPt;
+    if (!pt) return;
+    card.customPt = {
+      power: part === 'toughness' ? pt.power : stepPt(pt.power, delta),
+      toughness: part === 'power' ? pt.toughness : stepPt(pt.toughness, delta),
+    };
+  }
+
+  /** Sets a card's custom power or toughness. */
+  function setCustomPt(
+    card: BoardCard,
+    part: 'power' | 'toughness',
+    value: PtValue,
+  ) {
+    if (card.customPt) card.customPt = { ...card.customPt, [part]: value };
+  }
+
+  /**
    * Shows `card` as another printing of itself (#114): its Scryfall data,
    * image and link change; its ID, stack and state stay. Not logged, like
    * tapping: later events snapshot the new art, and past ones keep the old.
@@ -1141,6 +1181,9 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     toggleShownAs,
     toggleTurned,
     setFaceNumber,
+    toggleCustomPt,
+    stepCustomPt,
+    setCustomPt,
     setModifierCount,
     clearModifiers,
     changeModifier,

@@ -444,6 +444,74 @@ describe('battlefield store', () => {
       expect(card.faceNumber).toBe(3);
     });
 
+    describe('custom P/T', () => {
+      function creature(power?: string, toughness?: string) {
+        const board = useBattlefieldStore();
+        const card = makeCard();
+        card.scryfallInfo = { ...card.scryfallInfo, power, toughness };
+        putOnBoard(board, card);
+        return { board, card: board.stacks[0]!.primary };
+      }
+
+      it('turns on at the printed power and toughness, and off again', () => {
+        const { board, card } = creature('2', '3');
+
+        board.toggleCustomPt(card);
+        expect(card.customPt).toEqual({ power: 2, toughness: 3 });
+
+        board.toggleCustomPt(card);
+        expect(card.customPt).toBeUndefined();
+      });
+
+      it('starts at 1/1 on a card without power and toughness', () => {
+        const { board, card } = creature();
+
+        board.toggleCustomPt(card);
+
+        expect(card.customPt).toEqual({ power: 1, toughness: 1 });
+      });
+
+      it('steps power, toughness or both', () => {
+        const { board, card } = creature('2', '3');
+        board.toggleCustomPt(card);
+
+        board.stepCustomPt(card, 'power', 1);
+        expect(card.customPt).toEqual({ power: 3, toughness: 3 });
+        board.stepCustomPt(card, 'toughness', -4);
+        expect(card.customPt).toEqual({ power: 3, toughness: -1 });
+        board.stepCustomPt(card, 'both', -1);
+        expect(card.customPt).toEqual({ power: 2, toughness: -2 });
+      });
+
+      it('steps only the numbers, leaving X and *', () => {
+        const { board, card } = creature('*', '2');
+        board.toggleCustomPt(card);
+
+        board.stepCustomPt(card, 'power', 1);
+        expect(card.customPt).toEqual({ power: '*', toughness: 2 });
+        board.stepCustomPt(card, 'both', 1);
+        expect(card.customPt).toEqual({ power: '*', toughness: 3 });
+      });
+
+      it('does nothing to a card without custom P/T', () => {
+        const { board, card } = creature('2', '3');
+
+        board.stepCustomPt(card, 'both', 1);
+
+        expect(card.customPt).toBeUndefined();
+      });
+
+      it('sets either value', () => {
+        const { board, card } = creature('2', '3');
+        board.toggleCustomPt(card);
+
+        board.setCustomPt(card, 'power', 'X');
+        board.setCustomPt(card, 'toughness', -5);
+
+        expect(card.customPt).toEqual({ power: 'X', toughness: -5 });
+      });
+    });
+
     it('swaps a card to another printing, keeping its state (#114)', async () => {
       const board = useBattlefieldStore();
       const log = useEventLogStore();
@@ -671,6 +739,19 @@ describe('battlefield store', () => {
         expect([...loaded.attachments][0]!.stack).toBe(loaded);
       });
 
+      it('keeps a valid custom P/T and drops a malformed one', () => {
+        quietWarnings();
+        const kept = savedStack('Kept', 0);
+        kept.primary.customPt = { power: 'X', toughness: -2 };
+        const dropped = savedStack('Dropped', 1);
+        dropped.primary.customPt = { power: 1.5, toughness: 2 } as never;
+        saveBoard([kept, dropped]);
+
+        const [a, b] = useBattlefieldStore().stacks;
+        expect(a!.primary.customPt).toEqual({ power: 'X', toughness: -2 });
+        expect(b!.primary.customPt).toBeUndefined();
+      });
+
       it("drops counters it doesn't know and keeps the card", () => {
         quietWarnings();
         const stack = savedStack('Host', 0);
@@ -754,6 +835,25 @@ describe('copying cards', () => {
     expect(copy.primary.modifiers.size).toBe(0);
     expect(copy.attachments.size).toBe(0);
     expect(copy.unders.size).toBe(0);
+  });
+
+  it('keeps custom P/T in every kind of copy', () => {
+    const { board, host } = decoratedHost();
+    host.primary.customPt = { power: 4, toughness: '*' };
+    const aura = [...host.attachments][0]!;
+    aura.customPt = { power: 1, toughness: 1 };
+
+    for (const mode of ['card', 'counters', 'stack'] as const) {
+      const copy = board.copyCard(host.primary, mode);
+      expect(copy.primary.customPt).toEqual({ power: 4, toughness: '*' });
+      // Its own, not shared with the source.
+      expect(copy.primary.customPt).not.toBe(host.primary.customPt);
+    }
+    const whole = board.copyCard(host.primary, 'stack');
+    expect([...whole.attachments][0]!.customPt).toEqual({
+      power: 1,
+      toughness: 1,
+    });
   });
 
   it('copies the card with its own counters, face number and tapped state', () => {

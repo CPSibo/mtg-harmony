@@ -205,7 +205,7 @@ value, version)`), and `load(key, version)` ignores, with a warning, a save of a
   a position, a valid primary card and `Set`s of attachments and unders; a card needs an ID, Scryfall data with
   an ID and name that `cardData()` can trim, `tapped`, `faceNumber` and a `Map` of modifiers. A malformed stack
   or primary card drops the stack; a malformed attachment, under or On-deck card drops just that card; an unknown
-  modifier key drops just that modifier. Each drop is logged with `console.warn`. Event log entries need an ID,
+  modifier key drops just that modifier, and a malformed custom P/T just itself. Each drop is logged with `console.warn`. Event log entries need an ID,
   time, game ID and known type. Settings are checked value by value.
 - **If the app still can't start**, `main.ts`'s `errorHandler` catches the error and `startupRecovery.ts` covers
   the page with what went wrong, **Reload** and **Reset app data** (deletes every `mtg-harmony_*` key and the
@@ -378,6 +378,13 @@ The model is in `types/PlayArea.ts`; the terms are defined in [domain.md](domain
 - `modifiers` maps a modifier's `key` to its count (above 0). Names and mana-font classes are looked up in
   `MODIFIERS` (`types/MtgConcepts.ts`), so they can change without touching saved cards; keys never change once
   shipped. `setModifierCount` and `clearModifiers` change them.
+- `customPt` is power and toughness set by hand (`features/battlefield/customPt.ts`), unset for none. Each is a
+  whole number or `X`, `x` or `*`. **Custom P/T** in card details turns it on at the shown face's printed P/T
+  (fractions rounded, values like `1+*` read as `*`), or 1/1 for a card without one. `CustomPtBox.vue` draws it
+  as a pill over the card's printed P/T box, turning with the card. With a mouse, a click on either number adds
+  one and a right-click takes one away; the slash changes both; X and * don't step. On touch the pill is one
+  button that opens `CustomPtModal.vue` (loaded on first use), which card details' pencil opens too. The board
+  hosts the window and hands out `EDIT_CUSTOM_PT` to open it.
 
 Rules the battlefield store enforces:
 
@@ -421,7 +428,8 @@ Rules the battlefield store enforces:
   open again. Reduced motion skips the flip and closes at once.
 - `copyCard(card, mode)` puts a copy in a new stack, 40 px down and right of the source, in front. `card` copies
   the card fresh, `counters` keeps its counters, face number and tapped state, and `stack` copies its whole stack
-  (primary, attachments and unders, each with its state). Every copied card gets a new ID.
+  (primary, attachments and unders, each with its state). Every copied card gets a new ID. Custom P/T is kept in
+  all three.
 - **Swap art** in card details (#114, `features/swapArt`, loaded on first use) lists the card's printings newest
   first (`order=released&dir=desc`), 24 per page; `unique=prints` already folds foil and non-foil into one entry.
   The set box filters on Scryfall (`e:<code>`, debounced 500 ms). Scryfall sends 175 per request, and the next
