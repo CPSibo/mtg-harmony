@@ -170,7 +170,7 @@
         <UFieldGroup class="w-full">
           <UButton
             icon="i-lucide-swords"
-            :color="card.customPt ? 'primary' : 'neutral'"
+            :color="card.customPt ? 'secondary' : 'neutral'"
             variant="soft"
             size="xl"
             class="flex-1"
@@ -182,7 +182,7 @@
           <UButton
             v-if="card.customPt"
             icon="i-lucide-pencil"
-            color="secondary"
+            color="primary"
             variant="soft"
             size="xl"
             aria-label="Set power and toughness"
