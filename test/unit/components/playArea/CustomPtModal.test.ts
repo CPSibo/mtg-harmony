@@ -76,11 +76,30 @@ describe('CustomPtModal', () => {
     expect(card.customPt).toEqual({ power: 'X', toughness: '*' });
   });
 
+  it('goes back to the printed number when X or * is pressed again', async () => {
+    const card = await openFor();
+    button('Set power to X').click();
+    button('Set toughness to *').click();
+
+    button('Set power to X').click();
+    button('Set toughness to *').click();
+
+    expect(card.customPt).toEqual({ power: 2, toughness: 3 });
+  });
+
+  it('goes back to 1 when the printed value is not a number', async () => {
+    const card = await openFor('*');
+
+    button('Set power to *').click();
+
+    expect(card.customPt).toEqual({ power: 1, toughness: 3 });
+  });
+
   it('turns custom P/T off once it has closed', async () => {
     const card = await openFor();
     const { wrapper } = card;
 
-    button('Turn off custom P/T').click();
+    button('Turn off').click();
     await nextTick();
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
 

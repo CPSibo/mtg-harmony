@@ -152,22 +152,25 @@ function partTitle(part: 'power' | 'toughness', value: PtValue) {
   }
 }
 
-/* Ghost-like: a faint dark circle so it reads on any art. */
+/* Quieter than the pill, but solid enough to see on light art: a dark
+   bordered circle as tall as the pill. */
 .custom-pt-edit {
+  height: 100%;
+  aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.15em;
+  font-size: 0.8em;
   cursor: pointer;
   color: white;
-  background: rgb(0 0 0 / 35%);
+  background: color-mix(in oklab, var(--color-zinc-900) 88%, transparent);
+  border: calc(var(--scaled-short) * 0.008) solid var(--color-zinc-400);
   border-radius: 999px;
-  opacity: 0.8;
+  box-shadow: 0 0.05em 0.15em rgb(0 0 0 / 50%);
 
   &:hover {
-    opacity: 1;
     color: var(--ui-primary);
-    background: rgb(0 0 0 / 60%);
+    border-color: var(--ui-primary);
   }
 }
 

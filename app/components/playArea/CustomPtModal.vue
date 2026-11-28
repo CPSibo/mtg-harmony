@@ -69,7 +69,8 @@
             size="xl"
             class="w-10 justify-center"
             :aria-label="`Set ${part} to ${letter}`"
-            @click="set(part, letter)"
+            :aria-pressed="card.customPt[part] === letter"
+            @click="toggleLetter(card, part, letter)"
           >
             {{ letter }}
           </UButton>
@@ -106,7 +107,7 @@
         size="xl"
         @click="turnOff"
       >
-        Turn off custom P/T
+        Turn off
       </UButton>
       <UButton
         color="primary"
@@ -126,7 +127,7 @@ import UModal from '@nuxt/ui/components/Modal.vue';
 import { reactive } from 'vue';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import { useBattlefieldStore } from '~/features/battlefield';
-import { parsePtInput } from '~/features/battlefield/customPt';
+import { parsePtInput, printedNumber } from '~/features/battlefield/customPt';
 import type { BoardCard, PtValue } from '~/types/PlayArea';
 
 const open = defineModel<boolean>('open', { default: false });
@@ -160,9 +161,15 @@ function type(part: Part, text: string) {
     battlefield.setCustomPt(props.card, part, value);
 }
 
-function set(part: Part, value: PtValue) {
+/**
+ * Sets `part` to X or *, or, when it already is, back to a number: the card's
+ * printed one, else 1.
+ */
+function toggleLetter(card: BoardCard, part: Part, letter: PtValue) {
   texts[part] = undefined;
-  if (props.card) battlefield.setCustomPt(props.card, part, value);
+  const value =
+    card.customPt?.[part] === letter ? printedNumber(card, part) : letter;
+  battlefield.setCustomPt(card, part, value);
 }
 
 // The card to turn custom P/T off for once the window has closed.

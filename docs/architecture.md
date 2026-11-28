@@ -384,8 +384,8 @@ The model is in `types/PlayArea.ts`; the terms are defined in [domain.md](domain
   `CustomPtModal.vue` (loaded on first use) to set them. `CustomPtBox.vue` draws it as a pill over the card's
   printed P/T box, turning with the card, with a pencil to its left that opens the window. With a mouse, a click
   on either number adds one and a right-click takes one away; the slash changes both; X and * don't step. On
-  touch the pill is one button that opens the window. The window has −/+, X and * for each value, −1/−1 and
-  +1/+1, and turns custom P/T off. The board hosts it and hands out `EDIT_CUSTOM_PT` to open it.
+  touch the pill is one button that opens the window. The window has −/+, X and * for each value (X or * again
+  goes back to the printed number, else 1), −1/−1 and +1/+1, and turns custom P/T off. The board hosts it and hands out `EDIT_CUSTOM_PT` to open it.
 
 Rules the battlefield store enforces:
 

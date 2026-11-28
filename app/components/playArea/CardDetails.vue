@@ -177,12 +177,12 @@
             :aria-pressed="!!card.customPt"
             @click="toggleCustomPt"
           >
-            Custom P/T
+            {{ card.customPt ? 'Turn off P/T' : 'Custom P/T' }}
           </UButton>
           <UButton
             v-if="card.customPt"
             icon="i-lucide-pencil"
-            color="primary"
+            color="secondary"
             variant="soft"
             size="xl"
             aria-label="Set power and toughness"

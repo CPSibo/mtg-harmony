@@ -3,6 +3,7 @@ import {
   isPtValue,
   parsePt,
   parsePtInput,
+  printedNumber,
   startingPt,
   stepPt,
 } from '~/features/battlefield/customPt';
@@ -93,6 +94,15 @@ describe('isPtValue', () => {
   it('refuses everything else', () => {
     for (const v of [1.5, NaN, Infinity, '1', '?', null, undefined, {}])
       expect(isPtValue(v)).toBe(false);
+  });
+});
+
+describe('printedNumber', () => {
+  it("is the card's printed number, else 1", () => {
+    const card = withInfo({ power: '*', toughness: '4' });
+    expect(printedNumber(card, 'toughness')).toBe(4);
+    expect(printedNumber(card, 'power')).toBe(1);
+    expect(printedNumber(withInfo({}), 'power')).toBe(1);
   });
 });
 

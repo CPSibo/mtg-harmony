@@ -41,6 +41,18 @@ export function stepPt(value: PtValue, delta: number): PtValue {
 }
 
 /**
+ * A number to go back to from X or *: the card's printed value for `part` when
+ * that's a number, else 1.
+ */
+export function printedNumber(
+  card: BoardCard,
+  part: 'power' | 'toughness',
+): number {
+  const value = startingPt(card)[part];
+  return typeof value === 'number' ? value : 1;
+}
+
+/**
  * Where custom P/T starts: the power and toughness of the face that's up
  * (the first face with them, on a split or adventure card), or 1/1 for a
  * card without them, which is most often what a card that becomes a

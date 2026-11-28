@@ -86,7 +86,7 @@ describe('CardDetails: Custom P/T', () => {
     });
     await flushPromises();
 
-    buttonNamed('Custom P/T').click();
+    buttonNamed('Turn off P/T').click();
     await flushPromises();
 
     expect(card.customPt).toBeUndefined();
