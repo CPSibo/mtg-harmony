@@ -165,6 +165,32 @@
           Counters
         </UButton>
 
+        <!-- Power and toughness set by hand, over the card's own. Clicks on
+             the card's box change them; the pencil sets them in a window. -->
+        <UFieldGroup class="w-full">
+          <UButton
+            icon="i-lucide-swords"
+            :color="card.customPt ? 'secondary' : 'neutral'"
+            variant="soft"
+            size="xl"
+            class="flex-1"
+            :aria-pressed="!!card.customPt"
+            @click="toggleCustomPt"
+          >
+            {{ card.customPt ? 'Turn off P/T' : 'Custom P/T' }}
+          </UButton>
+          <UButton
+            v-if="card.customPt"
+            icon="i-lucide-pencil"
+            color="primary"
+            variant="soft"
+            size="xl"
+            aria-label="Set power and toughness"
+            title="Set power and toughness"
+            @click="editCustomPt"
+          />
+        </UFieldGroup>
+
         <UInputNumber
           :model-value="card.faceNumber"
           :min="0"
@@ -324,6 +350,7 @@
 <script setup lang="ts">
 import UButton from '@nuxt/ui/components/Button.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
+import UFieldGroup from '@nuxt/ui/components/FieldGroup.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import USeparator from '@nuxt/ui/components/Separator.vue';
@@ -338,7 +365,8 @@ import SharedCardText from '~/components/shared/CardText.vue';
 import SharedOracleText from '~/components/shared/OracleText.vue';
 import { useSettingsStore } from '~/stores/settings';
 import { useOnline } from '@vueuse/core';
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, inject, ref } from 'vue';
+import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { useBattlefieldStore, type CopyMode } from '~/features/battlefield';
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import {
@@ -459,6 +487,26 @@ const toggleShownAs = () => {
     asText ? 'i-lucide-text' : 'i-lucide-image',
   );
 };
+
+// Turning it on goes straight to setting the values.
+const toggleCustomPt = () => {
+  const card = props.card;
+  if (!card) return;
+  battlefield.toggleCustomPt(card);
+  actionToast(
+    'card.customPt',
+    `Custom P/T ${card.customPt ? 'on' : 'off'} for ${name(card)}`,
+    'i-lucide-swords',
+  );
+  if (card.customPt) editCustomPt();
+};
+
+const editPt = inject(EDIT_CUSTOM_PT, null);
+function editCustomPt() {
+  if (!props.card || !editPt) return;
+  editPt(props.card);
+  open.value = false;
+}
 
 const copy = (mode: CopyMode) => {
   if (!props.card) return;

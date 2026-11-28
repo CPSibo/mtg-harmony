@@ -1,5 +1,6 @@
 import { pickImageUri } from '~/composables/useScryfall';
 import { isRoom } from '~/features/battlefield/cardFaces';
+import { isPtValue } from '~/features/battlefield/customPt';
 import { isModifierKey, type ModifierKey } from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 import type {
@@ -148,10 +149,12 @@ export function createBoardCard(card: ScryfallCard): BoardCard {
 /**
  * A new instance of `card` with a fresh ID, in no stack. With `keepState`, it
  * keeps the card's own counters, face number and tapped state (counters are
- * copied, not shared); without, it starts fresh like a newly cast card.
+ * copied, not shared); without, it starts fresh like a newly cast card. Custom
+ * P/T is kept either way: a copy has the same power and toughness.
  */
 export function copyBoardCard(card: BoardCard, keepState: boolean): BoardCard {
   const copy = createBoardCard(card.scryfallInfo);
+  if (card.customPt) copy.customPt = { ...card.customPt };
   if (!keepState) return copy;
   return {
     ...copy,
@@ -211,6 +214,12 @@ export function readSavedCard(value: unknown): BoardCard | null {
       (count as number) < 1
     )
       card.modifiers.delete(key as ModifierKey);
+  // A malformed custom P/T costs only itself.
+  if (value.customPt !== undefined) {
+    const pt = value.customPt;
+    if (!isObject(pt) || !isPtValue(pt.power) || !isPtValue(pt.toughness))
+      card.customPt = undefined;
+  }
   // Halves it can't read only cost the melded card its Unmeld (#143).
   if (value.meldedFrom !== undefined) {
     const halves = Array.isArray(value.meldedFrom)

@@ -48,6 +48,19 @@ export interface BoardCard {
    * they were, in no stack. Unmeld puts them back (#143).
    */
   meldedFrom?: [BoardCard, BoardCard];
+  /**
+   * Power and toughness set by hand, shown over the card's own. Unset shows
+   * none.
+   */
+  customPt?: CustomPt;
+}
+
+/** A custom power or toughness: a whole number, or X or * as printed. */
+export type PtValue = number | 'X' | 'x' | '*';
+
+export interface CustomPt {
+  power: PtValue;
+  toughness: PtValue;
 }
 
 export interface Modifier {

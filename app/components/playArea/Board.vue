@@ -110,6 +110,12 @@
     @after:leave="badgesHeld = null"
   />
 
+  <PlayAreaCustomPtModal
+    v-if="customPtLoaded"
+    v-model:open="customPtIsOpen"
+    :card="customPtCard"
+  />
+
   <PlayAreaGroupModifiersMenu
     v-model:open="groupModifiersIsOpen"
     :cards="targetCards"
@@ -134,6 +140,7 @@ import { useBlockBrowserZoom } from '~/composables/useBlockBrowserZoom';
 import { cardsLabel } from '~/composables/useActionToast';
 import { manaIcon } from '~/components/shared/manaIcon';
 import { BADGES_HELD } from '~/components/playArea/badgesHeld';
+import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { usePanAndZoom } from '~/composables/usePanAndZoom';
 import { storeToRefs } from 'pinia';
 import {
@@ -181,6 +188,10 @@ const loadModifiersMenu = () =>
   import('~/components/playArea/ModifiersMenu.vue');
 const PlayAreaCardDetails = defineAsyncComponent(loadCardDetails);
 const PlayAreaModifiersMenu = defineAsyncComponent(loadModifiersMenu);
+// Most games never set custom P/T by hand.
+const PlayAreaCustomPtModal = defineAsyncComponent(
+  () => import('~/components/playArea/CustomPtModal.vue'),
+);
 // Only a Room cast to the board opens it (#145).
 // The selection's windows (#221) load on first use.
 const PlayAreaGroupModifiersMenu = defineAsyncComponent(
@@ -869,6 +880,16 @@ const cardModifiersIsOpen = ref(false);
 // Held from opening until the window has finished closing (#204).
 const badgesHeld = shallowRef<BoardCard | null>(null);
 provide(BADGES_HELD, badgesHeld);
+
+// The custom P/T window, for a tap on a card's P/T box or from card details.
+const customPtLoaded = ref(false);
+const customPtIsOpen = ref(false);
+const customPtCard = shallowRef<BoardCard>();
+provide(EDIT_CUSTOM_PT, (card) => {
+  customPtCard.value = card;
+  customPtLoaded.value = true;
+  customPtIsOpen.value = true;
+});
 
 /**
  * Changes the art-or-text setting and lets every card follow it again

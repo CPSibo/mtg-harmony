@@ -67,6 +67,12 @@
           {{ card.faceNumber }}
         </div>
 
+        <PlayAreaCustomPtBox
+          v-if="card.customPt"
+          :card="card"
+          :pt="card.customPt"
+        />
+
         <div
           v-if="
             battlefield.isAttaching &&
@@ -140,6 +146,7 @@ import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { useElementHover, useFocus } from '@vueuse/core';
 import { useDoubleTap } from '~/composables/useDoubleTap';
 import SharedCardText from '~/components/shared/CardText.vue';
+import PlayAreaCustomPtBox from '~/components/playArea/CustomPtBox.vue';
 import { useSettingsStore } from '~/stores/settings';
 import { computed, inject, toRaw, useTemplateRef } from 'vue';
 import { BADGES_HELD } from '~/components/playArea/badgesHeld';
