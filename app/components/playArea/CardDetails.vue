@@ -488,6 +488,7 @@ const toggleShownAs = () => {
   );
 };
 
+// Turning it on goes straight to setting the values.
 const toggleCustomPt = () => {
   const card = props.card;
   if (!card) return;
@@ -497,14 +498,15 @@ const toggleCustomPt = () => {
     `Custom P/T ${card.customPt ? 'on' : 'off'} for ${name(card)}`,
     'i-lucide-swords',
   );
+  if (card.customPt) editCustomPt();
 };
 
 const editPt = inject(EDIT_CUSTOM_PT, null);
-const editCustomPt = () => {
+function editCustomPt() {
   if (!props.card || !editPt) return;
   editPt(props.card);
   open.value = false;
-};
+}
 
 const copy = (mode: CopyMode) => {
   if (!props.card) return;

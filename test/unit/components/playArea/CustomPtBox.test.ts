@@ -35,9 +35,9 @@ function mountCard(card = boardCreature(), editPt = vi.fn()) {
 
 const box = () => document.querySelector('.custom-pt');
 const part = (label: RegExp) =>
-  [...document.querySelectorAll<HTMLButtonElement>('.custom-pt button')].find(
-    (b) => label.test(b.getAttribute('aria-label') ?? ''),
-  )!;
+  [
+    ...document.querySelectorAll<HTMLButtonElement>('.custom-pt-pill button'),
+  ].find((b) => label.test(b.getAttribute('aria-label') ?? ''))!;
 
 describe('BoardCard: custom P/T box', () => {
   afterEach(unmountAll);
@@ -103,7 +103,7 @@ describe('BoardCard: custom P/T box', () => {
         'Click: +1 toughness\nRight-click: −1 toughness',
       );
       expect(part(/both$/).title).toBe('Click: +1/+1\nRight-click: −1/−1');
-      expect(part(/^Power/).title).toBe('Power is *: set it in card details');
+      expect(part(/^Power/).title).toBe('Power is *: set it with the pencil');
     });
 
     it("doesn't open card details on a quick double click", () => {
@@ -127,7 +127,7 @@ describe('BoardCard: custom P/T box', () => {
       useInputModeStore().inputMode = 'touch';
       const { card, editPt } = mountCard();
 
-      const buttons = document.querySelectorAll('.custom-pt button');
+      const buttons = document.querySelectorAll('.custom-pt-pill button');
       expect(buttons).toHaveLength(1);
       (buttons[0] as HTMLButtonElement).click();
 
@@ -138,4 +138,21 @@ describe('BoardCard: custom P/T box', () => {
       );
     });
   });
+
+  it.each(['cursor', 'touch'] as const)(
+    'opens the window from the pencil beside it (%s)',
+    (mode) => {
+      useInputModeStore().inputMode = mode;
+      const { card, editPt } = mountCard();
+
+      document
+        .querySelector<HTMLButtonElement>(
+          '.custom-pt-edit[aria-label="Set power and toughness"]',
+        )!
+        .click();
+
+      expect(editPt).toHaveBeenCalledWith(card);
+      expect(card.customPt).toEqual({ power: 2, toughness: 3 });
+    },
+  );
 });

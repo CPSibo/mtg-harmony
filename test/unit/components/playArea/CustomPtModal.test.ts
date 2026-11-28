@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import CustomPtModal from '~/components/playArea/CustomPtModal.vue';
 import { createBoardCard, useBattlefieldStore } from '~/features/battlefield';
@@ -13,10 +13,10 @@ async function openFor(power = '2') {
     createBoardCard(makeScryfallCard({ power, toughness: '3' })),
   ).primary;
   board.toggleCustomPt(card);
-  mountInApp(CustomPtModal, { props: { card, open: true } });
+  const wrapper = mountInApp(CustomPtModal, { props: { card, open: true } });
   await nextTick();
   await nextTick();
-  return card;
+  return Object.assign(card, { wrapper });
 }
 
 const button = (label: string) =>
@@ -65,6 +65,27 @@ describe('CustomPtModal', () => {
 
     expect(card.customPt).toEqual({ power: 2, toughness: 3 });
     expect(field('power').value).toBe('-');
+  });
+
+  it('sets X or * with a button', async () => {
+    const card = await openFor();
+
+    button('Set power to X').click();
+    button('Set toughness to *').click();
+
+    expect(card.customPt).toEqual({ power: 'X', toughness: '*' });
+  });
+
+  it('turns custom P/T off once it has closed', async () => {
+    const card = await openFor();
+    const { wrapper } = card;
+
+    button('Turn off custom P/T').click();
+    await nextTick();
+    expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+
+    await wrapper.setProps({ open: false });
+    await vi.waitFor(() => expect(card.customPt).toBeUndefined());
   });
 
   it("can't step X or *", async () => {

@@ -1,6 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardDetails from '~/components/playArea/CardDetails.vue';
+import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { createBoardCard, useBattlefieldStore } from '~/features/battlefield';
 import { putOnBoard } from '../../fixtures/board';
 import { makeScryfallCard, makeTokenMaker } from '../../fixtures/cards';
@@ -46,6 +47,51 @@ describe('CardDetails', () => {
 
     expect(card.lockedDoors).toEqual(lockedDoors);
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+});
+
+describe('CardDetails: Custom P/T', () => {
+  afterEach(unmountAll);
+
+  it('turning it on closes details and opens the P/T window', async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(makeScryfallCard({ power: '2', toughness: '2' })),
+    ).primary;
+    const editPt = vi.fn();
+    const wrapper = mountInApp(CardDetails, {
+      props: { card, open: true },
+      global: { provide: { [EDIT_CUSTOM_PT]: editPt } },
+    });
+    await flushPromises();
+
+    buttonNamed('Custom P/T').click();
+    await flushPromises();
+
+    expect(card.customPt).toEqual({ power: 2, toughness: 2 });
+    expect(editPt).toHaveBeenCalledWith(card);
+    expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('turning it off keeps details open', async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(makeScryfallCard()),
+    ).primary;
+    card.customPt = { power: 1, toughness: 1 };
+    const editPt = vi.fn();
+    const wrapper = mountInApp(CardDetails, {
+      props: { card, open: true },
+      global: { provide: { [EDIT_CUSTOM_PT]: editPt } },
+    });
+    await flushPromises();
+
+    buttonNamed('Custom P/T').click();
+    await flushPromises();
+
+    expect(card.customPt).toBeUndefined();
+    expect(editPt).not.toHaveBeenCalled();
+    expect(wrapper.emitted('update:open')).toBeUndefined();
   });
 });
 

@@ -2,58 +2,73 @@
   <!-- A card's custom power and toughness, over its printed P/T box. With a
        mouse, each part is its own button: a click adds one, a right-click
        takes one away. On touch, parts that small are hard to hit, so the
-       whole box is one button that opens a window to set them. -->
+       whole box is one button that opens a window to set them. The pencil
+       beside it opens that window on any device. -->
   <div
     class="custom-pt"
     :class="{ attaching: battlefield.isAttaching }"
     @dblclick.stop
   >
     <button
-      v-if="inputMode.isTouch"
       type="button"
-      class="custom-pt-part px-[0.3em]"
-      :aria-label="`${label}. Tap to set them`"
-      title="Tap to set power and toughness"
+      class="custom-pt-edit"
+      aria-label="Set power and toughness"
+      title="Set power and toughness"
       @click.stop="editPt?.(card)"
+      @contextmenu.prevent.stop
     >
-      {{ pt.power }}/{{ pt.toughness }}
+      <UIcon name="i-lucide-pencil" />
     </button>
-    <template v-else>
+    <div class="custom-pt-pill">
       <button
+        v-if="inputMode.isTouch"
         type="button"
-        class="custom-pt-part pl-[0.3em]"
-        :aria-label="`Power ${pt.power}`"
-        :title="partTitle('power', pt.power)"
-        @click.stop="step('power', 1)"
-        @contextmenu.prevent.stop="step('power', -1)"
+        class="custom-pt-part px-[0.3em]"
+        :aria-label="`${label}. Tap to set them`"
+        title="Tap to set power and toughness"
+        @click.stop="editPt?.(card)"
       >
-        {{ pt.power }}
+        {{ pt.power }}/{{ pt.toughness }}
       </button>
-      <button
-        type="button"
-        class="custom-pt-part"
-        :aria-label="`${label}: both`"
-        :title="BOTH_TITLE"
-        @click.stop="step('both', 1)"
-        @contextmenu.prevent.stop="step('both', -1)"
-      >
-        /
-      </button>
-      <button
-        type="button"
-        class="custom-pt-part pr-[0.3em]"
-        :aria-label="`Toughness ${pt.toughness}`"
-        :title="partTitle('toughness', pt.toughness)"
-        @click.stop="step('toughness', 1)"
-        @contextmenu.prevent.stop="step('toughness', -1)"
-      >
-        {{ pt.toughness }}
-      </button>
-    </template>
+      <template v-else>
+        <button
+          type="button"
+          class="custom-pt-part pl-[0.3em]"
+          :aria-label="`Power ${pt.power}`"
+          :title="partTitle('power', pt.power)"
+          @click.stop="step('power', 1)"
+          @contextmenu.prevent.stop="step('power', -1)"
+        >
+          {{ pt.power }}
+        </button>
+        <button
+          type="button"
+          class="custom-pt-part"
+          :aria-label="`${label}: both`"
+          :title="BOTH_TITLE"
+          @click.stop="step('both', 1)"
+          @contextmenu.prevent.stop="step('both', -1)"
+        >
+          /
+        </button>
+        <button
+          type="button"
+          class="custom-pt-part pr-[0.3em]"
+          :aria-label="`Toughness ${pt.toughness}`"
+          :title="partTitle('toughness', pt.toughness)"
+          @click.stop="step('toughness', 1)"
+          @contextmenu.prevent.stop="step('toughness', -1)"
+        >
+          {{ pt.toughness }}
+        </button>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
+import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { computed, inject } from 'vue';
 import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { useBattlefieldStore } from '~/features/battlefield';
@@ -82,39 +97,46 @@ const BOTH_TITLE = 'Click: +1/+1\nRight-click: −1/−1';
 /** What a click does to one part; nothing to X or *. */
 function partTitle(part: 'power' | 'toughness', value: PtValue) {
   if (typeof value !== 'number')
-    return `${part === 'power' ? 'Power' : 'Toughness'} is ${value}: set it in card details`;
+    return `${part === 'power' ? 'Power' : 'Toughness'} is ${value}: set it with the pencil`;
   return `Click: +1 ${part}\nRight-click: −1 ${part}`;
 }
 </script>
 
 <style scoped>
 /* A bordered pill over the printed P/T box in the card's bottom right, a
-   little bigger so it covers it. It's in the card image, so it turns with
-   the card. */
+   little bigger so it covers it, with the pencil to its left. It's in the
+   card image, so it turns with the card. */
 .custom-pt {
   position: absolute;
-  right: calc(var(--scaled-short) * 0.045);
-  bottom: calc(var(--scaled-long) * 0.028);
-  min-width: calc(var(--scaled-short) * 0.22);
-  height: calc(var(--scaled-long) * 0.075);
+  right: calc(var(--scaled-short) * 0.025);
+  bottom: calc(var(--scaled-long) * 0.022);
+  height: calc(var(--scaled-long) * 0.09);
   display: flex;
-  align-items: stretch;
-  justify-content: center;
-  font-size: calc(var(--scaled-long) * 0.055);
+  align-items: center;
+  gap: 0.15em;
+  font-size: calc(var(--scaled-long) * 0.066);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+
+  /* Picking an attach target goes to the card under it. */
+  &.attaching {
+    pointer-events: none;
+  }
+}
+
+.custom-pt-pill {
+  height: 100%;
+  min-width: calc(var(--scaled-short) * 0.26);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
   color: var(--ui-text-inverted);
   background: var(--ui-primary);
   border: calc(var(--scaled-short) * 0.008) solid
     color-mix(in oklab, var(--ui-primary) 45%, black);
   border-radius: 999px;
   box-shadow: 0 0.05em 0.15em rgb(0 0 0 / 50%);
-
-  /* Picking an attach target goes to the card under it. */
-  &.attaching {
-    pointer-events: none;
-  }
 }
 
 .custom-pt-part {
@@ -128,7 +150,29 @@ function partTitle(part: 'power' | 'toughness', value: PtValue) {
   &:hover {
     background: color-mix(in oklab, var(--ui-primary) 80%, white);
   }
+}
 
+/* Ghost-like: a faint dark circle so it reads on any art. */
+.custom-pt-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15em;
+  cursor: pointer;
+  color: white;
+  background: rgb(0 0 0 / 35%);
+  border-radius: 999px;
+  opacity: 0.8;
+
+  &:hover {
+    opacity: 1;
+    color: var(--ui-primary);
+    background: rgb(0 0 0 / 60%);
+  }
+}
+
+.custom-pt-part,
+.custom-pt-edit {
   &:focus-visible {
     outline: 2px solid var(--ui-text-highlighted);
     outline-offset: -2px;

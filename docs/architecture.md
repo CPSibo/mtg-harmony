@@ -380,11 +380,12 @@ The model is in `types/PlayArea.ts`; the terms are defined in [domain.md](domain
   shipped. `setModifierCount` and `clearModifiers` change them.
 - `customPt` is power and toughness set by hand (`features/battlefield/customPt.ts`), unset for none. Each is a
   whole number or `X`, `x` or `*`. **Custom P/T** in card details turns it on at the shown face's printed P/T
-  (fractions rounded, values like `1+*` read as `*`), or 1/1 for a card without one. `CustomPtBox.vue` draws it
-  as a pill over the card's printed P/T box, turning with the card. With a mouse, a click on either number adds
-  one and a right-click takes one away; the slash changes both; X and * don't step. On touch the pill is one
-  button that opens `CustomPtModal.vue` (loaded on first use), which card details' pencil opens too. The board
-  hosts the window and hands out `EDIT_CUSTOM_PT` to open it.
+  (fractions rounded, values like `1+*` read as `*`), or 1/1 for a card without one, and goes straight to
+  `CustomPtModal.vue` (loaded on first use) to set them. `CustomPtBox.vue` draws it as a pill over the card's
+  printed P/T box, turning with the card, with a pencil to its left that opens the window. With a mouse, a click
+  on either number adds one and a right-click takes one away; the slash changes both; X and * don't step. On
+  touch the pill is one button that opens the window. The window has −/+, X and * for each value, −1/−1 and
+  +1/+1, and turns custom P/T off. The board hosts it and hands out `EDIT_CUSTOM_PT` to open it.
 
 Rules the battlefield store enforces:
 
