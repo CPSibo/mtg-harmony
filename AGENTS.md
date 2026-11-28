@@ -42,7 +42,12 @@ npm run lint
 npm run typecheck
 npm test
 npm run build         # production build into dist/
+node scripts/version/check.mjs origin/dev   # after git fetch origin
 ```
+
+The last line checks the version is one bump from `dev`'s (see [Versioning](#versioning)). The bump is once per
+branch, not per commit: later commits on the branch keep it, and it's redone only when merging `dev` brings in
+another bump.
 
 `npm run test:e2e` runs the Playwright tests (CI runs them too). Run `npx playwright install chromium` once first.
 
