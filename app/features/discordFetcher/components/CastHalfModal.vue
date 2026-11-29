@@ -1,5 +1,5 @@
 <template>
-  <!-- Which half of a split card On-deck casts (#271), asked as it's cast,
+  <!-- Which half of a split or adventure card On-deck casts (#271), asked as it's cast,
        like a Room's doors (#145). Closing it any other way casts nothing. -->
   <UModal
     :open="!!card"
@@ -57,12 +57,12 @@
 import UButton from '@nuxt/ui/components/Button.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { computed } from 'vue';
-import { splitHalves, type CardAspect } from '~/features/battlefield/cardFaces';
+import { castChoices, type CardAspect } from '~/features/battlefield/cardFaces';
 import type { ScryfallCard } from '~/types/Scryfall';
 import { manaSymbols } from '~/utils/manaSymbols';
 
 const props = defineProps<{ card: ScryfallCard | null }>();
 const emit = defineEmits<{ choose: [CardAspect]; cancel: [] }>();
 
-const halves = computed(() => (props.card ? splitHalves(props.card) : []));
+const halves = computed(() => (props.card ? castChoices(props.card) : []));
 </script>
