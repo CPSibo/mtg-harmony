@@ -304,6 +304,7 @@ const stepLabel = computed(() =>
     ? aspectStepLabel(
         aspect.value,
         nextAspect(card.value.scryfallInfo, aspect.value),
+        card.value.scryfallInfo,
       )
     : '',
 );
