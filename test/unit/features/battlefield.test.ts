@@ -1,7 +1,7 @@
 import { stringify } from 'devalue';
 import { describe, expect, it, vi } from 'vitest';
 import { isReactive, nextTick } from 'vue';
-import { useBattlefieldStore } from '~/features/battlefield';
+import { isToken, useBattlefieldStore } from '~/features/battlefield';
 import { useEventLogStore, type EventEntry } from '~/features/eventLog';
 import type { BoardCard, BoardCardStack } from '~/types/PlayArea';
 import { makeCard, makeMeldCards, makeScryfallCard } from '../fixtures/cards';
@@ -1250,14 +1250,92 @@ describe('casting at a drop point', () => {
   });
 });
 
+// #269
+describe('tokens and physical cards', () => {
+  it('casts On-deck cards as tokens that stay tokens', () => {
+    const board = useBattlefieldStore();
+    const card = board.castCard(makeScryfallCard()).primary;
+
+    board.setPhysical(card, true);
+
+    expect(isToken(card)).toBe(true);
+    expect(card.alwaysToken).toBe(true);
+  });
+
+  it('adds regular cards as physical cards, and token printings as tokens', () => {
+    const board = useBattlefieldStore();
+    const regular = board.castCard(makeScryfallCard(), 'added').primary;
+    const token = board.castCard(
+      makeScryfallCard({ type_line: 'Token Creature — Ooze' }),
+      'added',
+    ).primary;
+    const dfcToken = board.castCard(
+      makeScryfallCard({ layout: 'double_faced_token' }),
+      'added',
+    ).primary;
+
+    expect(isToken(regular)).toBe(false);
+    expect([token, dfcToken].map(isToken)).toEqual([true, true]);
+    // Added by hand, so the player can still say otherwise.
+    expect(token.alwaysToken || dfcToken.alwaysToken).toBeFalsy();
+  });
+
+  it('toggles a card added by hand between token and physical', () => {
+    const board = useBattlefieldStore();
+    const card = board.castCard(makeScryfallCard(), 'added').primary;
+
+    board.setPhysical(card, false);
+    expect(isToken(card)).toBe(true);
+    board.setPhysical(card, true);
+    expect(isToken(card)).toBe(false);
+  });
+
+  it('makes copies and created tokens of physical cards tokens', () => {
+    const board = useBattlefieldStore();
+    const card = board.castCard(makeScryfallCard(), 'added').primary;
+
+    const copies = [
+      board.copyCard(card, 'card').primary,
+      board.copyCard(card, 'counters').primary,
+      board.createToken(card, makeScryfallCard()).primary,
+    ];
+
+    expect(copies.map(isToken)).toEqual([true, true, true]);
+    expect(copies.every((c) => c.alwaysToken)).toBe(true);
+  });
+
+  it('counts a card saved without the flags as a token', () => {
+    expect(isToken(makeCard())).toBe(true);
+  });
+
+  it('keeps the flags through a save', async () => {
+    vi.useFakeTimers();
+    const board = useBattlefieldStore();
+    board.castCard(makeScryfallCard(), 'added');
+    board.castCard(makeScryfallCard());
+    await nextTick();
+    vi.runAllTimers();
+
+    board.reset();
+    expect(board.load()).toBe(true);
+
+    expect(board.stacks.map((s) => s.primary.physical)).toEqual([
+      true,
+      undefined,
+    ]);
+    expect(board.stacks[1]!.primary.alwaysToken).toBe(true);
+  });
+});
+
 // #143
 describe('melding', () => {
   /** Bruna and Gisela on the board, each in its own stack. */
   function boardWithMeldPair() {
     const board = useBattlefieldStore();
     const cards = makeMeldCards();
-    board.castCard(cards.bruna);
-    board.castCard(cards.gisela);
+    // Mirrored physical cards: tokens can't meld (#269).
+    board.castCard(cards.bruna, 'added');
+    board.castCard(cards.gisela, 'added');
     // The store's reactive cards, as components pass them.
     const [bruna, gisela] = board.stacks.map((s) => s.primary) as [
       BoardCard,
@@ -1353,6 +1431,24 @@ describe('melding', () => {
       'melded Brisela, Voice of Nightmares from Bruna, the Fading Light + Gisela, the Broken Blade',
       'unmelded Brisela, Voice of Nightmares from Bruna, the Fading Light + Gisela, the Broken Blade',
     ]);
+  });
+
+  it('does not meld a token half (#269)', () => {
+    const { board, bruna, gisela, brisela } = boardWithMeldPair();
+    board.setPhysical(gisela, false);
+
+    expect(board.meld(bruna, brisela)).toBeNull();
+    expect(names(board.stacks)).toEqual([
+      'Bruna, the Fading Light',
+      'Gisela, the Broken Blade',
+    ]);
+    expect(logged()).toEqual([]);
+  });
+
+  it('melds physical halves into a physical card (#269)', () => {
+    const { board, bruna, brisela } = boardWithMeldPair();
+
+    expect(isToken(board.meld(bruna, brisela)!)).toBe(false);
   });
 
   it('cannot unmeld a card that was not melded on the board', () => {

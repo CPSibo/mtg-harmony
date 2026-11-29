@@ -127,6 +127,23 @@ export function entersPrepared(card: ScryfallCard): boolean {
 const PREPARED: ModifierKey = 'prepared';
 
 /**
+ * Whether the card is a token (#269): anything but a mirrored physical card.
+ * A token that leaves the battlefield stops existing, and tokens can't meld.
+ */
+export function isToken(card: BoardCard): boolean {
+  return !card.physical;
+}
+
+/** Whether a Scryfall printing is a token, such as Add Card's Tokens. */
+export function isTokenPrinting(info: ScryfallCard): boolean {
+  return (
+    info.layout === 'token' ||
+    info.layout === 'double_faced_token' ||
+    /\bToken\b/.test(info.type_line ?? '')
+  );
+}
+
+/**
  * A new card instance for a Scryfall card: untapped, no modifiers (but
  * Prepared, for a card that enters prepared), in no stack. Every call gets its own ID, so copies of the same token stay apart.
  * The Scryfall ID stays on `scryfallInfo.id`. A Room starts with both doors
@@ -147,13 +164,15 @@ export function createBoardCard(card: ScryfallCard): BoardCard {
 }
 
 /**
- * A new instance of `card` with a fresh ID, in no stack. With `keepState`, it
+ * A new instance of `card` with a fresh ID, in no stack, always a token. With `keepState`, it
  * keeps the card's own counters, face number and tapped state (counters are
  * copied, not shared); without, it starts fresh like a newly cast card. Custom
  * P/T is kept either way: a copy has the same power and toughness.
  */
 export function copyBoardCard(card: BoardCard, keepState: boolean): BoardCard {
   const copy = createBoardCard(card.scryfallInfo);
+  // A copy is a token, even of a physical card (#269).
+  copy.alwaysToken = true;
   if (card.customPt) copy.customPt = { ...card.customPt };
   if (!keepState) return copy;
   return {
@@ -192,6 +211,8 @@ export function readSavedCard(value: unknown): BoardCard | null {
     !(value.modifiers instanceof Map) ||
     !isOptional(value.flipped, 'boolean') ||
     !isOptional(value.turned, 'boolean') ||
+    !isOptional(value.physical, 'boolean') ||
+    !isOptional(value.alwaysToken, 'boolean') ||
     ![undefined, 'art', 'text'].includes(value.shownAs as string) ||
     !(
       value.lockedDoors === undefined ||

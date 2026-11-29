@@ -161,7 +161,8 @@ There are no auto-imports. Import every component, composable and Vue API explic
 
 ## Owner decisions (don't relitigate)
 
-- Every card on the board is a token. There is no library, hand, graveyard or exile, so don't add zones.
+- A board card is a token unless it mirrors a physical card on the table (`isToken`). There is no library, hand,
+  graveyard or exile, so don't add zones.
 - The app is plain Vite + Vue 3, not Nuxt. Don't bring back Nuxt-only features (Nuxt modules, auto-imports,
   `#app`/`#imports` APIs, file-based routing).
 

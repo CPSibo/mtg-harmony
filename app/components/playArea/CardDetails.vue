@@ -120,8 +120,14 @@
           variant="soft"
           size="xl"
           :loading="melding"
-          :disabled="!online"
-          :title="online ? undefined : 'Melding needs a connection'"
+          :disabled="!online || meldsToken"
+          :title="
+            meldsToken
+              ? 'Tokens can\'t meld'
+              : online
+                ? undefined
+                : 'Melding needs a connection'
+          "
           @click="meld"
         >
           Meld
@@ -200,6 +206,21 @@
             (value) => battlefield.setFaceNumber(card!, value ?? 0)
           "
         />
+
+        <!-- A token stops existing when it leaves the battlefield and can't
+             meld (#269). Cards the app made are tokens for good. -->
+        <UButton
+          icon="i-lucide-circle-dashed"
+          :color="cardIsToken ? 'secondary' : 'neutral'"
+          variant="soft"
+          size="xl"
+          :aria-pressed="cardIsToken"
+          :disabled="card.alwaysToken"
+          :title="tokenTitle"
+          @click="toggleToken"
+        >
+          Token
+        </UButton>
 
         <USeparator />
 
@@ -369,7 +390,11 @@ import { useSettingsStore } from '~/stores/settings';
 import { useOnline } from '@vueuse/core';
 import { computed, defineAsyncComponent, inject, ref } from 'vue';
 import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
-import { useBattlefieldStore, type CopyMode } from '~/features/battlefield';
+import {
+  isToken,
+  useBattlefieldStore,
+  type CopyMode,
+} from '~/features/battlefield';
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import {
   canTurn,
@@ -547,6 +572,28 @@ const turn = () => {
   open.value = false;
 };
 
+const cardIsToken = computed(() => !!props.card && isToken(props.card));
+const tokenTitle = computed(() => {
+  if (props.card?.alwaysToken)
+    return 'Made by the app (cast, created or copied), so always a token';
+  return cardIsToken.value
+    ? 'A token: it stops existing when it leaves the battlefield'
+    : 'Mirrors a physical card on the table';
+});
+
+const toggleToken = () => {
+  const card = props.card;
+  if (!card) return;
+  battlefield.setPhysical(card, cardIsToken.value);
+  actionToast(
+    'card.token',
+    cardIsToken.value
+      ? `${name(card)} is a token`
+      : `${name(card)} mirrors a physical card`,
+    'i-lucide-circle-dashed',
+  );
+};
+
 const toast = useToast();
 
 // What the card melds into comes first, so cards that don't meld never walk
@@ -557,6 +604,11 @@ const canMeld = computed(
     !!meldResult(props.card.scryfallInfo) &&
     !!battlefield.meldPartner(props.card),
 );
+// Tokens can't meld (#269). The button stays, disabled, to say so.
+const meldsToken = computed(() => {
+  const partner = canMeld.value && battlefield.meldPartner(props.card!);
+  return !!partner && (isToken(props.card!) || isToken(partner));
+});
 const melding = ref(false);
 const melder = useMeldAnimation();
 

@@ -53,6 +53,16 @@ export interface BoardCard {
    * none.
    */
   customPt?: CustomPt;
+  /**
+   * Mirrors a physical card on the table, so it isn't a token (#269). Unset
+   * is a token, as every card was before.
+   */
+  physical?: boolean;
+  /**
+   * Made by the app as a token: cast from On-deck (a copy), created by a card
+   * or copied on the board. It can't be marked physical.
+   */
+  alwaysToken?: boolean;
 }
 
 /** A custom power or toughness: a whole number, or X or * as printed. */

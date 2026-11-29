@@ -3,6 +3,8 @@ export {
   cardImage,
   createBoardCard,
   entersPrepared,
+  isToken,
+  isTokenPrinting,
   readSavedCard,
 } from './boardCard';
 export {

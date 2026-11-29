@@ -25,6 +25,8 @@ import {
   cardData,
   copyBoardCard,
   createBoardCard,
+  isToken,
+  isTokenPrinting,
   readSavedCard,
 } from './boardCard';
 import { findMeldPartner } from './meld';
@@ -380,6 +382,10 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
         }
       : undefined;
     const card = createBoardCard(scryfallCard);
+    // A cast is a copy, so a token for good. Add Card mirrors physical cards,
+    // but for its tokens (#269).
+    if (how === 'cast') card.alwaysToken = true;
+    else if (!isTokenPrinting(card.scryfallInfo)) card.physical = true;
     // On its back or turned, as cast from On-deck (#266).
     if (aspect?.flipped) card.flipped = true;
     if (aspect?.turned) card.turned = true;
@@ -398,6 +404,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
    */
   function createToken(source: BoardCard, token: ScryfallCard) {
     const card = createBoardCard(token);
+    card.alwaysToken = true;
     const stack = addStackByCard(card, newStackPosition(card));
     log.record('tokenCreated', { card: stack.primary, source });
     return stack;
@@ -511,11 +518,13 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   function meld(card: BoardCard, result: ScryfallCard) {
     if (!card.stack || !stacks.value.includes(card.stack)) return null;
     const partner = meldPartner(card);
-    if (!partner) return null;
+    // Tokens can't meld (#269).
+    if (!partner || isToken(card) || isToken(partner)) return null;
 
     // First, so a half attached to the other has a stack of its own.
     removeCardFromStack(partner);
     const melded = createBoardCard(result);
+    melded.physical = true;
     replaceInStack(card, melded);
     partner.stack = undefined;
     melded.meldedFrom = [card, partner];
@@ -770,6 +779,15 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   /** Sets the number shown on a card's face (0 hides it). */
   function setFaceNumber(card: BoardCard, value: number) {
     card.faceNumber = value;
+  }
+
+  /**
+   * Marks a card as a mirrored physical card, or as a token (#269). Cards the
+   * app made as tokens stay tokens. Not logged, like tapping.
+   */
+  function setPhysical(card: BoardCard, physical: boolean) {
+    if (card.alwaysToken) return;
+    card.physical = physical || undefined;
   }
 
   /**
@@ -1194,6 +1212,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     toggleShownAs,
     toggleTurned,
     setFaceNumber,
+    setPhysical,
     toggleCustomPt,
     stepCustomPt,
     setCustomPt,

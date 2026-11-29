@@ -4,7 +4,11 @@ import CardDetails from '~/components/playArea/CardDetails.vue';
 import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { createBoardCard, useBattlefieldStore } from '~/features/battlefield';
 import { putOnBoard } from '../../fixtures/board';
-import { makeScryfallCard, makeTokenMaker } from '../../fixtures/cards';
+import {
+  makeMeldCards,
+  makeScryfallCard,
+  makeTokenMaker,
+} from '../../fixtures/cards';
 import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
 
 const fetchCardById = vi.fn();
@@ -163,5 +167,56 @@ describe('CardDetails: Create token (#203)', () => {
     await flushPromises();
 
     expect(document.body.textContent).not.toContain('Create');
+  });
+});
+
+describe('CardDetails: tokens and physical cards (#269)', () => {
+  afterEach(unmountAll);
+
+  async function details(how: 'cast' | 'added') {
+    const board = useBattlefieldStore();
+    board.castCard(makeScryfallCard(), how);
+    // The store's reactive card, as the board passes it.
+    const card = board.stacks.at(-1)!.primary;
+    mountInApp(CardDetails, { props: { card, open: true } });
+    await flushPromises();
+    return card;
+  }
+
+  it('marks a card added by hand as a token, and back', async () => {
+    const card = await details('added');
+    const button = buttonNamed('Token');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    button.click();
+    await flushPromises();
+    expect(card.physical).toBeFalsy();
+    expect(buttonNamed('Token').getAttribute('aria-pressed')).toBe('true');
+
+    buttonNamed('Token').click();
+    await flushPromises();
+    expect(card.physical).toBe(true);
+  });
+
+  it('keeps a cast card a token, and says why', async () => {
+    await details('cast');
+    const button = buttonNamed('Token');
+
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.disabled).toBe(true);
+    expect(button.title).toMatch(/always a token/);
+  });
+
+  it('disables Meld for token halves, and says why', async () => {
+    const board = useBattlefieldStore();
+    const { bruna, gisela } = makeMeldCards();
+    const card = board.castCard(bruna).primary;
+    board.castCard(gisela);
+    mountInApp(CardDetails, { props: { card, open: true } });
+    await flushPromises();
+
+    const meld = buttonNamed('Meld');
+    expect(meld.disabled).toBe(true);
+    expect(meld.title).toBe("Tokens can't meld");
   });
 });
