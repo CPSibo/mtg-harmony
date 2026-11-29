@@ -21,9 +21,7 @@
         :aria-label="card.scryfallInfo.name"
         tabindex="0"
         :aria-description="description"
-        :style="
-          showImage ? { backgroundImage: `url('${imageUri}')` } : undefined
-        "
+        :style="showImage ? { backgroundImage: cssUrl(imageUri) } : undefined"
         title="Double tap to open"
         @click="tryAttach"
         @touchend="tryAttach"
@@ -216,6 +214,7 @@ import PlayAreaPrintedCounterBox from '~/components/playArea/PrintedCounterBox.v
 import { useSettingsStore } from '~/stores/settings';
 import { computed, inject, toRaw, useTemplateRef } from 'vue';
 import { BADGES_HELD } from '~/components/playArea/badgesHeld';
+import { cssUrl } from '~/utils/cssUrl';
 import { useBattlefieldStore } from '~/features/battlefield';
 import {
   aspectFace,
