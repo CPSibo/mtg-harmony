@@ -79,7 +79,7 @@ describe('Add Card result aspects', () => {
     expect(board.stacks.at(-1)!.primary.presence).toBe('adventure');
   });
 
-  it("name a split card's halves, noting only a stepped-to one", () => {
+  it("don't step a split card: it's added as it comes", () => {
     const aspects = useResultAspects();
     const fireIce = makeScryfallCard({
       name: 'Fire // Ice',
@@ -90,10 +90,8 @@ describe('Add Card result aspects', () => {
       ],
     } as Partial<ScryfallCard>);
 
-    expect(aspects.stepLabel(fireIce)).toBe('Show Ice');
+    expect(aspects.hasAspects(fireIce)).toBe(false);
     expect(aspects.noteOf(fireIce)).toBeUndefined();
-    aspects.step(fireIce);
-    expect(aspects.noteOf(fireIce)).toBe('Adds Ice');
   });
 
   it('start over for a new search', () => {

@@ -504,8 +504,8 @@ describe('SidePanel split cards (#271)', () => {
   }
 
   const halfButton = (name: string) =>
-    [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent?.trim().startsWith(name),
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.trim().startsWith(name),
     );
 
   beforeEach(() => {
