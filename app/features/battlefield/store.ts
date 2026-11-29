@@ -891,7 +891,9 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   /**
    * Shows `card` as another printing of itself (#114): its Scryfall data,
    * image and link change; its ID, stack and state stay. Not logged, like
-   * tapping: later events snapshot the new art, and past ones keep the old.
+   * tapping. The log reuses a card's first snapshot for all its entries
+   * (#286), so later ones about it still show the art it was first logged
+   * with.
    */
   function swapPrinting(card: BoardCard, printing: ScryfallCard) {
     // Name, image and link all come from it, so nothing else to update.

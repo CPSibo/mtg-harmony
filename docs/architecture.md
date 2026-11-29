@@ -465,8 +465,8 @@ Rules the battlefield store enforces:
   The set box filters on Scryfall (`e:<code>`, debounced 500 ms). Scryfall sends 175 per request, and the next
   request is made only when the grid pages past what's loaded. The pager is disabled while a request is
   pending, so it can't skip past a page that's still loading (#163). Picking one calls `swapPrinting`, which replaces
-  the card's `scryfallInfo`, image and link and keeps its ID, stack and state. It isn't logged; the log's
-  snapshots keep the art each event saw.
+  the card's `scryfallInfo`, image and link and keeps its ID, stack and state. It isn't logged, and the log
+  keeps showing the art the card was first logged with (#286).
 - **Meld** in card details (#143, `meld.ts`) shows on a meld half while its other half is on the board,
   attached, under or on its own (`meldPartner`, matched by name, so any printing counts). `cardData()` keeps only
   the meld parts and tokens of Scryfall's `all_parts`. It fetches the melded card by ID (`fetchCardById`, through the shared
@@ -542,7 +542,8 @@ The log is split in two (#81):
   stored as snapshots (`snapshotCard`: instance ID, Scryfall ID, name, image and Scryfall URI), so later changes
   on the board don't rewrite history. A card fetched but not yet on the board has no instance ID.
 - Every entry about the same card shares one snapshot object, keyed by instance ID (or Scryfall ID for a card not
-  on the board). devalue writes a shared object once, so the saved log stores each card once. 2,000 typical
+  on the board). devalue writes a shared object once, so the saved log stores each card once. The first snapshot
+  wins: an entry after an art swap or a flip shows the card as first logged (#286). 2,000 typical
   entries, card text included, come to about 0.8 MB.
 - Events are recorded in the store actions, not in components:
 

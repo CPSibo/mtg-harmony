@@ -41,9 +41,11 @@ function isBoardCard(card: BoardCard | ScryfallCard): card is BoardCard {
 /** A plain copy of what the log keeps about a card. */
 export function snapshotCard(card: BoardCard | ScryfallCard): LoggedCard {
   if (isBoardCard(card)) {
-    // A double-faced card on its back is logged on its back (#266). A
+    // A double-faced card on its back is snapshot on its back (#266). A
     // face-down single-faced card keeps its front: the standard back says
-    // nothing about it.
+    // nothing about it. The log store keeps only a card's first snapshot
+    // and reuses it for later entries (#286), so a card cast front up and
+    // flipped later is still logged on its front.
     const onBack =
       !!card.flipped && !!card.scryfallInfo.card_faces?.[1]?.image_uris;
     return {

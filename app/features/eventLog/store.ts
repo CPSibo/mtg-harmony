@@ -190,7 +190,9 @@ export const useEventLogStore = defineStore('eventLog', () => {
   }
 
   // Every entry about the same card points at one snapshot object, so the
-  // saved log (devalue keeps shared references) stores each card once.
+  // saved log (devalue keeps shared references) stores each card once. The
+  // first snapshot wins: an entry after an art swap or a flip shows the
+  // card as first logged. The owner accepts that for the smaller log (#286).
   const snapshots = new Map<string, LoggedCard>();
 
   function sharedSnapshot(card: Parameters<typeof snapshotCard>[0]) {
