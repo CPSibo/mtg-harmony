@@ -77,6 +77,7 @@
           :board="boardEl"
           @show-card-details="showCardDetails"
           @show-card-modifiers="showCardModifiers"
+          @remove-card="openRemove"
         />
         <PlayAreaDragRadialMenu
           v-if="dragMenu.target.value"
@@ -124,7 +125,7 @@
   <PlayAreaRemoveCardsModal
     v-model:open="removeIsOpen"
     :cards="targetCards"
-    @removed="selection.clear()"
+    @removed="removingSelection && selection.clear()"
   />
 
   <PlayAreaRoomDoorsModal v-if="battlefield.doorChoice" />
@@ -917,9 +918,19 @@ const groupModifiersIsOpen = ref(false);
 const removeIsOpen = ref(false);
 const copyAll = useCopyAllAnimation();
 
+// Whether the remove confirm is for the selection, which it then clears. A
+// stack's own Remove button opens it for that card alone (#290).
+let removingSelection = false;
+
 function openForSelection(window: Ref<boolean>) {
   targetCards.value = selection.stacks().map((s) => s.primary);
   window.value = true;
+}
+
+function openRemove(card: BoardCard) {
+  targetCards.value = [card];
+  removingSelection = false;
+  removeIsOpen.value = true;
 }
 
 // Selection commands of the board's own (#216). Others come from the features
@@ -1002,7 +1013,10 @@ useWidget({
       scope: 'selection',
       bar: 'button',
       enabled: () => selection.size > 0,
-      execute: () => openForSelection(removeIsOpen),
+      execute: () => {
+        openForSelection(removeIsOpen);
+        removingSelection = true;
+      },
     },
     // The less frequent ones, in the bar's "More…" menu (#222).
     {

@@ -45,6 +45,7 @@
       <PlayAreaBoardCardStackActions
         :stack="stack"
         @show-card-details="emits('showCardDetails', $event)"
+        @remove-card="emits('removeCard', $event)"
       />
     </div>
 
@@ -100,6 +101,7 @@ const props = defineProps<{
 const emits = defineEmits<{
   showCardDetails: [BoardCard];
   showCardModifiers: [BoardCard];
+  removeCard: [BoardCard];
 }>();
 
 const battlefield = useBattlefieldStore();
