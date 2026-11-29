@@ -79,6 +79,15 @@ describe('describeEntry', () => {
       card: makeScryfallCard({ name: 'E' }),
       toGraveyard: true,
     });
+    log.record('cast', {
+      card: makeScryfallCard({ name: 'F // G' }),
+      toGraveyard: true,
+      half: 'G',
+    });
+    log.record('cast', {
+      card: makeScryfallCard({ name: 'H // I' }),
+      half: 'I',
+    });
     log.startNewGame('newGame');
 
     expect(log.history.map((e: EventEntry) => describeEntry(e))).toEqual([
@@ -91,6 +100,8 @@ describe('describeEntry', () => {
       'Removed C',
       'Added D',
       'Cast E to the graveyard',
+      'Cast F // G as G to the graveyard',
+      'Cast H // I as I',
       'New game (from the menu)',
     ]);
   });

@@ -126,10 +126,10 @@
             @click="stepAspect"
           />
           <span
-            v-if="castNote"
+            v-if="castNote || halfNote"
             class="text-sm text-muted"
           >
-            {{ castNote }}
+            {{ castNote ?? halfNote }}
           </span>
         </div>
 
@@ -243,8 +243,11 @@ import {
   isLandscape,
   nextAspect,
   shownImageUri,
+  spellHalf,
+  spellHalfWarning,
   type CardAspect,
 } from '~/features/battlefield/cardFaces';
+import { undoAction } from '~/composables/useActionToast';
 import UButton from '@nuxt/ui/components/Button.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
@@ -267,12 +270,13 @@ import {
   useGraveyardAnimation,
 } from '~/features/castAnimation';
 import { useDragToCast } from '~/composables/useDragToCast';
-import { useSelectionStore } from '~/features/battlefield';
+import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { OFFLINE_MESSAGE, useDiscordFetcherStore } from '..';
 import { useWidget } from '~/features/widgets';
 import { keepFocusElsewhere } from '~/utils/keepFocusElsewhere';
 
 const toast = useToast();
+const battlefield = useBattlefieldStore();
 
 const drawerIsOpen = ref(false);
 
@@ -315,6 +319,20 @@ const castNote = computed(() => {
   if (cast.turned !== aspect.value.turned) return 'Casts upright';
   return null;
 });
+
+/**
+ * The spell half the preview casts, if any (#271). An adventure card's two
+ * halves share one image, so the note says which is up.
+ */
+const half = computed(
+  () =>
+    card.value &&
+    spellHalf(
+      card.value.scryfallInfo,
+      castAspect(card.value.scryfallInfo, aspect.value),
+    ),
+);
+const halfNote = computed(() => half.value && `Casts ${half.value.name}`);
 
 /** The card as previewed. */
 const preview = computed(
@@ -484,8 +502,18 @@ const cast = (at?: Position) => {
   const landAs = castNote.value ? shown : null;
 
   // A fresh copy, so casting the same card twice gives two cards (#23).
+  const castHalf = half.value;
   const result = discordFetchStore.castToBoard(at, aspect.value);
   if (!result) return;
+  // A copy, so a token: its spell half usually wouldn't stay (#271). Warn,
+  // don't block; Undo takes it back.
+  if (castHalf)
+    toast.add({
+      ...spellHalfWarning(castHalf),
+      color: 'warning',
+      icon: 'i-lucide-triangle-alert',
+      actions: [undoAction(battlefield)],
+    });
   void animateCast(result.stack.id, source, landAs);
   afterCast(result.next);
 };
@@ -496,7 +524,7 @@ const animateGraveyard = useGraveyardAnimation();
 const castToGraveyard = () => {
   if (!card.value) return;
   const source = castSource(face());
-  const nextCard = discordFetchStore.castToGraveyard();
+  const nextCard = discordFetchStore.castToGraveyard(aspect.value);
   void animateGraveyard(source);
   afterCast(nextCard);
 };

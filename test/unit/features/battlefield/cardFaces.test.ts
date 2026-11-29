@@ -6,6 +6,7 @@ import {
   cardAspects,
   castAspect,
   nextAspect,
+  spellHalf,
   canTurn,
   isLandscape,
   isLandscapeFace,
@@ -310,5 +311,72 @@ describe('card aspects (#266)', () => {
         c.scryfallInfo.image_uris!.border_crop,
       );
     });
+  });
+});
+
+// Adventures, prepare cards and modal double-faced cards with a spell back
+// have a half that isn't a permanent (#271).
+describe('spell halves (#271)', () => {
+  const FRONT = { flipped: false, turned: false };
+  const SPELL = { flipped: false, turned: false, spell: true };
+  const BACK = { flipped: true, turned: false };
+
+  const twoHalves = (layout: string) =>
+    card({
+      name: 'Bonecrusher Giant // Stomp',
+      layout,
+      card_faces: [
+        { name: 'Bonecrusher Giant', type_line: 'Creature — Giant' },
+        { name: 'Stomp', type_line: 'Instant — Adventure' },
+      ],
+    }).scryfallInfo;
+  const mdfc = (backType: string) =>
+    card({
+      layout: 'modal_dfc',
+      image_uris: undefined,
+      card_faces: [
+        {
+          name: 'Front',
+          type_line: 'Creature',
+          image_uris: { border_crop: 'f.jpg' },
+        },
+        {
+          name: 'Back',
+          type_line: backType,
+          image_uris: { border_crop: 'b.jpg' },
+        },
+      ],
+    }).scryfallInfo;
+
+  it('steps to the spell half of adventure and prepare cards', () => {
+    for (const layout of ['adventure', 'prepare']) {
+      const info = twoHalves(layout);
+      expect(cardAspects(info)).toEqual([FRONT, SPELL]);
+      expect(nextAspect(info, SPELL)).toEqual(FRONT);
+      expect(castAspect(info, SPELL)).toEqual(SPELL);
+      expect(aspectFace(info, SPELL)).toBe(1);
+    }
+  });
+
+  it('names the step between the halves', () => {
+    expect(aspectStepLabel(FRONT, SPELL)).toBe('Show the spell half');
+    expect(aspectStepLabel(SPELL, FRONT)).toBe('Show the permanent half');
+  });
+
+  it('knows which aspects cast a spell, and its name', () => {
+    expect(spellHalf(twoHalves('adventure'), SPELL)).toEqual({
+      name: 'Stomp',
+      adventure: true,
+    });
+    expect(spellHalf(twoHalves('prepare'), SPELL)).toEqual({
+      name: 'Stomp',
+      adventure: false,
+    });
+    expect(spellHalf(mdfc('Sorcery'), BACK)).toEqual({
+      name: 'Back',
+      adventure: false,
+    });
+    expect(spellHalf(mdfc('Land'), BACK)).toBeUndefined();
+    expect(spellHalf(twoHalves('adventure'), FRONT)).toBeUndefined();
   });
 });

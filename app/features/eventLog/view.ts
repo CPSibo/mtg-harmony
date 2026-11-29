@@ -122,10 +122,12 @@ export function describeGroup(entries: readonly EventEntry[]): string {
 /** One line saying what happened. */
 export function describeEntry(entry: EventEntry): string {
   switch (entry.type) {
-    case 'cast':
+    case 'cast': {
+      const as = entry.half ? ` as ${entry.half}` : '';
       return entry.toGraveyard
-        ? `Cast ${entry.card.name} to the graveyard`
-        : `Cast ${entry.card.name}`;
+        ? `Cast ${entry.card.name}${as} to the graveyard`
+        : `Cast ${entry.card.name}${as}`;
+    }
     case 'fetched':
     case 'added':
     case 'removed':
@@ -168,8 +170,12 @@ export function entryDetails(entry: EventEntry): string {
       return `${entry.card.name} from ${entry.source.name}`;
     case 'gameMarker':
       return REASON_LABELS[entry.reason];
-    case 'cast':
-      return entry.toGraveyard ? `${entry.card.name} to the graveyard` : '';
+    case 'cast': {
+      const as = entry.half ? ` as ${entry.half}` : '';
+      return entry.toGraveyard
+        ? `${entry.card.name}${as} to the graveyard`
+        : as.trim();
+    }
     default:
       return '';
   }

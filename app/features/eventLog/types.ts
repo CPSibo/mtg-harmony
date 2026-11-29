@@ -43,7 +43,12 @@ export interface EventPayloads<C = AnyCard> {
    * Cast from On-deck: onto the board, or straight to the graveyard with no
    * stack (#175), say an instant or sorcery.
    */
-  cast: { card: C; toGraveyard?: true };
+  cast: {
+    card: C;
+    toGraveyard?: true;
+    /** The spell half cast, when it wasn't the permanent (#271). */
+    half?: string;
+  };
   /** Added through Add Card. */
   added: { card: C };
   attached: { card: C; target: C };

@@ -95,6 +95,11 @@ export function shownFaces(card: BoardCard): ScryfallCardFace[] {
 export interface CardAspect {
   flipped: boolean;
   turned: boolean;
+  /**
+   * The spell half of an adventure or prepare card, printed beside the
+   * permanent on the same face (#271). Set only when true.
+   */
+  spell?: boolean;
 }
 
 export const FRONT_ASPECT: Readonly<CardAspect> = Object.freeze({
@@ -103,13 +108,22 @@ export const FRONT_ASPECT: Readonly<CardAspect> = Object.freeze({
 });
 
 const sameAspect = (a: CardAspect, b: CardAspect) =>
-  a.flipped === b.flipped && a.turned === b.turned;
+  a.flipped === b.flipped && a.turned === b.turned && !a.spell === !b.spell;
+
+/** Layouts whose second face is a spell printed beside the permanent (#271). */
+const SPELL_HALF_LAYOUTS = new Set(['adventure', 'prepare']);
+
+const hasSpellHalf = (info: ScryfallCard) =>
+  SPELL_HALF_LAYOUTS.has(info.layout!) && !!info.card_faces?.[1];
 
 /**
  * Every aspect the card has, in the order On-deck steps through them: the
  * front, turned (flip cards), then the back (double-faced cards), turned.
+ * An adventure or prepare card has its permanent, then its spell half.
  */
 export function cardAspects(info: ScryfallCard): CardAspect[] {
+  if (hasSpellHalf(info))
+    return [{ ...FRONT_ASPECT }, { ...FRONT_ASPECT, spell: true }];
   const turns = info.layout === 'flip';
   const sides = backFace(info) ? [false, true] : [false];
   return sides.flatMap((flipped) =>
@@ -141,8 +155,9 @@ const CASTS_EITHER_SIDE = new Set(['modal_dfc', 'reversible_card']);
 
 /**
  * The aspect a card previewed in `previewed` is cast in: its back where the
- * card can be cast on it, else face up. Never turned: a flip card enters
- * upright, and only its own ability turns it.
+ * card can be cast on it, else face up, and its spell half as previewed.
+ * Never turned: a flip card enters upright, and only its own ability turns
+ * it.
  */
 export function castAspect(
   info: ScryfallCard,
@@ -152,11 +167,51 @@ export function castAspect(
     previewed.flipped &&
     !!backFace(info) &&
     CASTS_EITHER_SIDE.has(info.layout!);
-  return { flipped: back, turned: false };
+  const spell = !!previewed.spell && hasSpellHalf(info);
+  return { flipped: back, turned: false, ...(spell && { spell }) };
+}
+
+const SPELL_TYPES = /\b(Instant|Sorcery)\b/;
+
+/**
+ * The spell an aspect casts, if it casts one rather than a permanent (#271):
+ * an adventure or prepare card's spell half, or the instant or sorcery back
+ * of a modal double-faced card. `adventure` when the spell is an Adventure,
+ * which exiles the card instead of putting it in the graveyard.
+ */
+export function spellHalf(
+  info: ScryfallCard,
+  aspect: CardAspect,
+): { name: string; adventure: boolean } | undefined {
+  if (aspect.spell && hasSpellHalf(info))
+    return {
+      name: info.card_faces![1]!.name,
+      adventure: info.layout === 'adventure',
+    };
+  const back = aspect.flipped && info.layout === 'modal_dfc' && backFace(info);
+  if (back && SPELL_TYPES.test(back.type_line ?? ''))
+    return { name: back.name, adventure: false };
+  return undefined;
+}
+
+/**
+ * The warning for a token cast to the board as its spell half (#271): a copy
+ * of a spell usually stops existing, but something may have made it a
+ * permanent, so it lands anyway.
+ */
+export function spellHalfWarning(half: { name: string; adventure: boolean }) {
+  return {
+    title: `Cast ${half.name} to the board`,
+    description: half.adventure
+      ? "A copy usually stops existing instead of going on an adventure. It's on the board in case something keeps it."
+      : "A copy of an instant or sorcery usually stops existing as it resolves. It's on the board in case something keeps it.",
+  };
 }
 
 /** What stepping from `current` to `next` does, for the button's label. */
 export function aspectStepLabel(current: CardAspect, next: CardAspect): string {
+  if (!next.spell !== !current.spell)
+    return next.spell ? 'Show the spell half' : 'Show the permanent half';
   if (next.flipped !== current.flipped)
     return next.flipped ? 'Show back side' : 'Show front side';
   return next.turned ? 'Turn upside down' : 'Turn right side up';
@@ -172,6 +227,7 @@ export function aspectFace(
   aspect: CardAspect,
 ): number | undefined {
   if (aspect.flipped && backFace(info)) return 1;
+  if (aspect.spell && hasSpellHalf(info)) return 1;
   if (aspect.turned && info.layout === 'flip' && info.card_faces?.[1]) return 1;
   return undefined;
 }

@@ -746,3 +746,57 @@ describe('setQueue (#268)', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toContain('Picked');
   });
 });
+
+// #271: the spell half of an adventure, prepare or MDFC card.
+describe('casting a spell half', () => {
+  const SPELL = { flipped: false, turned: false, spell: true };
+
+  beforeEach(() => {
+    produce = (n) =>
+      Array.from({ length: n }, () => ({
+        data: makeScryfallCard({
+          name: 'Bonecrusher Giant // Stomp',
+          layout: 'adventure',
+          card_faces: [
+            { name: 'Bonecrusher Giant', type_line: 'Creature — Giant' },
+            { name: 'Stomp', type_line: 'Instant — Adventure' },
+          ],
+        }),
+        date: new Date(),
+      }));
+  });
+
+  it('logs which half went to the graveyard', async () => {
+    const store = useDiscordFetcherStore();
+    await store.next();
+    await settle(store);
+
+    await store.castToGraveyard(SPELL);
+
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast')!;
+    expect(cast).toMatchObject({ toGraveyard: true, half: 'Stomp' });
+  });
+
+  it('logs no half for the permanent', async () => {
+    const store = useDiscordFetcherStore();
+    await store.next();
+    await settle(store);
+
+    await store.castToGraveyard();
+
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast')!;
+    expect(cast).not.toHaveProperty('half');
+  });
+
+  it('puts an Adventure cast to the board on its adventure, logged', async () => {
+    const store = useDiscordFetcherStore();
+    await store.next();
+    await settle(store);
+
+    const { stack } = store.castToBoard(undefined, SPELL)!;
+
+    expect(stack.primary.presence).toBe('adventure');
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast')!;
+    expect(cast).toMatchObject({ half: 'Stomp' });
+  });
+});

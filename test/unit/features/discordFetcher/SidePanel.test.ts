@@ -405,3 +405,74 @@ describe('SidePanel card aspects (#266)', () => {
     expect(previewSrc()).toContain('back.jpg');
   });
 });
+
+// #271: casting the spell half of an adventure, prepare or MDFC card.
+describe('SidePanel spell halves (#271)', () => {
+  const giant = () => ({
+    data: makeScryfallCard({
+      name: 'Bonecrusher Giant // Stomp',
+      layout: 'adventure',
+      card_faces: [
+        { name: 'Bonecrusher Giant', type_line: 'Creature — Giant' },
+        { name: 'Stomp', type_line: 'Instant — Adventure' },
+      ],
+    }),
+    date: new Date(),
+  });
+  const aspectButton = () =>
+    document.querySelector<HTMLButtonElement>('button[data-aspect-step]')!;
+
+  async function showSpellHalf() {
+    const results = [giant(), ...bears(2)];
+    produce = (n) => results.splice(0, n);
+    mountInApp(SidePanel);
+    buttonNamed('On-deck').click();
+    await flushPromises();
+    buttonNamed('Next card').click();
+    await flushPromises();
+    aspectButton().click();
+    await nextTick();
+  }
+
+  beforeEach(() => {
+    toasts.length = 0;
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+      },
+    );
+  });
+  afterEach(unmountAll);
+
+  it('says which half it casts', async () => {
+    await showSpellHalf();
+
+    expect(aspectButton().getAttribute('aria-label')).toBe(
+      'Show the permanent half',
+    );
+    expect(document.body.textContent).toContain('Casts Stomp');
+  });
+
+  it('warns that a copy cast to the board as an Adventure stops existing', async () => {
+    await showSpellHalf();
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks[0]!.primary.presence).toBe('adventure');
+    expect(toasts.at(-1)?.description).toMatch(/stops existing/);
+  });
+
+  it('casts the spell half to the graveyard without a warning', async () => {
+    await showSpellHalf();
+
+    buttonNamed('Cast to graveyard').click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+    expect(toasts.some((t) => /stops existing/.test(t.description ?? ''))).toBe(
+      false,
+    );
+  });
+});

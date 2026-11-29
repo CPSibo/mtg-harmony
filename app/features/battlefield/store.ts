@@ -1,4 +1,8 @@
-import { showsImage, type CardAspect } from '~/features/battlefield/cardFaces';
+import {
+  showsImage,
+  spellHalf,
+  type CardAspect,
+} from '~/features/battlefield/cardFaces';
 import { useLocalStorage } from '~/composables/useLocalStorage';
 import { defineStore } from 'pinia';
 import {
@@ -390,8 +394,16 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     // On its back or turned, as cast from On-deck (#266).
     if (aspect?.flipped) card.flipped = true;
     if (aspect?.turned) card.turned = true;
+    // An Adventure cast goes on its adventure (#270, #271).
+    const half = aspect && spellHalf(card.scryfallInfo, aspect);
+    if (half?.adventure) card.presence = 'adventure';
     const stack = addStackByCard(card, position ?? newStackPosition(card));
-    log.record(how, { card: stack.primary });
+    if (how === 'cast')
+      log.record('cast', {
+        card: stack.primary,
+        ...(half && { half: half.name }),
+      });
+    else log.record(how, { card: stack.primary });
     // A Room cast to the board asks which door opens (#145). The store's
     // reactive copy, so the choice shows on the board.
     if (stack.primary.lockedDoors)
