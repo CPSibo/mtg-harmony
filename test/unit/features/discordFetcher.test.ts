@@ -715,3 +715,34 @@ describe('discord fetcher store', () => {
     });
   });
 });
+
+describe('setQueue (#268)', () => {
+  beforeEach(() => {
+    produce = namedCards;
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+      },
+    );
+  });
+
+  it('replaces the queue, and Next card takes from it', async () => {
+    const store = useDiscordFetcherStore();
+    store.setQueue([makeCard({ name: 'Picked' }), makeCard({ name: 'Then' })]);
+
+    await store.next();
+
+    expect(store.card?.scryfallInfo.name).toBe('Picked');
+    expect(store.queue[0]?.scryfallInfo.name).toBe('Then');
+  });
+
+  it('saves the queue it was given', async () => {
+    const store = useDiscordFetcherStore();
+    store.setQueue([makeCard({ name: 'Picked' })]);
+    await nextTick();
+    flushSaves();
+
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('Picked');
+  });
+});

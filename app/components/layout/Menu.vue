@@ -20,6 +20,7 @@
 
 <script setup lang="ts">
 import { useEventLogStore } from '~/features/eventLog';
+import { devToolsOpen } from '~/features/devTools/state';
 import UButton from '@nuxt/ui/components/Button.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import { useFullscreen } from '@vueuse/core';
@@ -60,6 +61,17 @@ const items = computed<DropdownMenuItem[][]>(() => [
       color: 'neutral',
       onSelect: () => fullscreen.toggle(),
     },
+    // Only in builds not from main (#268).
+    ...(__DEV_TOOLS__
+      ? [
+          {
+            label: 'Dev tools',
+            icon: 'i-lucide-wrench',
+            color: 'neutral' as const,
+            onSelect: () => (devToolsOpen.value = true),
+          },
+        ]
+      : []),
   ],
   [
     {

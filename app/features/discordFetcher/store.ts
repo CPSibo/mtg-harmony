@@ -346,6 +346,14 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     historyStart.value = Date.now();
   }
 
+  /**
+   * Replaces the queue, next first. For the dev toolbox (#268), which puts
+   * chosen cards up next; a fetch under way still adds to the end.
+   */
+  function setQueue(cards: BoardCard[]) {
+    queue.value = cards;
+  }
+
   function save() {
     const { save: persist } = useLocalStorage();
     persist(
@@ -405,6 +413,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
 
     card,
     queue,
+    setQueue,
     canGoPrevious,
     nextNeedsNetwork,
     fetchingCards,

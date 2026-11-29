@@ -47,6 +47,7 @@ app/
   features/        Vertical slices: each owns its store, components and widget
     addCard/       Manual card search (store, window, widget)
     battlefield/   The board's state: stacks, z-order, attaching, save/load
+    devTools/      The dev toolbox, left out of builds from main
     discordFetcher/ Random-card fetching and the On-deck panel
     eventLog/      The event log: entry types, card snapshots, the store
     palette/       The command palette
@@ -618,6 +619,22 @@ by the PRs' labels (`.github/release.yml`). An unlabeled PR lands under "Other c
 to `main`, then create a GitHub release with a new tag `v<version>` on `main` and **Generate release notes**. Or
 from the CLI: `gh release create v<version> --target main --generate-notes`. The first release has no earlier tag
 to start from, so its notes list every PR since the start.
+
+## Dev tools
+
+Every build but `main`'s carries a dev toolbox (#268): local dev and preview, dev.mtg-harmony.com and Cloudflare's
+branch previews. It's rough on purpose, for testing what random cards make hard to reach. **Dev tools** in the menu
+or the palette opens it: a slideover on the right that isn't modal, so the board and On-deck stay usable.
+
+- `devToolsEnabled()` (`features/devTools/flag.ts`) decides from Cloudflare's `CF_PAGES_BRANCH`, and
+  `vite.config.ts` passes the answer in as `__DEV_TOOLS__` (declared in `app/env.d.ts`, and an ESLint global).
+  Vite writes it in as a literal, so a build from main drops the code behind it. Check `__DEV_TOOLS__` itself:
+  Rollup doesn't follow a constant re-exported from another module, and the toolbox chunk would still ship.
+- `DevToolbox.vue` loads on first open and holds one section per tool. To add a tool, add a section.
+- **On-deck queue** lists the queue and puts cards at its front through the store's `setQueue`: a random card of a
+  layout or type (quick picks: MDFC, transform, split, flip, adventure, meld, creature, land, prepared, saga,
+  battle, token), a random match for any Scryfall query, or a card by exact name. It can also show the pick at
+  once. Lookups share the app's Scryfall line (`features/devTools/scryfall.ts`).
 
 ## New version available
 

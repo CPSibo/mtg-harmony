@@ -24,6 +24,8 @@
       <EventLogWidgetComponent />
       <EventLogWindow v-if="eventLogLoaded" />
       <NewGamePrompt />
+
+      <DevToolbox v-if="DevToolbox && devToolsLoaded" />
     </UMain>
   </UApp>
 </template>
@@ -49,6 +51,7 @@ import {
   useEventLogStore,
 } from '~/features/eventLog';
 import { useBattlefieldStore } from '~/features/battlefield';
+import { devToolsOpen } from '~/features/devTools/state';
 import { useWidget } from '~/features/widgets';
 import { useInputModeStore } from '~/stores/inputMode';
 import { useUpdateCheck } from '~/pwa/updateCheck';
@@ -60,6 +63,16 @@ const AddCardWindow = defineAsyncComponent(
 );
 const EventLogWindow = defineAsyncComponent(
   () => import('~/features/eventLog/components/EventLogWindow.vue'),
+);
+// The dev toolbox (#268): `__DEV_TOOLS__` is false in builds from main, so
+// they drop it entirely. Elsewhere it loads the first time it opens.
+const DevToolbox = __DEV_TOOLS__
+  ? defineAsyncComponent(
+      () => import('~/features/devTools/components/DevToolbox.vue'),
+    )
+  : null;
+const devToolsLoaded = computed(
+  (was: boolean | undefined) => !!was || devToolsOpen.value,
 );
 const addCard = useAddCard();
 const log = useEventLogStore();
@@ -162,6 +175,16 @@ useWidget({
       icon: 'i-lucide-info',
       execute: () => aboutModal.open(),
     },
+    ...(__DEV_TOOLS__
+      ? [
+          {
+            id: 'app.devTools',
+            label: 'Dev tools',
+            icon: 'i-lucide-wrench',
+            execute: () => (devToolsOpen.value = true),
+          },
+        ]
+      : []),
   ],
 });
 
