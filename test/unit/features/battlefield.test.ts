@@ -43,6 +43,30 @@ function boardWithUnders(count: number) {
 
 describe('battlefield store', () => {
   describe('adding and removing stacks', () => {
+    it('casts a card on the side it is given (#266)', () => {
+      const board = useBattlefieldStore();
+      const mdfc = makeScryfallCard({
+        layout: 'modal_dfc',
+        image_uris: undefined,
+        card_faces: [
+          { name: 'Front', image_uris: { border_crop: 'front.jpg' } },
+          { name: 'Back', image_uris: { border_crop: 'back.jpg' } },
+        ],
+      });
+
+      const { primary } = board.castCard(mdfc, 'cast', undefined, {
+        flipped: true,
+        turned: false,
+      });
+
+      expect(primary.flipped).toBe(true);
+      expect(primary.turned).toBeFalsy();
+      expect(useEventLogStore().entries.at(-1)).toMatchObject({
+        type: 'cast',
+        card: { imageUri: 'back.jpg' },
+      });
+    });
+
     // #23: adding the same token twice used to give both copies one ID.
     it('casts a fresh card each time, even from the same Scryfall card', () => {
       const board = useBattlefieldStore();

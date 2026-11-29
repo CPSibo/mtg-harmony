@@ -18,6 +18,7 @@
         :src="src"
         :alt="alt"
         class="lightbox-card mtg-card-display"
+        :class="{ 'rotate-180': turned }"
         draggable="false"
         @click="open = false"
       />
@@ -29,7 +30,13 @@
 import UModal from '@nuxt/ui/components/Modal.vue';
 import SharedCardImage from '~/components/shared/CardImage.vue';
 
-defineProps<{ src: string; alt: string; landscape?: boolean }>();
+defineProps<{
+  src: string;
+  alt: string;
+  landscape?: boolean;
+  /** Upside down, as a turned flip card (#266). */
+  turned?: boolean;
+}>();
 
 const open = defineModel<boolean>('open', { default: false });
 </script>

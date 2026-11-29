@@ -7,6 +7,7 @@ import vue from '@vitejs/plugin-vue';
 import ui from '@nuxt/ui/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { precacheList, serviceWorkerSource } from './app/pwa/serviceWorker.ts';
+import { devToolsEnabled } from './app/features/devTools/flag.ts';
 
 /**
  * Preloads the Latin Public Sans font. Otherwise the browser only finds it
@@ -119,6 +120,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __APP_COMMIT__: JSON.stringify(commit),
+    __DEV_TOOLS__: JSON.stringify(devToolsEnabled(process.env.CF_PAGES_BRANCH)),
   },
   plugins: [
     vue(),

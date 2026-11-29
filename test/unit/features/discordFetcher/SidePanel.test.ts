@@ -305,3 +305,103 @@ describe('SidePanel (#171)', () => {
     });
   });
 });
+
+// One button cycles through every aspect of the card; a cast takes the
+// previewed aspect only where the card allows it (#266).
+describe('SidePanel card aspects (#266)', () => {
+  const twoFaced = (layout: string) => ({
+    data: makeScryfallCard({
+      name: 'Front // Back',
+      layout,
+      image_uris: undefined,
+      card_faces: [
+        { name: 'Front', image_uris: { border_crop: 'front.jpg' } },
+        { name: 'Back', image_uris: { border_crop: 'back.jpg' } },
+      ],
+    }),
+    date: new Date(),
+  });
+
+  const aspectButton = () =>
+    document.querySelector<HTMLButtonElement>('button[data-aspect-step]');
+  const previewSrc = () =>
+    document.querySelector<HTMLImageElement>('.on-deck-display img')!.src;
+
+  /** Opens the panel showing `results`' first card. */
+  async function showCard(...results: ScryfallCardResponse[]) {
+    produce = (n) => results.splice(0, n);
+    mountInApp(SidePanel);
+    buttonNamed('On-deck').click();
+    await flushPromises();
+    buttonNamed('Next card').click();
+    await flushPromises();
+  }
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+      },
+    );
+  });
+  afterEach(unmountAll);
+
+  it('shows no button for a card with one aspect', async () => {
+    await showCard({ data: makeScryfallCard(), date: new Date() });
+
+    expect(aspectButton()).toBeNull();
+  });
+
+  it("previews a modal double-faced card's back and casts it on that side", async () => {
+    await showCard(twoFaced('modal_dfc'), bears(1)[0]!);
+    expect(aspectButton()!.getAttribute('aria-label')).toBe('Show back side');
+
+    aspectButton()!.click();
+    await nextTick();
+
+    expect(previewSrc()).toContain('back.jpg');
+    expect(aspectButton()!.getAttribute('aria-label')).toBe('Show front side');
+    expect(document.body.textContent).not.toContain('Casts face up');
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(useBattlefieldStore().stacks[0]!.primary.flipped).toBe(true);
+  });
+
+  it("previews a transform card's back but casts it face up", async () => {
+    await showCard(twoFaced('transform'), bears(1)[0]!);
+
+    aspectButton()!.click();
+    await nextTick();
+
+    expect(previewSrc()).toContain('back.jpg');
+    expect(document.body.textContent).toContain('Casts face up');
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(useBattlefieldStore().stacks[0]!.primary.flipped).toBeFalsy();
+  });
+
+  it('shows the next card on its front', async () => {
+    await showCard(twoFaced('modal_dfc'), twoFaced('modal_dfc'));
+    aspectButton()!.click();
+    await nextTick();
+
+    buttonNamed('Next card').click();
+    await flushPromises();
+
+    expect(previewSrc()).toContain('front.jpg');
+  });
+
+  it('cycles from the palette too', async () => {
+    await showCard(twoFaced('modal_dfc'));
+
+    useWidgetRegistry()
+      .allCommands.find((c) => c.id === 'onDeck.turn')!
+      .execute();
+    await nextTick();
+
+    expect(previewSrc()).toContain('back.jpg');
+  });
+});

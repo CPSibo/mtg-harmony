@@ -18,7 +18,8 @@ export default tseslint.config(
   },
   {
     languageOptions: {
-      globals: { ...globals.browser },
+      // Set by Vite's `define` (vite.config.ts).
+      globals: { ...globals.browser, __DEV_TOOLS__: 'readonly' },
     },
     rules: {
       '@typescript-eslint/no-unused-vars': [

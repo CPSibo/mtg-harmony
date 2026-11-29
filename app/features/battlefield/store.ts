@@ -1,4 +1,4 @@
-import { showsImage } from '~/features/battlefield/cardFaces';
+import { showsImage, type CardAspect } from '~/features/battlefield/cardFaces';
 import { useLocalStorage } from '~/composables/useLocalStorage';
 import { defineStore } from 'pinia';
 import {
@@ -368,6 +368,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     scryfallCard: ScryfallCard,
     how: 'cast' | 'added' = 'cast',
     at?: Position,
+    aspect?: CardAspect,
   ) {
     const position = at
       ? {
@@ -379,6 +380,9 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
         }
       : undefined;
     const card = createBoardCard(scryfallCard);
+    // On its back or turned, as cast from On-deck (#266).
+    if (aspect?.flipped) card.flipped = true;
+    if (aspect?.turned) card.turned = true;
     const stack = addStackByCard(card, position ?? newStackPosition(card));
     log.record(how, { card: stack.primary });
     // A Room cast to the board asks which door opens (#145). The store's

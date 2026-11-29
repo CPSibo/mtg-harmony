@@ -15,15 +15,27 @@ import {
 } from './play';
 import type { ScreenRect } from './keyframes';
 
-/** Plays the cast animation with the user's chosen style (#124). */
+/**
+ * Plays the cast animation with the user's chosen style (#124). `landAs`
+ * is the card as previewed, when it was cast on another aspect (#266).
+ */
 export function useCastAnimation() {
   const settings = useSettingsStore();
-  return (stackId: string, source: CastSource | null) =>
-    playCastAnimation(stackId, source, {
-      flight: settings.castFlight,
-      landing: settings.castLanding,
-      duration: settings.castDuration,
-    });
+  return (
+    stackId: string,
+    source: CastSource | null,
+    landAs: CastSource | null = null,
+  ) =>
+    playCastAnimation(
+      stackId,
+      source,
+      {
+        flight: settings.castFlight,
+        landing: settings.castLanding,
+        duration: settings.castDuration,
+      },
+      landAs,
+    );
 }
 
 /**

@@ -33,6 +33,7 @@
         <SharedCardText
           v-if="!showImage"
           :card="card.scryfallInfo"
+          :face="textFace"
           class="size-full"
         />
 
@@ -169,6 +170,7 @@ import { computed, inject, toRaw, useTemplateRef } from 'vue';
 import { BADGES_HELD } from '~/components/playArea/badgesHeld';
 import { useBattlefieldStore } from '~/features/battlefield';
 import {
+  aspectFace,
   doorNames,
   isLandscape,
   shownImageUri,
@@ -228,6 +230,14 @@ const showImage = computed(() =>
   showsImage(props.card, settings.imagesEnabled),
 );
 const imageUri = computed(() => shownImageUri(props.card));
+// A double-faced card on its back shows its back's text (#266). Turned, the
+// whole card turns, text and all.
+const textFace = computed(() =>
+  aspectFace(props.card.scryfallInfo, {
+    flipped: !!props.card.flipped,
+    turned: false,
+  }),
+);
 const lockedNames = computed(() => {
   const names = doorNames(props.card);
   return (props.card.lockedDoors ?? []).map((door) => names[door]!);

@@ -184,16 +184,40 @@ async function land(target: HTMLElement, landing: CastLanding) {
   layer.remove();
 }
 
+/** `inner`'s shape, as big as fits in `outer` and centered in it. */
+export function fitInside(inner: ScreenRect, outer: ScreenRect): ScreenRect {
+  const scale =
+    inner.width && inner.height
+      ? Math.min(outer.width / inner.width, outer.height / inner.height)
+      : 1;
+  const width = inner.width * scale;
+  const height = inner.height * scale;
+  return {
+    x: outer.x + (outer.width - width) / 2,
+    y: outer.y + (outer.height - height) / 2,
+    width,
+    height,
+  };
+}
+
+/** How long a cast card takes to flip from its previewed aspect, in ms. */
+const LANDING_FLIP_MS = 500;
+
 /**
  * Flies a copy of `source` (where the card was shown, measured before its
  * window closed) onto the newly cast stack, then plays the landing effect.
- * Without a source (a drag-and-drop cast) only the landing plays. Never
- * throws: it's decoration.
+ * Without a source (a drag-and-drop cast) only the landing plays.
+ *
+ * `landAs` is the card as it was previewed, when it's cast on another aspect
+ * (#266): the card lands looking like that, then flips over to the aspect it
+ * was cast on, whether it flew there or was dropped. Never throws: it's
+ * decoration.
  */
 export async function playCastAnimation(
   stackId: string,
   source: CastSource | null,
   options: CastAnimationOptions,
+  landAs: CastSource | null = null,
 ) {
   if (reducedMotion() || typeof Element.prototype.animate !== 'function')
     return;
@@ -204,9 +228,16 @@ export async function playCastAnimation(
       `[data-stack-id="${CSS.escape(stackId)}"] .primary-card`,
     );
     if (!target) return;
+    const face = target.querySelector<HTMLElement>('.card-image-wrapper');
+    // The previewed aspect lands on the card's face, keeping its own shape:
+    // a battle's portrait back on its landscape front, for one.
+    const landing =
+      landAs && face
+        ? fitInside(landAs.rect, face.getBoundingClientRect())
+        : null;
 
     if (source && options.flight !== 'off') {
-      const to = target.getBoundingClientRect();
+      const to = landing ?? target.getBoundingClientRect();
       const flyer = makeFlyer(source.element, source.rect);
       target.style.visibility = 'hidden';
       try {
@@ -225,6 +256,15 @@ export async function playCastAnimation(
       } finally {
         flyer.remove();
         target.style.visibility = '';
+      }
+    }
+    if (landAs && face && landing) {
+      const shown = makeFlyer(landAs.element, landing);
+      shown.style.transformOrigin = 'center';
+      try {
+        await playRevealAnimation(face, shown, LANDING_FLIP_MS);
+      } finally {
+        shown.remove();
       }
     }
     await land(target, options.landing);

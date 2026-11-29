@@ -14,6 +14,7 @@ import {
   readSavedCard,
   useBattlefieldStore,
 } from '~/features/battlefield';
+import { castAspect, type CardAspect } from '~/features/battlefield/cardFaces';
 import { useSettingsStore } from '~/stores/settings';
 import type { BoardCard } from '~/types/PlayArea';
 import type { Position } from '@vueuse/core';
@@ -308,11 +309,14 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
   /**
    * Casts a fresh copy of the card to the board (#23): to a free spot in
    * view, or centered on a board point. Then shows the next card; `next`
-   * settles once it's shown, or failed to come.
+   * settles once it's shown, or failed to come. Previewed on another
+   * aspect, it's cast on that one where the card allows it (#266).
    */
-  function castToBoard(at?: Position) {
+  function castToBoard(at?: Position, previewed?: CardAspect) {
     if (!card.value) return null;
-    const stack = board.castCard(card.value.scryfallInfo, 'cast', at);
+    const info = card.value.scryfallInfo;
+    const aspect = previewed && castAspect(info, previewed);
+    const stack = board.castCard(info, 'cast', at, aspect);
     return { stack, next: nextAfterCast() };
   }
 
@@ -340,6 +344,14 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     stepsBack.value = 0;
     cardCleared.value = false;
     historyStart.value = Date.now();
+  }
+
+  /**
+   * Replaces the queue, next first. For the dev toolbox (#268), which puts
+   * chosen cards up next; a fetch under way still adds to the end.
+   */
+  function setQueue(cards: BoardCard[]) {
+    queue.value = cards;
   }
 
   function save() {
@@ -401,6 +413,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
 
     card,
     queue,
+    setQueue,
     canGoPrevious,
     nextNeedsNetwork,
     fetchingCards,
