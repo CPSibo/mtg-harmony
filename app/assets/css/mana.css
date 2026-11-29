@@ -278,12 +278,6 @@
 .ms-defense-border::before {
   content: "\e9d8";
 }
-.ms-level::before {
-  content: "\e9c7";
-}
-.ms-level::after {
-  content: "\e9c8";
-}
 .ms-counter-charge::before {
   content: "\e92d";
 }
@@ -551,28 +545,6 @@ span.ms-half > .ms-cost {
 }
 .ms-loyalty-start {
   font-size: 2em;
-}
-
-.ms-level > span {
-  font-size: 0.33em;
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: #000;
-  font-family: "MPlantin, Garamond, Palatino, 'Times New Roman', Times, serif";
-  width: 76%;
-  text-align: center;
-  line-height: 3.8;
-}
-.ms-level::after {
-  color: rgba(0, 0, 0, 0.25);
-  display: block;
-  font-size: 1em;
-  height: 100%;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 100%;
 }
 
 .ms-defense {

@@ -6,7 +6,11 @@
        mouse, the pencil beside it opens that window; touch doesn't need it. -->
   <div
     class="custom-pt"
-    :class="{ attaching: battlefield.isAttaching }"
+    :class="{
+      attaching: battlefield.isAttaching,
+      landscape: isLandscape(card),
+      'beside-defense': isLandscape(card) && !!card.modifiers.get('defense'),
+    }"
     @dblclick.stop
   >
     <button
@@ -73,6 +77,7 @@ import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { computed, inject } from 'vue';
 import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { useBattlefieldStore } from '~/features/battlefield';
+import { isLandscape } from '~/features/battlefield/cardFaces';
 import { useInputModeStore } from '~/stores/inputMode';
 import type { BoardCard, CustomPt, PtValue } from '~/types/PlayArea';
 
@@ -123,6 +128,23 @@ function partTitle(part: 'power' | 'toughness', value: PtValue) {
   /* Picking an attach target goes to the card under it. */
   &.attaching {
     pointer-events: none;
+  }
+
+  /* A landscape card's image turns a quarter clockwise to read (#281), so
+     its top right is the card's bottom right. The box goes there, turned a
+     quarter back to read upright: pivoting on its own bottom right, which
+     sits in that corner, it swings down into the image. */
+  &.landscape {
+    right: calc(var(--scaled-short) * 0.022);
+    bottom: calc(100% - var(--scaled-long) * 0.025);
+    transform-origin: bottom right;
+    rotate: -90deg;
+  }
+
+  /* A battle's defense shield has that corner (#272): the box sits beside
+     it, toward the card's left. */
+  &.landscape.beside-defense {
+    bottom: calc(100% - var(--scaled-long) * 0.01 - var(--scaled-short) * 0.19);
   }
 }
 

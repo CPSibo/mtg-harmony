@@ -54,3 +54,12 @@ button.text-xs:has(.ms:not(.mana-icon):only-child) {
   font-size: 1.4em;
   line-height: 1;
 }
+
+/*
+ * mana-font colors the defense shield near-black, as printed on a battle.
+ * The board's defense box sets its own colors (#272); as a menu icon it
+ * takes the text color like every other symbol.
+ */
+.ms.ms-defense {
+  color: inherit;
+}

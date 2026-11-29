@@ -75,7 +75,7 @@ export function startingProgress(card: BoardCard): [ModifierKey, number][] {
 
 /**
  * What a progress badge shows instead of a count: `II / III` for a Saga's
- * lore counters, `Level 2 / 3` for a Class, `Level 3` for level counters, and
+ * lore counters, `2 / 3` for a Class's level, `3` for level counters, and
  * nothing beside Solved's check. Undefined for a plain count.
  */
 export function progressLabel(
@@ -90,10 +90,10 @@ export function progressLabel(
     }
     case 'class-level': {
       const levels = classLevels(card);
-      return levels ? `Level ${count} / ${levels}` : `Level ${count}`;
+      return levels ? `${count} / ${levels}` : `${count}`;
     }
     case 'level':
-      return `Level ${count}`;
+      return `${count}`;
     case 'solved':
       return '';
     default:
@@ -114,9 +114,14 @@ export function progressAriaLabel(
         ? `Lore: chapter ${roman(count)} of ${roman(chapters)}`
         : undefined;
     }
-    case 'class-level':
+    case 'class-level': {
+      const levels = classLevels(card);
+      return levels
+        ? `Class level ${count} of ${levels}`
+        : `Class level ${count}`;
+    }
     case 'level':
-      return progressLabel(card, key, count);
+      return `Level ${count}`;
     case 'solved':
       return 'Solved';
     default:

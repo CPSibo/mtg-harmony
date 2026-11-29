@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createBoardCard, useBattlefieldStore } from '~/features/battlefield';
 import {
   classLevels,
+  progressAriaLabel,
   progressLabel,
   roman,
   sagaChapters,
@@ -99,7 +100,10 @@ describe('Classes', () => {
     const card = klass();
 
     expect(card.modifiers.get('class-level')).toBe(1);
-    expect(progressLabel(card, 'class-level', 2)).toBe('Level 2 / 3');
+    expect(progressLabel(card, 'class-level', 2)).toBe('2 / 3');
+    expect(progressAriaLabel(card, 'class-level', 2)).toBe(
+      'Class level 2 of 3',
+    );
   });
 
   it("aren't counters, so proliferate leaves them", () => {
@@ -111,8 +115,15 @@ describe('levelers', () => {
   it('start with no level counters, which are counters', () => {
     expect(leveler().modifiers.has('level')).toBe(false);
     expect(isCounter('level')).toBe(true);
-    expect(progressLabel(leveler(), 'level', 3)).toBe('Level 3');
+    expect(progressLabel(leveler(), 'level', 3)).toBe('3');
+    expect(progressAriaLabel(leveler(), 'level', 3)).toBe('Level 3');
   });
+});
+
+// Not mana-font's leveler symbol, which reads badly at badge size.
+it('levels show as chevrons', () => {
+  expect(modifierByKey('level')?.symbol).toBe('i-lucide-chevrons-up');
+  expect(modifierByKey('class-level')?.symbol).toBe('i-lucide-chevrons-up');
 });
 
 describe('Cases', () => {
