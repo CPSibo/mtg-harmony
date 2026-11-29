@@ -8,6 +8,8 @@ import {
   type EventEntry,
 } from '~/features/eventLog';
 import { setActivePinia, createPinia } from 'pinia';
+import { cardData } from '~/features/battlefield/boardCard';
+import type { ScryfallCard } from '~/types/Scryfall';
 import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 
 /** The logged card's name, for entries that have one. */
@@ -278,6 +280,45 @@ describe('event log store', () => {
     expect(cast && 'card' in cast && cast.card).toBe(
       attached && 'card' in attached && attached.card,
     );
+  });
+
+  // #286: a later entry may show a card as it was first logged. The owner
+  // accepts that for a smaller saved log.
+  it("reuses a card's first snapshot after it flips", () => {
+    const log = useEventLogStore();
+    const card = makeCard({
+      scryfallInfo: cardData(
+        makeScryfallCard({
+          image_uris: undefined,
+          card_faces: [
+            { name: 'Front', image_uris: { border_crop: 'front.jpg' } },
+            { name: 'Back', image_uris: { border_crop: 'back.jpg' } },
+          ],
+        } satisfies Partial<ScryfallCard>),
+      ),
+    });
+
+    const cast = log.record('cast', { card });
+    card.flipped = true;
+    const removed = log.record('removed', { card });
+
+    expect(removed.card).toBe(cast.card);
+    expect(removed.card.imageUri).toBe('front.jpg');
+  });
+
+  it("reuses a card's first snapshot after its art is swapped", () => {
+    const log = useEventLogStore();
+    const card = makeCard();
+    const firstArt = card.scryfallInfo.image_uris!.border_crop;
+
+    const cast = log.record('cast', { card });
+    card.scryfallInfo = cardData(
+      makeScryfallCard({ id: card.scryfallInfo.id }),
+    );
+    const removed = log.record('removed', { card });
+
+    expect(removed.card).toBe(cast.card);
+    expect(removed.card.imageUri).toBe(firstArt);
   });
 
   it("doesn't wrap entries in Vue's reactivity, which costs on every event (#81)", () => {
