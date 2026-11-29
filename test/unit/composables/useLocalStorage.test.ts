@@ -101,6 +101,25 @@ describe('useLocalStorage', () => {
     expect(setItem).toHaveBeenCalledOnce();
   });
 
+  // #285: a tab that hands the game to another tab stops writing over it.
+  it('drops pending and later saves and removes once saving stops', async () => {
+    vi.resetModules();
+    const { stopSaving, useLocalStorage: fresh } =
+      await import('~/composables/useLocalStorage');
+    vi.useFakeTimers();
+    localStorage.setItem('kept', '1');
+    fresh().save('pending', 1);
+
+    stopSaving();
+    fresh().save('later', 2);
+    fresh().remove('kept');
+    vi.runAllTimers();
+
+    expect(localStorage.getItem('pending')).toBeNull();
+    expect(localStorage.getItem('later')).toBeNull();
+    expect(localStorage.getItem('kept')).toBe('1');
+  });
+
   it('reports the first failed save to the error handler, once', async () => {
     vi.resetModules();
     const { onSaveError, useLocalStorage: fresh } =

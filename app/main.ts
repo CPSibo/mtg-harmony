@@ -12,6 +12,8 @@ import App from './App.vue';
 import { registerServiceWorker } from './pwa/register';
 import lucide from './assets/icons/lucide.json';
 import { showStartupFailure } from './startupRecovery';
+import { claimSaves, showOpenElsewhere, TAB_LOCK } from './tabOwnership';
+import { flushSaves, stopSaving } from './composables/useLocalStorage';
 
 // The icons ship in the bundle, so none is fetched from the Iconify API (#100).
 addCollection(lucide);
@@ -26,11 +28,32 @@ app.config.errorHandler = (error, _instance, info) => {
   console.error(error, info);
   if (!started) showStartupFailure(error);
 };
-try {
-  app.mount('#app');
-} catch (error) {
-  console.error(error);
-  showStartupFailure(error);
+
+function start() {
+  try {
+    app.mount('#app');
+  } catch (error) {
+    console.error(error);
+    showStartupFailure(error);
+  }
+  started = true;
 }
-started = true;
+
+// Not in start(): it registers on load, which may have fired by then.
 registerServiceWorker();
+
+// Mount only once this tab owns the saved game, so the stores load what an
+// older tab saved last and nothing writes over it (#285).
+void claimSaves({
+  locks: navigator.locks,
+  channel:
+    typeof BroadcastChannel === 'undefined'
+      ? undefined
+      : new BroadcastChannel(TAB_LOCK),
+  flush: flushSaves,
+  stop: stopSaving,
+  onLost: showOpenElsewhere,
+}).then(start, (error: unknown) => {
+  console.error('Could not claim the saved game; saving anyway.', error);
+  start();
+});
