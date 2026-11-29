@@ -407,33 +407,43 @@ describe('SidePanel card aspects (#266)', () => {
   });
 });
 
-// #271: casting the spell half of an adventure, prepare or MDFC card.
+// #271: an adventure card asks whether it's cast as its creature or on its
+// Adventure; a prepare card is only ever cast as its creature.
 describe('SidePanel spell halves (#271)', () => {
-  const giant = () => ({
+  const twoHalves = (layout: string) => ({
     data: makeScryfallCard({
       name: 'Bonecrusher Giant // Stomp',
-      layout: 'adventure',
+      layout,
       card_faces: [
-        { name: 'Bonecrusher Giant', type_line: 'Creature — Giant' },
-        { name: 'Stomp', type_line: 'Instant — Adventure' },
+        {
+          name: 'Bonecrusher Giant',
+          type_line: 'Creature — Giant',
+          mana_cost: '{2}{R}',
+        },
+        {
+          name: 'Stomp',
+          type_line: `Instant — ${layout === 'adventure' ? 'Adventure' : 'Preparation'}`,
+          mana_cost: '{1}{R}',
+        },
       ],
     }),
     date: new Date(),
   });
-  const aspectButton = () =>
-    document.querySelector<HTMLButtonElement>('button[data-aspect-step]')!;
 
-  async function showSpellHalf() {
-    const results = [giant(), ...bears(2)];
+  async function show(layout = 'adventure') {
+    const results = [twoHalves(layout), ...bears(2)];
     produce = (n) => results.splice(0, n);
     mountInApp(SidePanel);
     buttonNamed('On-deck').click();
     await flushPromises();
     buttonNamed('Next card').click();
     await flushPromises();
-    aspectButton().click();
-    await nextTick();
   }
+
+  const halfButton = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.trim().startsWith(name),
+    );
 
   beforeEach(() => {
     toasts.length = 0;
@@ -446,35 +456,66 @@ describe('SidePanel spell halves (#271)', () => {
   });
   afterEach(unmountAll);
 
-  it('says which half it casts', async () => {
-    await showSpellHalf();
+  it('has no step button', async () => {
+    await show();
 
-    expect(aspectButton().getAttribute('aria-label')).toBe(
-      'Show the permanent half',
+    expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Casts ');
+  });
+
+  it('asks which half before casting to the board', async () => {
+    await show();
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(document.body.textContent).toContain('Which half is cast?');
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+
+    halfButton('Bonecrusher Giant')!.click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks[0]!.primary.presence).not.toBe(
+      'adventure',
     );
-    expect(document.body.textContent).toContain('Casts Stomp');
   });
 
   it('warns that a copy cast to the board as an Adventure stops existing', async () => {
-    await showSpellHalf();
+    await show();
 
     buttonNamed('Cast to board').click();
+    await flushPromises();
+    halfButton('Stomp')!.click();
     await flushPromises();
 
     expect(useBattlefieldStore().stacks[0]!.primary.presence).toBe('adventure');
     expect(toasts.at(-1)?.description).toMatch(/stops existing/);
   });
 
-  it('casts the spell half to the graveyard without a warning', async () => {
-    await showSpellHalf();
+  it('casts the Adventure to the graveyard without a warning', async () => {
+    await show();
 
     buttonNamed('Cast to graveyard').click();
+    await flushPromises();
+    halfButton('Stomp')!.click();
     await flushPromises();
 
     expect(useBattlefieldStore().stacks).toHaveLength(0);
     expect(toasts.some((t) => /stops existing/.test(t.description ?? ''))).toBe(
       false,
     );
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast');
+    expect(cast && 'half' in cast ? cast.half : undefined).toBe('Stomp');
+  });
+
+  it('casts a prepare card as its creature, without asking', async () => {
+    await show('prepare');
+
+    expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+
+    expect(document.body.textContent).not.toContain('Which half is cast?');
+    expect(useBattlefieldStore().stacks).toHaveLength(1);
   });
 });
 
@@ -523,6 +564,7 @@ describe('SidePanel split cards (#271)', () => {
     await showSplit(['Fuse']);
 
     expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Casts ');
   });
 
   it('asks which half before casting to the graveyard, and logs it', async () => {
