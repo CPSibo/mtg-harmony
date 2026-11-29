@@ -7,7 +7,7 @@ import {
   castAspect,
   nextAspect,
   spellHalf,
-  splitHalves,
+  castChoices,
   canTurn,
   isLandscape,
   isLandscapeFace,
@@ -349,29 +349,33 @@ describe('spell halves (#271)', () => {
       ],
     }).scryfallInfo;
 
-  it('steps to the spell half of adventure and prepare cards', () => {
-    for (const layout of ['adventure', 'prepare']) {
-      const info = twoHalves(layout);
-      expect(cardAspects(info)).toEqual([FRONT, SPELL]);
-      expect(nextAspect(info, SPELL)).toEqual(FRONT);
-      expect(castAspect(info, SPELL)).toEqual(SPELL);
-      expect(aspectFace(info, SPELL)).toBe(1);
-    }
+  // An adventure card asks which half it casts as it's cast, like a split
+  // card, rather than with the step button.
+  it("doesn't step an adventure card: it asks as it's cast", () => {
+    const info = twoHalves('adventure');
+    expect(cardAspects(info)).toEqual([FRONT]);
+    expect(castChoices(info)).toEqual([
+      { name: 'Bonecrusher Giant', cost: '', aspect: FRONT },
+      { name: 'Stomp', cost: '', aspect: SPELL },
+    ]);
+    expect(castAspect(info, SPELL)).toEqual(SPELL);
+    expect(aspectFace(info, SPELL)).toBe(1);
   });
 
-  it('names the step between the halves', () => {
-    expect(aspectStepLabel(FRONT, SPELL)).toBe('Show the spell half');
-    expect(aspectStepLabel(SPELL, FRONT)).toBe('Show the permanent half');
+  // A preparation card is a creature card everywhere: its prepare spell is
+  // only ever cast as a copy from exile, while the creature is prepared.
+  it('casts a prepare card only as its creature', () => {
+    const info = twoHalves('prepare');
+    expect(cardAspects(info)).toEqual([FRONT]);
+    expect(castChoices(info)).toEqual([]);
+    expect(castAspect(info, SPELL)).toEqual(FRONT);
+    expect(spellHalf(info, SPELL)).toBeUndefined();
   });
 
   it('knows which aspects cast a spell, and its name', () => {
     expect(spellHalf(twoHalves('adventure'), SPELL)).toEqual({
       name: 'Stomp',
       adventure: true,
-    });
-    expect(spellHalf(twoHalves('prepare'), SPELL)).toEqual({
-      name: 'Stomp',
-      adventure: false,
     });
     expect(spellHalf(mdfc('Sorcery'), BACK)).toEqual({
       name: 'Back',
@@ -415,16 +419,16 @@ describe('split cards (#271)', () => {
   });
 
   it('offer each half to cast, and both with fuse', () => {
-    expect(splitHalves(split())).toEqual([
+    expect(castChoices(split())).toEqual([
       { name: 'Fire', cost: '{1}{R}', aspect: FRONT },
       { name: 'Ice', cost: '{1}{U}', aspect: SECOND },
     ]);
-    expect(splitHalves(split(['Fuse'])).at(-1)).toEqual({
+    expect(castChoices(split(['Fuse'])).at(-1)).toEqual({
       name: 'Both halves',
       cost: '{1}{R}{1}{U}',
       aspect: FUSED,
     });
-    expect(splitHalves(room())).toEqual([]);
+    expect(castChoices(room())).toEqual([]);
   });
 
   it('cast the half picked', () => {

@@ -96,9 +96,8 @@ export interface CardAspect {
   flipped: boolean;
   turned: boolean;
   /**
-   * The spell half of an adventure or prepare card, printed beside the
-   * permanent on the same face (#271), or a split card's second half. Set
-   * only when true.
+   * An adventure card's Adventure, printed beside its creature on the same
+   * face (#271), or a split card's second half. Set only when true.
    */
   spell?: boolean;
   /** Both halves of a split card with fuse, cast together. Set only when true. */
@@ -116,17 +115,20 @@ const sameAspect = (a: CardAspect, b: CardAspect) =>
   !a.spell === !b.spell &&
   !a.fused === !b.fused;
 
-/** Layouts whose second face is a spell printed beside the permanent (#271). */
-const SPELL_HALF_LAYOUTS = new Set(['adventure', 'prepare']);
-
-const hasSpellHalf = (info: ScryfallCard) =>
-  SPELL_HALF_LAYOUTS.has(info.layout!) && !!info.card_faces?.[1];
+/**
+ * Whether it's an adventure card, whose Adventure is a spell printed beside
+ * its creature and cast instead of it (#271). A prepare card's spell is cast
+ * only as a copy, from exile, while its creature is prepared: the card itself
+ * only ever casts as its creature.
+ */
+const isAdventure = (info: ScryfallCard) =>
+  info.layout === 'adventure' && !!info.card_faces?.[1];
 
 /**
  * Whether it's a split card of two spells, which casts one half or, with
  * fuse, both (#271). Not a Room, whose halves are doors.
  */
-export const isSplitSpell = (info: ScryfallCard) =>
+const isSplitSpell = (info: ScryfallCard) =>
   info.layout === 'split' &&
   info.card_faces?.length === 2 &&
   info.card_faces.every((face) => SPELL_TYPES.test(face.type_line ?? ''));
@@ -137,13 +139,10 @@ const fuses = (info: ScryfallCard) =>
 /**
  * Every aspect the card has, in the order On-deck steps through them: the
  * front, turned (flip cards), then the back (double-faced cards), turned.
- * An adventure or prepare card has its permanent, then its spell half. A
- * split card has only its front: which half it casts is asked as it's cast
- * (`splitHalves`), as a Room asks which door opens.
+ * Split and adventure cards have only their front: which half they cast is
+ * asked as they're cast (`castChoices`), as a Room asks which door opens.
  */
 export function cardAspects(info: ScryfallCard): CardAspect[] {
-  if (hasSpellHalf(info))
-    return [{ ...FRONT_ASPECT }, { ...FRONT_ASPECT, spell: true }];
   const turns = info.layout === 'flip';
   const sides = backFace(info) ? [false, true] : [false];
   return sides.flatMap((flipped) =>
@@ -156,14 +155,19 @@ export function cardAspects(info: ScryfallCard): CardAspect[] {
   );
 }
 
+/** Whether casting the card asks which half (`castChoices`) first (#271). */
+export const asksHalf = (info: ScryfallCard) =>
+  isSplitSpell(info) || isAdventure(info);
+
 /**
- * What a split card can cast (#271), for the window that asks: each half,
- * then both if it has fuse. Empty for any other card.
+ * What a split or adventure card can cast (#271), for the window that asks:
+ * each half (an adventure card's creature, then its Adventure), then both
+ * if it has fuse. Empty for any other card.
  */
-export function splitHalves(
+export function castChoices(
   info: ScryfallCard,
 ): { name: string; cost: string; aspect: CardAspect }[] {
-  if (!isSplitSpell(info)) return [];
+  if (!asksHalf(info)) return [];
   const [first, second] = info.card_faces!;
   return [
     {
@@ -219,7 +223,7 @@ export function castAspect(
     previewed.flipped &&
     !!backFace(info) &&
     CASTS_EITHER_SIDE.has(info.layout!);
-  const spell = !!previewed.spell && (hasSpellHalf(info) || isSplitSpell(info));
+  const spell = !!previewed.spell && asksHalf(info);
   const fused = !!previewed.fused && fuses(info);
   return {
     flipped: back,
@@ -233,9 +237,10 @@ const SPELL_TYPES = /\b(Instant|Sorcery)\b/;
 
 /**
  * The spell an aspect casts, if it casts one rather than a permanent (#271):
- * an adventure or prepare card's spell half, either half of a split card (or
- * both, fused), or the instant or sorcery back of a modal double-faced card. `adventure` when the spell is an Adventure,
- * which exiles the card instead of putting it in the graveyard.
+ * an adventure card's Adventure, either half of a split card (or both,
+ * fused), or the instant or sorcery back of a modal double-faced card.
+ * `adventure` when the spell is an Adventure, which exiles the card instead
+ * of putting it in the graveyard.
  */
 export function spellHalf(
   info: ScryfallCard,
@@ -248,11 +253,8 @@ export function spellHalf(
       : (aspect.spell ? second : first)!.name;
     return { name, adventure: false };
   }
-  if (aspect.spell && hasSpellHalf(info))
-    return {
-      name: info.card_faces![1]!.name,
-      adventure: info.layout === 'adventure',
-    };
+  if (aspect.spell && isAdventure(info))
+    return { name: info.card_faces![1]!.name, adventure: true };
   const back = aspect.flipped && info.layout === 'modal_dfc' && backFace(info);
   if (back && SPELL_TYPES.test(back.type_line ?? ''))
     return { name: back.name, adventure: false };
@@ -275,8 +277,6 @@ export function spellHalfWarning(half: { name: string; adventure: boolean }) {
 
 /** What stepping from `current` to `next` does, for the button's label. */
 export function aspectStepLabel(current: CardAspect, next: CardAspect): string {
-  if (!next.spell !== !current.spell)
-    return next.spell ? 'Show the spell half' : 'Show the permanent half';
   if (next.flipped !== current.flipped)
     return next.flipped ? 'Show back side' : 'Show front side';
   return next.turned ? 'Turn upside down' : 'Turn right side up';
@@ -292,7 +292,7 @@ export function aspectFace(
   aspect: CardAspect,
 ): number | undefined {
   if (aspect.flipped && backFace(info)) return 1;
-  if (aspect.spell && hasSpellHalf(info)) return 1;
+  if (aspect.spell && isAdventure(info)) return 1;
   if (aspect.turned && info.layout === 'flip' && info.card_faces?.[1]) return 1;
   return undefined;
 }

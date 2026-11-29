@@ -222,10 +222,10 @@
     :turned="aspect.turned"
   />
 
-  <DiscordFetcherSplitHalfModal
-    :card="splitCast && card ? card.scryfallInfo : null"
+  <DiscordFetcherCastHalfModal
+    :card="halfCast && card ? card.scryfallInfo : null"
     @choose="castHalf"
-    @cancel="splitCast = null"
+    @cancel="halfCast = null"
   />
 
   <SharedCastDragGhost
@@ -246,7 +246,7 @@ import {
   aspectStepLabel,
   cardAspects,
   castAspect,
-  isSplitSpell,
+  asksHalf,
   isLandscape,
   nextAspect,
   shownImageUri,
@@ -262,7 +262,7 @@ import USkeleton from '@nuxt/ui/components/Skeleton.vue';
 import USlideover from '@nuxt/ui/components/Slideover.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';
 import SharedCardText from '~/components/shared/CardText.vue';
-import DiscordFetcherSplitHalfModal from '~/features/discordFetcher/components/SplitHalfModal.vue';
+import DiscordFetcherCastHalfModal from '~/features/discordFetcher/components/CastHalfModal.vue';
 import SharedCastDragGhost from '~/components/shared/CastDragGhost.vue';
 import SharedPlaceholder from '~/components/shared/Placeholder.vue';
 import { useSettingsStore } from '~/stores/settings';
@@ -329,8 +329,9 @@ const castNote = computed(() => {
 });
 
 /**
- * The spell half the preview casts, if any (#271). An adventure card's two
- * halves share one image, so the note says which is up.
+ * The spell the cast casts, if any (#271): the half picked of a split or
+ * adventure card, or a modal double-faced card's instant or sorcery back,
+ * which the note under the step button names.
  */
 const half = computed(
   () =>
@@ -501,24 +502,24 @@ const clear = () => {
 };
 
 /**
- * A split card's cast waiting on which half (#271): where it goes, asked in
+ * A split or adventure card's cast waiting on which half (#271): where it goes, asked in
  * a window first, like a Room's doors.
  */
-const splitCast = ref<
+const halfCast = ref<
   { to: 'board'; at?: Position } | { to: 'graveyard' } | null
 >(null);
 
-/** Asks a split card's half first; anything else casts straight away. */
-const askingHalf = (pending: NonNullable<typeof splitCast.value>) => {
-  if (!card.value || !isSplitSpell(card.value.scryfallInfo)) return false;
-  splitCast.value = pending;
+/** Asks a split or adventure card's half first; anything else casts straight away. */
+const askingHalf = (pending: NonNullable<typeof halfCast.value>) => {
+  if (!card.value || !asksHalf(card.value.scryfallInfo)) return false;
+  halfCast.value = pending;
   return true;
 };
 
-/** Casts the split card on the half picked, where it was going. */
+/** Casts the card on the half picked, where it was going. */
 const castHalf = (half: CardAspect) => {
-  const pending = splitCast.value;
-  splitCast.value = null;
+  const pending = halfCast.value;
+  halfCast.value = null;
   if (!pending) return;
   aspect.value = half;
   if (pending.to === 'board') castToBoard(pending.at);
