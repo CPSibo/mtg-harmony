@@ -761,6 +761,30 @@ test('the stack remove button confirms before removing', async ({ page }) => {
   await expect(boardCard).toBeHidden();
 });
 
+// #290: a stack's Remove opens the board's confirm for that card alone.
+test('a stack’s remove button leaves the selection alone', async ({ page }) => {
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'On-deck' }).click();
+    await page.getByRole('button', { name: 'Next card' }).click();
+    await page.getByRole('button', { name: 'Cast to board' }).click();
+  }
+  const stacks = page.locator('.board-card-stack');
+  await expect(stacks).toHaveCount(2);
+  const primaries = stacks.locator('.primary-card');
+  await primaries.nth(0).getByRole('img').click();
+  const bar = page.locator('.selection-bar');
+  await expect(bar).toContainText('(1)');
+
+  await primaries.nth(1).getByRole('img').hover();
+  await stacks.nth(1).getByRole('button', { name: 'Remove card' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Confirm' });
+  await expect(confirm).toContainText(`Do you want to remove ${card.name}`);
+  await confirm.getByRole('button', { name: `Remove ${card.name}` }).click();
+
+  await expect(stacks).toHaveCount(1);
+  await expect(bar).toContainText('(1)');
+});
+
 // #215: structural changes can be taken back and done again.
 test('a removed card comes back with Undo, its toast or Ctrl+Z', async ({
   page,

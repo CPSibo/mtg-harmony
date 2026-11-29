@@ -52,11 +52,7 @@ describe('toasts for actions outside the palette (#237)', () => {
 
     buttonNamed('Remove').click();
     await flushPromises();
-    // The confirm's own Remove button, the last one in the document.
-    const confirms = [...document.querySelectorAll('button')].filter(
-      (b) => b.textContent?.trim() === 'Remove',
-    );
-    confirms.at(-1)!.click();
+    buttonNamed('Remove Grizzly Bears').click();
     await flushPromises();
 
     expect(toasts).toContainEqual(

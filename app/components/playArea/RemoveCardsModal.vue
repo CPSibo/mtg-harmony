@@ -21,7 +21,8 @@
     <template #body>
       <p>Do you want to remove {{ what }} from the battlefield?</p>
       <p v-if="freesOthers">
-        Cards attached to them or under them stay on the board, detached.
+        Cards attached to {{ them }} or under {{ them }} stay on the board,
+        detached.
       </p>
     </template>
 
@@ -31,7 +32,7 @@
         color="neutral"
         variant="ghost"
         size="xl"
-        @click="open = false"
+        @click="cancel"
       >
         Cancel
       </UButton>
@@ -58,18 +59,18 @@ import { useRemoveAllAnimation } from '~/features/castAnimation';
 import type { BoardCard } from '~/types/PlayArea';
 
 /**
- * Confirms removing the selected stacks' cards (#221), saying how many. Each
- * goes as a single Remove does: what's attached to it or under it stays.
+ * Confirms removing cards: the selected stacks' (#221), a stack's own card or
+ * the card in its details (#290). It names a single card and counts several.
+ * Each goes as a single Remove does: what's attached to it or under it stays.
  */
 const open = defineModel<boolean>('open', { default: false });
 const props = defineProps<{ cards: readonly BoardCard[] }>();
-const emit = defineEmits<{ removed: [] }>();
+const emit = defineEmits<{ removed: []; canceled: [] }>();
 
 const removeAll = useRemoveAllAnimation();
 
-const what = computed(() =>
-  props.cards.length === 1 ? '1 card' : `${props.cards.length} cards`,
-);
+const what = computed(() => cardsLabel(props.cards));
+const them = computed(() => (props.cards.length === 1 ? 'it' : 'them'));
 const freesOthers = computed(() =>
   props.cards.some(
     (c) =>
@@ -79,6 +80,12 @@ const freesOthers = computed(() =>
 );
 
 const actionToast = useActionToast();
+
+/** Only the Cancel button: CardDetails reopens on it, not on Escape. */
+function cancel() {
+  open.value = false;
+  emit('canceled');
+}
 
 function remove() {
   open.value = false;

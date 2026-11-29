@@ -4,13 +4,10 @@
     :class="{ 'is-touch': isTouch, 'is-menu-open': copyMenuOpen }"
     @click.capture="selection.setMode(false)"
   >
-    <UButton
-      :ui="{ base: 'bg-primary/80 text-black' }"
-      size="xs"
-      variant="solid"
+    <StackActionButton
+      class="bg-primary/80"
+      :label="stack.primary.tapped ? 'Untap' : 'Tap'"
       :disabled="battlefield.isAttaching"
-      :aria-label="stack.primary.tapped ? 'Untap' : 'Tap'"
-      :title="stack.primary.tapped ? 'Untap' : 'Tap'"
       @click="battlefield.toggleTapped(stack.primary)"
     >
       <span
@@ -20,15 +17,12 @@
           'ms-tap': !stack.primary.tapped,
         }"
       />
-    </UButton>
+    </StackActionButton>
 
-    <UButton
-      icon="i-lucide-ellipsis"
-      aria-label="Card details"
-      title="Card details"
-      :ui="{ base: 'bg-slate-300/85 text-black' }"
-      size="xs"
-      variant="solid"
+    <StackActionButton
+      class="bg-slate-300/85"
+      label="Card details"
+      icon="ellipsis"
       :disabled="battlefield.isAttaching"
       @click="emits('showCardDetails', stack.primary)"
     />
@@ -59,39 +53,27 @@
       }"
       size="xl"
     >
-      <UButton
-        icon="i-lucide-copy"
-        aria-label="Copy"
-        title="Copy"
-        :ui="{ base: 'bg-slate-300/85 text-black' }"
-        size="xs"
-        variant="solid"
+      <StackActionButton
+        class="bg-slate-300/85"
+        label="Copy"
+        icon="copy"
         :disabled="battlefield.isAttaching"
       />
     </UDropdownMenu>
 
-    <UButton
-      icon="i-lucide-trash"
-      aria-label="Remove card"
-      title="Remove card"
-      :ui="{ base: 'bg-error/80 text-black' }"
-      size="xs"
-      variant="solid"
+    <StackActionButton
+      class="bg-error/80"
+      label="Remove card"
+      icon="trash"
       :disabled="battlefield.isAttaching"
-      @click="showConfirmRemove = true"
-    />
-
-    <PlayAreaRemoveCardModal
-      v-model="showConfirmRemove"
-      :card="props.stack.primary"
+      @click="emits('removeCard', stack.primary)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
-import PlayAreaRemoveCardModal from '~/components/playArea/RemoveCardModal.vue';
+import StackActionButton from '~/components/playArea/StackActionButton.vue';
 import { useInputModeStore } from '~/stores/inputMode';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
@@ -110,6 +92,8 @@ const props = defineProps<{
 
 const emits = defineEmits<{
   showCardDetails: [BoardCard];
+  // The board confirms it, with the one dialog it shares (#290).
+  removeCard: [BoardCard];
 }>();
 
 const inputModeStore = useInputModeStore();
@@ -134,7 +118,6 @@ function copy(mode: CopyMode) {
   );
 }
 
-const showConfirmRemove = ref(false);
 // The menu renders in a portal, so opening it ends the stack's hover. Without this the
 // buttons hide, the menu's anchor collapses to 0×0 and the menu jumps to the top-left.
 const copyMenuOpen = ref(false);

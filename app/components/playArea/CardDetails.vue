@@ -383,9 +383,9 @@
     </template>
   </UModal>
 
-  <PlayAreaRemoveCardModal
-    v-model="showConfirmRemove"
-    :card="props.card"
+  <PlayAreaRemoveCardsModal
+    v-model:open="showConfirmRemove"
+    :cards="props.card ? [props.card] : []"
     @canceled="confirmRemovedCanceled"
   />
 
@@ -420,7 +420,7 @@ import {
 } from '~/features/battlefield/presence';
 import { tokenParts } from '~/features/battlefield/tokens';
 import { useCreateToken } from '~/composables/useCreateToken';
-import PlayAreaRemoveCardModal from '~/components/playArea/RemoveCardModal.vue';
+import PlayAreaRemoveCardsModal from '~/components/playArea/RemoveCardsModal.vue';
 import SharedCardText from '~/components/shared/CardText.vue';
 import SharedOracleText from '~/components/shared/OracleText.vue';
 import { useSettingsStore } from '~/stores/settings';
