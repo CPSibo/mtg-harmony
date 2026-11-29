@@ -1,6 +1,7 @@
 import { pickImageUri } from '~/composables/useScryfall';
 import { isRoom, shownFaces } from '~/features/battlefield/cardFaces';
 import { isPtValue } from '~/features/battlefield/customPt';
+import { startingProgress } from '~/features/battlefield/progress';
 import { isModifierKey, isSigned, type ModifierKey } from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 import type {
@@ -149,7 +150,8 @@ export function isTokenPrinting(info: ScryfallCard): boolean {
 
 /**
  * A new card instance for a Scryfall card: untapped, no modifiers (but
- * Prepared, for a card that enters prepared), in no stack. Every call gets its own ID, so copies of the same token stay apart.
+ * Prepared, for a card that enters prepared, and a Saga's or Class's first
+ * stage), in no stack. Every call gets its own ID, so copies of the same token stay apart.
  * The Scryfall ID stays on `scryfallInfo.id`. A Room starts with both doors
  * locked, as one that enters without being cast does (#145).
  */
@@ -166,6 +168,9 @@ export function createBoardCard(card: ScryfallCard): BoardCard {
     faceNumber: 0,
   };
   setPrintedCounters(created);
+  // A Saga enters with a lore counter, a Class at level 1 (#273).
+  for (const [key, count] of startingProgress(created))
+    created.modifiers.set(key, count);
   return created;
 }
 

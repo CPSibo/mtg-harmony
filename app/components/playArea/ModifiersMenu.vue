@@ -85,8 +85,8 @@
             : 'border-neutral-200 dark:border-neutral-700',
         ]"
       >
-        <span
-          :class="modifier.symbol"
+        <SharedModifierSymbol
+          :symbol="modifier.symbol"
           class="ms-2x"
         />
 
@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
 import UButton from '@nuxt/ui/components/Button.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
