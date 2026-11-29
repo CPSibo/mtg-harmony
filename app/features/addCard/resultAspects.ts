@@ -49,15 +49,14 @@ export function useResultAspects() {
   const landscapeOf = (card: ScryfallCard) => isLandscape(preview(card));
 
   /**
-   * What adding the result on its spell half does, if it's been stepped to
-   * one. A split card's first half is a spell half too, but it's the card as
-   * it comes (split cards don't step), so needs no note.
+   * The spell the result is added as, if it's been stepped to one: a modal
+   * double-faced card's instant or sorcery back. Split and adventure cards
+   * don't step, so their halves need no note.
    */
   const noteOf = (card: ScryfallCard) => {
     if (!stepped.value[card.id]) return undefined;
     const half = spellHalf(card, aspectOf(card));
-    if (!half) return undefined;
-    return half.adventure ? 'Adds it on an adventure' : `Adds ${half.name}`;
+    return half && `Adds ${half.name}`;
   };
 
   const reset = () => (stepped.value = {});

@@ -68,15 +68,38 @@ describe('Add Card result aspects', () => {
     expect(board.stacks.at(-1)!.primary.flipped).toBe(true);
   });
 
-  it('notes the spell half, which adds an adventure card on its adventure', () => {
+  // Card details sends a mirrored adventure card on its adventure.
+  it("don't step an adventure card: it's added as it comes", () => {
     const aspects = useResultAspects();
     const giant = adventure();
-    aspects.step(giant);
 
-    expect(aspects.noteOf(giant)).toBe('Adds it on an adventure');
-    const board = useBattlefieldStore();
-    board.castCard(giant, 'added', undefined, aspects.aspectOf(giant));
-    expect(board.stacks.at(-1)!.primary.presence).toBe('adventure');
+    expect(aspects.hasAspects(giant)).toBe(false);
+    expect(aspects.noteOf(giant)).toBeUndefined();
+  });
+
+  it('notes the spell a modal double-faced card is added as', () => {
+    const aspects = useResultAspects();
+    const card = makeScryfallCard({
+      name: 'Sea Gate, Reborn // Sea Gate Restoration',
+      layout: 'modal_dfc',
+      image_uris: undefined,
+      card_faces: [
+        {
+          name: 'Sea Gate, Reborn',
+          type_line: 'Land',
+          image_uris: { border_crop: 'front.jpg' },
+        },
+        {
+          name: 'Sea Gate Restoration',
+          type_line: 'Sorcery',
+          image_uris: { border_crop: 'back.jpg' },
+        },
+      ],
+    } as Partial<ScryfallCard>);
+
+    expect(aspects.noteOf(card)).toBeUndefined();
+    aspects.step(card);
+    expect(aspects.noteOf(card)).toBe('Adds Sea Gate Restoration');
   });
 
   it("don't step a split card: it's added as it comes", () => {
