@@ -250,6 +250,9 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     // New game while waiting: that card belonged to the old game.
     if (generation !== startedIn) return CANCELED;
     if (!result.success) return result;
+    // Another next() waiting on the same card took it (#287): wait for the
+    // one after it. Going round from the top rechecks the connection too.
+    if (!queue.value.length) return next();
 
     const shown = queue.value.shift()!;
     triggerRef(queue);

@@ -148,6 +148,19 @@ describe('discord fetcher store', () => {
       expect(shownNames()).toEqual([]);
     });
 
+    it('gives overlapping calls a card each when one arrives at a time (#287)', async () => {
+      // The first fetch brings one card; later ones bring the usual batch.
+      produce = (n) => namedCards(fetchMany.mock.calls.length === 1 ? 1 : n);
+      const store = useDiscordFetcherStore();
+
+      const results = await Promise.all([store.next(), store.next()]);
+      await settle(store);
+
+      expect(results).toEqual([{ success: true }, { success: true }]);
+      expect(shownNames()).toEqual(['Card 1', 'Card 2']);
+      expect(store.card?.scryfallInfo.name).toBe('Card 2');
+    });
+
     it('reports a generic error when the fetch throws', async () => {
       produce = () => {
         throw new Error('network');
