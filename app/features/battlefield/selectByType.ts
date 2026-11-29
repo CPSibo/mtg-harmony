@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { typeLineMatches } from './find';
+import { onBattlefield } from './presence';
 import { useSelectionStore } from './selection';
 import { useBattlefieldStore } from './store';
 
@@ -20,8 +21,11 @@ export const useSelectByType = defineStore('selectByType', () => {
   let before: readonly string[] = [];
 
   const matches = computed(() =>
-    battlefield.stacks.filter((s) =>
-      typeLineMatches(s.primary.scryfallInfo, query.value),
+    battlefield.stacks.filter(
+      (s) =>
+        // Not a permanent yet, so not a creature or anything else (#270).
+        onBattlefield(s.primary) &&
+        typeLineMatches(s.primary.scryfallInfo, query.value),
     ),
   );
 

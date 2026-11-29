@@ -220,3 +220,68 @@ describe('CardDetails: tokens and physical cards (#269)', () => {
     expect(meld.title).toBe("Tokens can't meld");
   });
 });
+
+describe('CardDetails: adventures (#270)', () => {
+  afterEach(unmountAll);
+
+  async function giantDetails() {
+    const board = useBattlefieldStore();
+    board.castCard(
+      makeScryfallCard({ name: 'Bonecrusher Giant', layout: 'adventure' }),
+      'added',
+    );
+    const card = board.stacks.at(-1)!.primary;
+    mountInApp(CardDetails, { props: { card, open: true } });
+    await flushPromises();
+    return card;
+  }
+
+  it('sends an adventure card on its adventure', async () => {
+    const card = await giantDetails();
+
+    buttonNamed('Go on an adventure').click();
+    await flushPromises();
+
+    expect(card.presence).toBe('adventure');
+  });
+
+  it('casts a card on its adventure as its creature', async () => {
+    const card = await giantDetails();
+    useBattlefieldStore().sendOnAdventure(card);
+    await flushPromises();
+
+    buttonNamed('Cast creature').click();
+    await flushPromises();
+
+    expect(card.presence).toBeUndefined();
+  });
+
+  it('disables battlefield actions on an adventure, and says why', async () => {
+    const card = await giantDetails();
+    useBattlefieldStore().sendOnAdventure(card);
+    await flushPromises();
+
+    for (const name of [
+      'Tap',
+      'Counters',
+      'Custom P/T',
+      'Attach to...',
+      'Put under...',
+    ]) {
+      const button = buttonNamed(name);
+      expect(button.disabled, name).toBe(true);
+      expect(button.title, name).toMatch(/On an adventure/);
+    }
+  });
+
+  it('offers no adventure to other cards', async () => {
+    const board = useBattlefieldStore();
+    board.castCard(makeScryfallCard(), 'added');
+    mountInApp(CardDetails, {
+      props: { card: board.stacks.at(-1)!.primary, open: true },
+    });
+    await flushPromises();
+
+    expect(() => buttonNamed('Go on an adventure')).toThrow();
+  });
+});

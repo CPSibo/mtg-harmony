@@ -213,6 +213,7 @@ export function readSavedCard(value: unknown): BoardCard | null {
     !isOptional(value.turned, 'boolean') ||
     !isOptional(value.physical, 'boolean') ||
     !isOptional(value.alwaysToken, 'boolean') ||
+    ![undefined, 'adventure'].includes(value.presence as string) ||
     ![undefined, 'art', 'text'].includes(value.shownAs as string) ||
     !(
       value.lockedDoors === undefined ||

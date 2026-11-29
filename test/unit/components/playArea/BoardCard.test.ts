@@ -143,3 +143,27 @@ describe('BoardCard: card change effects (#204)', () => {
     expect(entering('.modifier-icon')).toBe(false);
   });
 });
+
+describe('BoardCard: on an adventure (#270)', () => {
+  afterEach(unmountAll);
+
+  it('marks a card on its adventure, in art and as text', async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(makeScryfallCard({ name: 'Bonecrusher Giant' })),
+    ).primary;
+    card.presence = 'adventure';
+    mountCard(card);
+    await nextTick();
+
+    const image = document.querySelector('[role="img"]')!;
+    expect(image.getAttribute('aria-description')).toBe('On an adventure');
+    expect(document.querySelector('.adventure-overlay')?.textContent).toContain(
+      'On an adventure',
+    );
+
+    useSettingsStore().imagesEnabled = false;
+    await nextTick();
+    expect(document.querySelector('.adventure-overlay')).not.toBeNull();
+  });
+});

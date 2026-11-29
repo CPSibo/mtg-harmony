@@ -59,12 +59,37 @@
           color="neutral"
           variant="soft"
           size="xl"
+          :disabled="!!offBattlefield"
+          :title="offBattlefield"
           @click="toggleTap"
         >
           <span
             :class="['ms', `ms-${card.tapped ? 'untap' : 'tap'}`, 'ms-2x']"
           />
           {{ card.tapped ? 'Untap' : 'Tap' }}
+        </UButton>
+
+        <!-- An adventure card goes on its adventure, off the battlefield, and
+             comes back as its creature (#270). -->
+        <UButton
+          v-if="card.presence === 'adventure'"
+          icon="i-lucide-swords"
+          color="primary"
+          variant="soft"
+          size="xl"
+          @click="castCreature"
+        >
+          Cast creature
+        </UButton>
+        <UButton
+          v-else-if="hasAdventure(card.scryfallInfo)"
+          icon="i-lucide-map"
+          color="neutral"
+          variant="soft"
+          size="xl"
+          @click="sendOnAdventure"
+        >
+          Go on an adventure
         </UButton>
 
         <UButton
@@ -166,6 +191,8 @@
           color="primary"
           variant="soft"
           size="xl"
+          :disabled="!!offBattlefield"
+          :title="offBattlefield"
           @click="() => emit('showCardModifiers', card!)"
         >
           <span class="ms ms-ability-first-strike ms-2x" />
@@ -182,6 +209,8 @@
             size="xl"
             class="flex-1"
             :aria-pressed="!!card.customPt"
+            :disabled="!!offBattlefield"
+            :title="offBattlefield"
             @click="toggleCustomPt"
           >
             {{ card.customPt ? 'Turn off P/T' : 'Custom P/T' }}
@@ -240,6 +269,8 @@
           color="neutral"
           variant="ghost"
           size="xl"
+          :disabled="!!offBattlefield"
+          :title="offBattlefield"
           @click="startAttaching"
         >
           Attach to...
@@ -270,6 +301,8 @@
           color="neutral"
           variant="ghost"
           size="xl"
+          :disabled="!!offBattlefield"
+          :title="offBattlefield"
           @click="startPuttingUnder"
         >
           Put under...
@@ -381,6 +414,10 @@ import { useToast } from '@nuxt/ui/composables';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import { fetchCardById } from '~/composables/useScryfall';
 import { meldResult } from '~/features/battlefield/meld';
+import {
+  hasAdventure,
+  offBattlefieldReason,
+} from '~/features/battlefield/presence';
 import { tokenParts } from '~/features/battlefield/tokens';
 import { useCreateToken } from '~/composables/useCreateToken';
 import PlayAreaRemoveCardModal from '~/components/playArea/RemoveCardModal.vue';
@@ -592,6 +629,36 @@ const toggleToken = () => {
       : `${name(card)} mirrors a physical card`,
     'i-lucide-circle-dashed',
   );
+};
+
+/** Why battlefield actions are off for the card, if they are (#270). */
+const offBattlefield = computed(
+  () => props.card && offBattlefieldReason(props.card),
+);
+
+// Done with the card, like tapping, so the window closes.
+const sendOnAdventure = () => {
+  if (!props.card) return;
+  battlefield.sendOnAdventure(props.card);
+  actionToast(
+    'card.adventure',
+    `Sent ${name(props.card)} on an adventure`,
+    'i-lucide-map',
+    true,
+  );
+  open.value = false;
+};
+
+const castCreature = () => {
+  if (!props.card) return;
+  battlefield.castCreature(props.card);
+  actionToast(
+    'card.adventure',
+    `Cast ${name(props.card)} as a creature`,
+    'i-lucide-swords',
+    true,
+  );
+  open.value = false;
 };
 
 const toast = useToast();

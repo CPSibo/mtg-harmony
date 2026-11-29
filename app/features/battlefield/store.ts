@@ -30,6 +30,7 @@ import {
   readSavedCard,
 } from './boardCard';
 import { findMeldPartner } from './meld';
+import { hasAdventure, onBattlefield } from './presence';
 import { startingPt, stepPt } from './customPt';
 import {
   arrangeInGrid,
@@ -702,13 +703,15 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
   /** Flips a card between tapped and untapped. */
   function toggleTapped(card: BoardCard) {
-    card.tapped = !card.tapped;
+    if (onBattlefield(card)) card.tapped = !card.tapped;
   }
 
   /** Taps every card if any is untapped, else untaps them all (#221). */
   function tapOrUntap(cards: readonly BoardCard[]) {
-    const tap = cards.some((c) => !c.tapped);
-    for (const card of cards) card.tapped = tap;
+    // Cards off the battlefield (#270) neither tap nor count.
+    const on = cards.filter(onBattlefield);
+    const tap = on.some((c) => !c.tapped);
+    for (const card of on) card.tapped = tap;
   }
 
   /**
@@ -782,6 +785,29 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   }
 
   /**
+   * Sends an adventure card on its adventure (#270): off the battlefield, so
+   * it loses its tapped state, counters and custom P/T, and its attachments
+   * and unders go to stacks of their own. Not logged: it's a correction, as
+   * a card on an adventure was cast as its Adventure, not from the board.
+   */
+  function sendOnAdventure(card: BoardCard) {
+    if (!hasAdventure(card.scryfallInfo) || !onBattlefield(card)) return;
+    if (card.stack && toRaw(card.stack.primary) !== toRaw(card)) detach(card);
+    else if (card.stack) explodeStack(card.stack);
+    card.tapped = false;
+    card.modifiers = new Map();
+    card.customPt = undefined;
+    card.presence = 'adventure';
+  }
+
+  /** Casts a card on an adventure as its creature (#270), logged as a cast. */
+  function castCreature(card: BoardCard) {
+    if (onBattlefield(card)) return;
+    card.presence = undefined;
+    log.record('cast', { card });
+  }
+
+  /**
    * Marks a card as a mirrored physical card, or as a token (#269). Cards the
    * app made as tokens stay tokens. Not logged, like tapping.
    */
@@ -795,6 +821,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
    * without them), or off.
    */
   function toggleCustomPt(card: BoardCard) {
+    if (!onBattlefield(card)) return;
     card.customPt = card.customPt ? undefined : startingPt(card);
   }
 
@@ -840,6 +867,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
    * count below 1 removes it.
    */
   function setModifierCount(card: BoardCard, key: ModifierKey, count: number) {
+    if (!onBattlefield(card)) return;
     if (count > 0 || (isSigned(key) && count < 0))
       card.modifiers.set(key, count);
     else card.modifiers.delete(key);
@@ -886,6 +914,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
   /** Starts placing `card` on a stack: attached to it, or under it. */
   function startAttaching(card: BoardCard, mode: AttachMode = 'attach') {
+    if (!onBattlefield(card)) return;
     cardToAttach.value = card;
     moreToAttach.value = [];
     attachMode.value = mode;
@@ -896,7 +925,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     cards: readonly BoardCard[],
     mode: AttachMode = 'attach',
   ) {
-    const [first, ...rest] = cards;
+    const [first, ...rest] = cards.filter(onBattlefield);
     if (!first) return;
     startAttaching(first, mode);
     moreToAttach.value = rest;
@@ -921,6 +950,9 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     const sourceCard = toValue(cardToAttach);
 
     if (!sourceCard) throw new Error('Source card not set.');
+
+    // Nothing goes on a card off the battlefield (#270).
+    if (!onBattlefield(stack.primary)) return cancelAttaching();
 
     if (sourceCard == stack.primary)
       throw new Error('Cannot attach a card to itself.');
@@ -962,6 +994,8 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   function canOfferDragMenu(source: BoardCardStack, target: BoardCardStack) {
     return (
       source !== target &&
+      onBattlefield(source.primary) &&
+      onBattlefield(target.primary) &&
       source.attachments.size === 0 &&
       source.unders.size === 0
     );
@@ -974,7 +1008,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     mode: AttachMode,
   ) {
     startAttaching(card, mode);
-    finishAttaching(stack);
+    if (isAttaching.value) finishAttaching(stack);
   }
 
   const isAttaching = computed(() => !!cardToAttach.value);
@@ -988,6 +1022,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
     const stack = targetCard.stack;
     if (!stack || stack.primary !== targetCard) return false;
+    if (!onBattlefield(targetCard)) return false;
 
     if (cardsToAttach.value.includes(targetCard)) return false;
 
@@ -1213,6 +1248,8 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     toggleTurned,
     setFaceNumber,
     setPhysical,
+    sendOnAdventure: undoable(sendOnAdventure),
+    castCreature: undoable(castCreature),
     toggleCustomPt,
     stepCustomPt,
     setCustomPt,

@@ -1,17 +1,20 @@
 import type { ElementSize, Position } from '@vueuse/core';
 import type { BoardCard, BoardCardStack } from '~/types/PlayArea';
 import { isLandscape, shownFaces } from './cardFaces';
+import { onBattlefield } from './presence';
 import type { Rect } from './placement';
 
 /**
  * The rows of a paper layout (#223), top of the board first: creatures in
- * front, lands at the back, everything else between.
+ * front, lands at the back, everything else between, and cards off the
+ * battlefield (#270) behind the lands.
  */
-export type ArrangeRow = 'creatures' | 'other' | 'lands';
+export type ArrangeRow = 'creatures' | 'other' | 'lands' | 'away';
 export const ARRANGE_ROWS: readonly ArrangeRow[] = [
   'creatures',
   'other',
   'lands',
+  'away',
 ];
 
 /**
@@ -20,6 +23,7 @@ export const ARRANGE_ROWS: readonly ArrangeRow[] = [
  * fight. A face-down card is "other".
  */
 export function arrangeRow(card: BoardCard): ArrangeRow {
+  if (!onBattlefield(card)) return 'away';
   const types = shownFaces(card).map((f) => f.type_line ?? '');
   if (types.some((t) => /\bCreature\b/.test(t))) return 'creatures';
   if (types.some((t) => /\bLand\b/.test(t))) return 'lands';
@@ -190,6 +194,8 @@ export function rowBand(row: ArrangeRow, view: Rect, cardHeight: number): Rect {
     creatures: view.y,
     other: view.y + (view.height - height) / 2,
     lands: view.y + view.height - height,
+    // A new card off the battlefield goes at the back, with the lands.
+    away: view.y + view.height - height,
   }[row];
   return { x: view.x, y, width: view.width, height };
 }
