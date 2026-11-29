@@ -116,7 +116,7 @@ describe('useBoardBackground', () => {
     scope.stop();
   });
 
-  it('rebuilds in the other theme’s colours when the theme changes', async () => {
+  it('rebuilds in the other theme’s colors when the theme changes', async () => {
     const { el, dark, bg, scope } = setup({ picked: ['W', 'U'] });
     await vi.waitFor(() => expect(bg.shown.value).toBe(true));
     const light = tile(el);
@@ -151,7 +151,7 @@ describe('useBoardBackground', () => {
     scope.stop();
   });
 
-  it('leaves out the spotlights while the colour wash is off', async () => {
+  it('leaves out the spotlights while the color wash is off', async () => {
     const { el, spotlights, bg, scope } = setup({ picked: ['W'], wash: false });
     await vi.waitFor(() => expect(bg.shown.value).toBe(true));
     expect(spots(el)).toBe('none');
@@ -161,7 +161,7 @@ describe('useBoardBackground', () => {
     scope.stop();
   });
 
-  it('falls back to the SVG tiles where it can’t rasterise them', async () => {
+  it('falls back to the SVG tiles where it can’t rasterize them', async () => {
     vi.mocked(rasterUrl).mockResolvedValue(null);
     const { el, bg, scope } = setup();
     await vi.waitFor(() => expect(bg.shown.value).toBe(true));
@@ -293,7 +293,7 @@ describe('useBoardBackground', () => {
     scope.stop();
   });
 
-  it('fades out, swaps, then fades back in when the colours change', async () => {
+  it('fades out, swaps, then fades back in when the colors change', async () => {
     const { el, colors, bg, scope } = setup({ fadeOutMs: 40 });
     await vi.waitFor(() => expect(bg.shown.value).toBe(true));
     colors.value = ['W', 'U', 'B'];

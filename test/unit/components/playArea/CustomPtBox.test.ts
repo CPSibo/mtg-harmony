@@ -139,20 +139,24 @@ describe('BoardCard: custom P/T box', () => {
     });
   });
 
-  it.each(['cursor', 'touch'] as const)(
-    'opens the window from the pencil beside it (%s)',
-    (mode) => {
-      useInputModeStore().inputMode = mode;
-      const { card, editPt } = mountCard();
+  it('opens the window from the pencil beside it with a mouse', () => {
+    useInputModeStore().inputMode = 'cursor';
+    const { card, editPt } = mountCard();
 
-      document
-        .querySelector<HTMLButtonElement>(
-          '.custom-pt-edit[aria-label="Set power and toughness"]',
-        )!
-        .click();
+    document
+      .querySelector<HTMLButtonElement>(
+        '.custom-pt-edit[aria-label="Set power and toughness"]',
+      )!
+      .click();
 
-      expect(editPt).toHaveBeenCalledWith(card);
-      expect(card.customPt).toEqual({ power: 2, toughness: 3 });
-    },
-  );
+    expect(editPt).toHaveBeenCalledWith(card);
+    expect(card.customPt).toEqual({ power: 2, toughness: 3 });
+  });
+
+  it('hides the pencil on touch, where the box itself opens the window', () => {
+    useInputModeStore().inputMode = 'touch';
+    mountCard();
+
+    expect(document.querySelector('.custom-pt-edit')).toBeNull();
+  });
 });

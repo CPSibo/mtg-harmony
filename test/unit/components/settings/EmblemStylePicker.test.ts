@@ -19,9 +19,9 @@ async function settle() {
 describe('EmblemStylePicker', () => {
   afterEach(unmountAll);
 
-  it('names the style set, art deco to start', () => {
+  it('names the style set, colored mana outlines to start', () => {
     mountInApp(EmblemStylePicker);
-    expect(button().textContent).toContain('Art deco');
+    expect(button().textContent).toContain('Mana symbols, colored outline');
   });
 
   it('lists every style with a preview of its six emblems', async () => {
@@ -35,12 +35,12 @@ describe('EmblemStylePicker', () => {
       'Carved stone',
       'Brushed line art',
       'Mana symbols, outlined',
-      'Mana symbols, coloured outline',
+      'Mana symbols, colored outline',
       'Mana symbols, solid',
       'Mana symbols, coin',
     ]);
-    expect(radios()[0]!.getAttribute('aria-checked')).toBe('true');
-    expect(radios()[1]!.getAttribute('aria-checked')).toBe('false');
+    expect(radios()[6]!.getAttribute('aria-checked')).toBe('true');
+    expect(radios()[0]!.getAttribute('aria-checked')).toBe('false');
     for (const radio of radios()) {
       const previews = radio.querySelectorAll('img');
       expect(previews).toHaveLength(6);

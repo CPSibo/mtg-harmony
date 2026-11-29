@@ -4,20 +4,21 @@
     v-model:open="open"
     :ui="{
       content: [
-        // Below sm the image sits above the buttons, full width, and the
-        // whole window scrolls (#176).
-        'flex flex-col gap-3 p-6 max-sm:max-h-[calc(100svh-2rem)] max-sm:overflow-y-auto sm:flex-row',
+        // On small screens the window fills the screen, the image sits above
+        // the buttons, full width, and the whole window scrolls (#176).
+        'flex flex-col gap-3 p-6 max-md:overflow-y-auto md:flex-row',
         // Wide enough for the image to be bigger than on the board (#176).
         // A sideways card fills what the buttons leave; a portrait one sets
         // its own width, and the window fits it.
-        showImage && landscape && 'sm:max-w-4xl',
-        // w-max, not w-auto: centred with left: 50%, auto would cap it at 50vw.
-        showImage && !landscape && 'sm:w-max sm:max-w-[calc(100vw-2rem)]',
+        showImage && landscape && 'md:max-w-4xl',
+        // w-max, not w-auto: centered with left: 50%, auto would cap it at 50vw.
+        showImage && !landscape && 'md:w-max md:max-w-[calc(100vw-2rem)]',
         // Text-only cards otherwise get squeezed by the buttons.
-        !showImage && 'sm:max-w-2xl',
+        !showImage && 'md:max-w-2xl',
       ],
     }"
     title="Card details"
+    :fullscreen="smallScreen"
     description="Actions and info about this card"
   >
     <template #content>
@@ -25,7 +26,7 @@
            always fit. -->
       <div
         :class="[
-          'flex flex-col gap-3 sm:max-h-[90svh] sm:overflow-y-auto',
+          'flex flex-col gap-3 md:max-h-[90svh] md:overflow-y-auto',
           { 'min-w-0 flex-1': landscape || !showImage },
         ]"
       >
@@ -353,6 +354,7 @@ import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import UFieldGroup from '@nuxt/ui/components/FieldGroup.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import USeparator from '@nuxt/ui/components/Separator.vue';
 import { useToast } from '@nuxt/ui/composables';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
@@ -385,6 +387,7 @@ import {
 import type { BoardCard } from '~/types/PlayArea';
 import { scryfallLink } from '~/utils/scryfallLink';
 
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
 
 // Swap art lists printings and Meld fetches the melded card from Scryfall
@@ -446,7 +449,7 @@ const createToken = async () => {
   if (await createOneToken(card, only)) open.value = false;
 };
 
-// Cancelling the removal goes back to the details.
+// Canceling the removal goes back to the details.
 const confirmRemovedCanceled = () => {
   open.value = true;
 };
@@ -681,14 +684,14 @@ const confirmRemoval = () => {
 </script>
 
 <style scoped>
-/* As tall as fits, leaving room beside it for the buttons. Full width below sm,
+/* As tall as fits, leaving room beside it for the buttons. Full width below md,
    where the buttons go underneath. */
 .details-portrait {
   width: 100%;
   height: auto;
   aspect-ratio: var(--card-ratio-vertical);
 }
-@media (width >= 40rem) {
+@media (width >= 48rem) {
   .details-portrait {
     width: min(30rem, 80svh * 12 / 17, 100vw - 17rem);
   }

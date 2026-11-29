@@ -33,7 +33,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 async function waitForTurn(signal?: AbortSignal) {
-  // A request cancelled while queued gives up its slot.
+  // A request canceled while queued gives up its slot.
   signal?.throwIfAborted();
   const wait = lastRequestTime + MIN_REQUEST_INTERVAL_MS - Date.now();
   if (wait > 0) await sleep(wait, signal);

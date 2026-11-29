@@ -1008,7 +1008,7 @@ test('a card can be put under another and taken out again', async ({
   const stacks = page.locator('.board-card-stack');
   const unders = page.locator('.under');
   const details = page.getByRole('dialog', { name: 'Card details' });
-  // Both cast to the board centre: move the front one aside first.
+  // Both cast to the board center: move the front one aside first.
   await expect(stacks).toHaveCount(2);
   const front = stacks.nth(1).locator('.primary-card').getByRole('img');
   const box = (await front.boundingBox())!;
@@ -1026,16 +1026,16 @@ test('a card can be put under another and taken out again', async ({
   await expect(stacks).toHaveCount(1);
   await expect(unders).toHaveCount(1);
 
-  // A tapped primary is wider; the under stays centred on it.
+  // A tapped primary is wider; the under stays centered on it.
   const primary = stacks.first().locator('.primary-card');
   await primary.getByRole('img').dblclick();
   await details.getByRole('button', { name: 'Tap' }).click();
   await expect(primary).toHaveClass(/tapped/);
-  const centre = async (locator: typeof primary) => {
+  const center = async (locator: typeof primary) => {
     const b = (await locator.boundingBox())!;
     return b.x + b.width / 2;
   };
-  expect(await centre(unders.first())).toBeCloseTo(await centre(primary), 0);
+  expect(await center(unders.first())).toBeCloseTo(await center(primary), 0);
 
   await unders.getByRole('img').dblclick({ position: { x: 10, y: 5 } });
   await details.getByRole('button', { name: 'Take out' }).click();
@@ -1044,8 +1044,8 @@ test('a card can be put under another and taken out again', async ({
   await expect(unders).toHaveCount(0);
 });
 
-// #127: a tapped attachment slid right instead of staying centred.
-test('tapped cards stay centred on the stack', async ({ page }) => {
+// #127: a tapped attachment slid right instead of staying centered.
+test('tapped cards stay centered on the stack', async ({ page }) => {
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'On-deck' }).click();
     await page.getByRole('button', { name: 'Next card' }).click();
@@ -1070,7 +1070,7 @@ test('tapped cards stay centred on the stack', async ({ page }) => {
 
   const primary = stacks.first().locator('.primary-card');
   const attachment = stacks.first().locator('.attachment');
-  const centre = async (locator: typeof primary) => {
+  const center = async (locator: typeof primary) => {
     const b = (await locator.boundingBox())!;
     return b.x + b.width / 2;
   };
@@ -1092,21 +1092,21 @@ test('tapped cards stay centred on the stack', async ({ page }) => {
   await expect
     .poll(
       async () =>
-        Math.round((await centre(attachment)) - (await centre(primary))),
+        Math.round((await center(attachment)) - (await center(primary))),
       { timeout: 5000 },
     )
     .toBe(0);
 
-  // The primary turns in place, and the attachment stays centred on it.
+  // The primary turns in place, and the attachment stays centered on it.
   const primaryImage = primary.getByRole('img');
-  const before = await centre(primaryImage);
+  const before = await center(primaryImage);
   await openDetails(primaryImage);
   await details.getByRole('button', { name: 'Tap' }).click();
   await expect(primary).toHaveClass(/tapped/);
   await sideways(primaryImage);
-  expect(Math.round((await centre(primaryImage)) - before)).toBe(0);
+  expect(Math.round((await center(primaryImage)) - before)).toBe(0);
   expect(
-    Math.round((await centre(attachment)) - (await centre(primaryImage))),
+    Math.round((await center(attachment)) - (await center(primaryImage))),
   ).toBe(0);
 });
 

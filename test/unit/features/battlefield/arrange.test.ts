@@ -229,7 +229,7 @@ describe('arrangeToFit', () => {
     expect(b.height).toBe(100);
   });
 
-  it('centres the layout on the given point', () => {
+  it('centers the layout on the given point', () => {
     const b = bounds(arrangeToFit(items(9), { x: 2500, y: 2500 }, 1, 0));
     expect(b.left + b.width / 2).toBe(2500);
     expect(b.top + b.height / 2).toBe(2500);

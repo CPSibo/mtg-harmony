@@ -2,7 +2,7 @@
   <div
     class="flex flex-wrap gap-2"
     role="group"
-    aria-label="Background colours"
+    aria-label="Background colors"
   >
     <button
       v-for="color in BOARD_COLORS"
@@ -34,7 +34,7 @@ import { useBoardColors } from '~/features/boardBackground/useBoardColors';
 import { useSettingsStore } from '~/stores/settings';
 
 const settings = useSettingsStore();
-// With auto colours on, the board's colours, which can't be picked.
+// With auto colors on, the board's colors, which can't be picked.
 const shown = useBoardColors();
 </script>
 

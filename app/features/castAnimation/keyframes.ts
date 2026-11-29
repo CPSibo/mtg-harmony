@@ -73,8 +73,8 @@ export function flightKeyframes(
 
 /**
  * Keyframes that send an element laid out at `from` (fixed, top-left origin)
- * to the graveyard, centred on `to` (#175): a small lift, then it spins down
- * into the corner, shrinking, greying and fading out.
+ * to the graveyard, centered on `to` (#175): a small lift, then it spins down
+ * into the corner, shrinking, graying and fading out.
  */
 export function graveyardKeyframes(
   from: ScreenRect,
@@ -84,13 +84,13 @@ export function graveyardKeyframes(
   const hh = from.height / 2;
   const dx = to.x + to.width / 2 - (from.x + hw);
   const dy = to.y + to.height / 2 - (from.y + hh);
-  // Turns and scales round its centre, so `translate` is where the centre goes.
+  // Turns and scales round its center, so `translate` is where the center goes.
   const at = (t: number, lift: number, deg: number, scale: number) =>
     `translate(${dx * t}px, ${dy * t - lift}px) ` +
     `translate(${hw}px, ${hh}px) rotate(${deg}deg) scale(${scale}) ` +
     `translate(${-hw}px, ${-hh}px)`;
-  const shade = (grey: number) =>
-    `drop-shadow(0 12px 18px rgb(0 0 0 / 0.45)) grayscale(${grey}) brightness(${1 - grey * 0.5})`;
+  const shade = (gray: number) =>
+    `drop-shadow(0 12px 18px rgb(0 0 0 / 0.45)) grayscale(${gray}) brightness(${1 - gray * 0.5})`;
 
   return [
     { transform: at(0, 0, 0, 1), opacity: 1, filter: shade(0) },

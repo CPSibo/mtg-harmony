@@ -7,7 +7,7 @@ import {
 import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 
 describe('normalizeBoardColors', () => {
-  it('keeps valid colours once each, in WUBRGC order', () => {
+  it('keeps valid colors once each, in WUBRGC order', () => {
     expect(normalizeBoardColors(['C', 'G', 'x', 'W', 'G', 3])).toEqual([
       'W',
       'G',
@@ -22,7 +22,7 @@ const withIdentity = (color_identity?: string[]) =>
   });
 
 describe('colorsOfCards', () => {
-  it('sums the cards’ colour identities, in WUBRGC order', () => {
+  it('sums the cards’ color identities, in WUBRGC order', () => {
     expect(
       colorsOfCards([
         withIdentity(['G']),
@@ -32,14 +32,14 @@ describe('colorsOfCards', () => {
     ).toEqual(['W', 'R', 'G']);
   });
 
-  it('counts a colourless card as colourless', () => {
+  it('counts a colorless card as colorless', () => {
     expect(colorsOfCards([withIdentity([]), withIdentity(['U'])])).toEqual([
       'U',
       'C',
     ]);
   });
 
-  it('skips cards saved without a colour identity', () => {
+  it('skips cards saved without a color identity', () => {
     expect(colorsOfCards([withIdentity(), withIdentity(['B'])])).toEqual(['B']);
   });
 
@@ -49,7 +49,7 @@ describe('colorsOfCards', () => {
 });
 
 describe('cardData', () => {
-  it('keeps the colour identity, frozen', () => {
+  it('keeps the color identity, frozen', () => {
     const data = cardData(makeScryfallCard({ color_identity: ['U', 'B'] }));
     expect(data.color_identity).toEqual(['U', 'B']);
     expect(Object.isFrozen(data.color_identity)).toBe(true);

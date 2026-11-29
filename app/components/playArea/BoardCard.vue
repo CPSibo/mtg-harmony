@@ -297,7 +297,7 @@ function modifierLabel(modifier: Modifier, count: number) {
     position: relative;
 
     /* The outline is drawn by the image, so it turns with the card; the
-       wrapper only sets the colour and takes up the space. */
+       wrapper only sets the color and takes up the space. */
     box-sizing: border-box;
     border-width: 0;
 

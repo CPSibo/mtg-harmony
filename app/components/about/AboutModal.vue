@@ -1,5 +1,6 @@
 <template>
   <UModal
+    :fullscreen="smallScreen"
     :close="{ onClick: () => emit('close', false) }"
     :ui="{
       title: 'flex items-center gap-2',
@@ -98,8 +99,10 @@
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import { APP_VERSION } from '~/utils/appVersion';
 
+const smallScreen = useSmallScreen();
 const emit = defineEmits<{ close: [boolean] }>();
 
 const FAN_CONTENT_POLICY =

@@ -14,9 +14,9 @@ import {
   transform,
 } from '../geometry';
 
-/** A centre-line path and its weight, relative to the base brush width. */
+/** A center-line path and its weight, relative to the base brush width. */
 type Stroke = readonly [d: string, weight: number];
-/** A dot: centre x, centre y, radius. */
+/** A dot: center x, center y, radius. */
 type Dot = readonly [number, number, number];
 
 interface MotifDrawing {
@@ -28,12 +28,12 @@ const FLAME = 'M0 50C-32 30 -22 -4 -4 -30C-8 -8 6 -4 8 -18C24 6 32 34 0 50Z';
 const FLAME_IN = 'M0 42C-14 32 -10 14 -2 2C-2 14 6 16 8 8C14 20 14 34 0 42Z';
 
 /**
- * Each colour's brushed emblem in a 200 × 200 box, as worked out in the
+ * Each color's brushed emblem in a 200 × 200 box, as worked out in the
  * prototypes (#246). Each ends in a ring of small details, since the medallion
  * ring already frames it.
  */
 const DRAWINGS: Readonly<Record<MotifKey, () => MotifDrawing>> = {
-  /** Sunburst of lens petals and thin rays round a double centre circle. */
+  /** Sunburst of lens petals and thin rays round a double center circle. */
   W() {
     const strokes: Stroke[] = [];
     for (let k = 0; k < 8; k++) {
@@ -190,7 +190,7 @@ const BRUSH = 2.7;
 
 /**
  * Tapering brush strokes and rounded forms: the first style (#246). Each path
- * becomes a filled brush stroke, its swell varied by the colour and stroke.
+ * becomes a filled brush stroke, its swell varied by the color and stroke.
  */
 export function brushed(key: MotifKey): string {
   const { strokes, dots } = DRAWINGS[key]();

@@ -2,6 +2,7 @@
   <UModal
     v-model:open="open"
     title="Create token"
+    :fullscreen="smallScreen"
     :description="`Tokens ${source.scryfallInfo.name} makes`"
   >
     <template #body>
@@ -57,6 +58,7 @@
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import { useOnline } from '@vueuse/core';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useCreateToken } from '~/composables/useCreateToken';
@@ -71,6 +73,7 @@ import type { ScryfallCard, ScryfallRelatedCard } from '~/types/Scryfall';
  * fetched in turn, filling in its power and toughness, so picking one
  * creates it without waiting.
  */
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
 const props = defineProps<{ source: BoardCard }>();
 

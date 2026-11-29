@@ -62,10 +62,10 @@ describe('scryfallFetch', () => {
     const abort = new AbortController();
 
     const first = scryfallFetch('https://api.scryfall.com/a');
-    const cancelled = scryfallFetch('https://api.scryfall.com/b', {
+    const canceled = scryfallFetch('https://api.scryfall.com/b', {
       signal: abort.signal,
     });
-    const rejected = expect(cancelled).rejects.toThrow();
+    const rejected = expect(canceled).rejects.toThrow();
     const third = scryfallFetch('https://api.scryfall.com/c');
     abort.abort();
 

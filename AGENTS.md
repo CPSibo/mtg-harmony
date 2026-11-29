@@ -27,7 +27,7 @@ Follow these steps for every work item (a GitHub issue):
 8. `git fetch origin` and merge `origin/dev` again in case anything landed meanwhile. If anything came in, re-bump
    the version from `dev`'s and re-run step 7.
 9. Push the branch and open a **draft** PR against `dev`. Link the issue (`Closes #N`) and any other issues, docs or
-   artefacts of note. Label the PR with its type (`enhancement`, `bug`, `documentation`, `chore`, `refactor` or
+   artifacts of note. Label the PR with its type (`enhancement`, `bug`, `documentation`, `chore`, `refactor` or
    `test`): release notes are grouped by it. Say in the PR which bump you made and why.
 10. Before handing the task back, stop everything you started: dev and preview servers, background processes,
     containers, and browser tabs or panes. Check nothing still listens on the ports you used (`3000`, `4173`,
@@ -58,8 +58,8 @@ Every PR to `dev` bumps the version in `package.json` exactly once, from `dev`'s
 
 | Change                                                              | Before 1.0 | From 1.0 |
 | ------------------------------------------------------------------- | ---------- | -------- |
-| No change to intended behaviour (fixes, refactors, docs, tests, CI) | patch      | patch    |
-| A behaviour change or addition                                      | patch      | minor    |
+| No change to intended behavior (fixes, refactors, docs, tests, CI)  | patch      | patch    |
+| A behavior change or addition                                       | patch      | minor    |
 | A breaking change (e.g. saved data or settings that no longer load) | minor      | major    |
 
 The owner decides when the version becomes 1.0.0; don't bump to it otherwise.
@@ -82,7 +82,7 @@ a PR's branch from `dev` before merging it if another bump has landed since.
   Pinia, Nuxt UI and the bundled icons, attached to the document). Modals and slideovers teleport to
   `document.body`, so query the document (`buttonNamed`), not the wrapper, and call `unmountAll` in `afterEach`.
   Test a component where its logic lives in it; gestures and layout stay with the end-to-end tests.
-- A test for a known, unfixed bug asserts the correct behaviour and is marked `it.fails`, with the issue number
+- A test for a known, unfixed bug asserts the correct behavior and is marked `it.fails`, with the issue number
   in its name. When the fix lands it fails loudly; change it to `it`.
 
 ## End-to-end tests
@@ -94,7 +94,7 @@ a PR's branch from `dev` before merging it if another bump has landed since.
 - Mock Scryfall with `page.route` (see `mockScryfall` in `test/e2e/smoke.spec.ts`): API calls and card images.
   Tests never hit the network.
 - Service workers are blocked (`serviceWorkers: 'block'`), since requests they make skip `page.route`. A test of
-  offline behaviour allows them with `test.use({ serviceWorkers: 'allow' })`.
+  offline behavior allows them with `test.use({ serviceWorkers: 'allow' })`.
 - Prefer role-based locators (`getByRole`). Board cards expose `role="img"` named after the card.
 - Tests run with `prefers-reduced-motion: reduce`, so the app skips its animations (#212). Measuring or focusing a
   card mid-animation flakes: a cast card is hidden while its copy flies in, and boxes move while attaching or
@@ -157,7 +157,7 @@ There are no auto-imports. Import every component, composable and Vue API explic
 - GitHub deletes a PR's remote branch when it merges. Local branches are cleaned up in step 1 of the work cycle.
 - Cloudflare Pages builds through its git integration: `main` deploys to mtg-harmony.com, `dev` to
   dev.mtg-harmony.com. Neither has users yet, so work targets `dev` only; the owner releases to `main`.
-- Work items are GitHub issues, grouped by milestone and labelled by type and `area:*`.
+- Work items are GitHub issues, grouped by milestone and labeled by type and `area:*`.
 
 ## Owner decisions (don't relitigate)
 

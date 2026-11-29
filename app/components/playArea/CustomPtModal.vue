@@ -23,9 +23,17 @@
         >
           <label
             :for="`custom-pt-${part}`"
-            class="w-22 font-medium capitalize"
+            class="w-5 shrink-0 font-medium capitalize md:w-22"
           >
-            {{ part }}
+            <!-- Small screens show just the initial; screen readers still
+                 hear the whole word. -->
+            <span
+              aria-hidden="true"
+              class="md:hidden"
+            >
+              {{ part[0] }}
+            </span>
+            <span class="max-md:sr-only">{{ part }}</span>
           </label>
           <UButton
             icon="i-lucide-minus"

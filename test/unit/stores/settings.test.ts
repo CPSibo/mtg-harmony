@@ -98,7 +98,7 @@ describe('settings store', () => {
   });
 
   // #246
-  it('saves the board background and its colours', async () => {
+  it('saves the board background and its colors', async () => {
     vi.useFakeTimers();
     const store = useSettingsStore();
     expect(store.boardBackgroundEnabled).toBe(true);
@@ -121,7 +121,7 @@ describe('settings store', () => {
     expect(reloaded.boardSpotlightsEnabled).toBe(false);
   });
 
-  it('saves auto board colours, on by default', async () => {
+  it('saves auto board colors, on by default', async () => {
     vi.useFakeTimers();
     const store = useSettingsStore();
     expect(store.boardColorsAuto).toBe(true);
@@ -135,17 +135,17 @@ describe('settings store', () => {
   });
 
   // #250
-  it('saves the emblem style, art deco by default', async () => {
+  it('saves the emblem style, colored mana outlines by default', async () => {
     vi.useFakeTimers();
     const store = useSettingsStore();
-    expect(store.boardEmblemStyle).toBe('deco');
+    expect(store.boardEmblemStyle).toBe('manaTinted');
 
     store.setBoardEmblemStyle('knot');
     const reloaded = await reload();
     expect(reloaded.boardEmblemStyle).toBe('knot');
 
     reloaded.reset();
-    expect(reloaded.boardEmblemStyle).toBe('deco');
+    expect(reloaded.boardEmblemStyle).toBe('manaTinted');
   });
 
   it('ignores an unknown saved emblem style', () => {
@@ -154,10 +154,10 @@ describe('settings store', () => {
       JSON.stringify({ boardEmblemStyle: 'neon', version: 1 }),
     );
     setActivePinia(createPinia());
-    expect(useSettingsStore().boardEmblemStyle).toBe('deco');
+    expect(useSettingsStore().boardEmblemStyle).toBe('manaTinted');
   });
 
-  it('toggles one board colour at a time', () => {
+  it('toggles one board color at a time', () => {
     const store = useSettingsStore();
     store.toggleBoardColor('R');
     store.toggleBoardColor('U');
@@ -166,7 +166,7 @@ describe('settings store', () => {
     expect(store.boardColors).toEqual(['U']);
   });
 
-  it('ignores invalid saved board colours', () => {
+  it('ignores invalid saved board colors', () => {
     for (const bad of ['WUB', 3]) {
       localStorage.setItem(
         'mtg-harmony_settings',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CORNER_NEIGHBOURS,
-  SIDE_NEIGHBOURS,
+  CORNER_NEIGHBORS,
+  SIDE_NEIGHBORS,
   shuffleLayout,
 } from '~/features/boardBackground/shuffle';
 
@@ -9,7 +9,7 @@ const PERIOD = 4;
 
 function matches(
   n: number,
-  neighbours: readonly (readonly [number, number])[],
+  neighbors: readonly (readonly [number, number])[],
   seed = 7,
 ) {
   const layout = shuffleLayout(n, PERIOD, seed);
@@ -17,7 +17,7 @@ function matches(
   for (let u = 0; u < layout.size; u++)
     for (let v = 0; v < layout.size; v++) {
       if ((u + v) % 2) continue;
-      for (const [du, dv] of neighbours)
+      for (const [du, dv] of neighbors)
         if (layout.at(u, v) === layout.at(u + du, v + dv)) count++;
     }
   return count;
@@ -25,20 +25,17 @@ function matches(
 
 describe('shuffleLayout', () => {
   it.each([2, 3, 4, 5, 6])(
-    'keeps neighbours sharing a side apart with %i colours',
+    'keeps neighbors sharing a side apart with %i colors',
     (n) => {
-      expect(matches(n, SIDE_NEIGHBOURS)).toBe(0);
+      expect(matches(n, SIDE_NEIGHBORS)).toBe(0);
     },
   );
 
-  it.each([4, 5, 6])(
-    'keeps corner neighbours apart too with %i colours',
-    (n) => {
-      expect(matches(n, CORNER_NEIGHBOURS)).toBe(0);
-    },
-  );
+  it.each([4, 5, 6])('keeps corner neighbors apart too with %i colors', (n) => {
+    expect(matches(n, CORNER_NEIGHBORS)).toBe(0);
+  });
 
-  it.each([2, 3, 4, 5, 6])('uses every one of %i colours', (n) => {
+  it.each([2, 3, 4, 5, 6])('uses every one of %i colors', (n) => {
     const layout = shuffleLayout(n, PERIOD, 7);
     const used = new Set<number>();
     for (let u = 0; u < layout.size; u++)

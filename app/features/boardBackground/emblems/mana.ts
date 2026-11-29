@@ -7,7 +7,7 @@ import w from 'mana-font/svg/w.svg?raw';
 import type { BoardColor, MotifKey } from '../colors';
 import { TAU, dot, dotRing } from '../geometry';
 
-/** Each colour's mana symbol, as mana-font draws it in a 32 × 32 box. */
+/** Each color's mana symbol, as mana-font draws it in a 32 × 32 box. */
 const SOURCES: Readonly<Record<BoardColor, string>> = {
   W: w,
   U: u,
@@ -29,8 +29,8 @@ const SCALE = 3.7;
 const BLANK_SCALE = 1.2;
 
 /**
- * A symbol scaled by `k` and centred on (100, 100). The scale is worked into
- * the path rather than set as a transform, so the emblem's colour gradient,
+ * A symbol scaled by `k` and centered on (100, 100). The scale is worked into
+ * the path rather than set as a transform, so the emblem's color gradient,
  * set in the tile's units, still lines up. The symbols use absolute
  * coordinates only for M and everything else is relative, so scaling every
  * number and moving the Ms is enough; `glyphPath`'s test checks that holds.
@@ -63,7 +63,7 @@ const ring = () =>
 /**
  * The official mana symbols from mana-font (#250), in four treatments. They
  * are Wizards of the Coast's, used under the Fan Content Policy the About
- * dialog cites (#167). Nothing picked shows a small colourless symbol.
+ * dialog cites (#167). Nothing picked shows a small colorless symbol.
  */
 export const MANA = {
   /** Traced as an even line. */
@@ -74,7 +74,7 @@ export const MANA = {
       ` fill='none' stroke-width='2.3' stroke-linejoin='round'`,
     ) + ring(),
 
-  /** A strong outline round a faint fill of the same colour. */
+  /** A strong outline round a faint fill of the same color. */
   tinted: (key: MotifKey) =>
     glyph(
       key,

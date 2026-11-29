@@ -13,7 +13,7 @@
     :aria-pressed="selection.mode"
     @click="selection.setMode(!selection.mode)"
   >
-    <!-- Hard to miss while on (#235): another colour, and a word. The count
+    <!-- Hard to miss while on (#235): another color, and a word. The count
          is here too, rather than a label beside it (#237). Phones keep the
          count only. -->
     <template v-if="selection.mode || selection.size">

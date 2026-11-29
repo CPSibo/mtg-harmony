@@ -2,6 +2,7 @@
   <UModal
     v-model:open="open"
     title="Swap art"
+    :fullscreen="smallScreen"
     :description="`Printings of ${card.scryfallInfo.name}, newest first`"
     :ui="{ content: 'sm:max-w-4xl', body: 'flex flex-col gap-3' }"
   >
@@ -74,6 +75,7 @@ import SharedCardImage from '~/components/shared/CardImage.vue';
 import { isLandscapeFace } from '~/features/battlefield/cardFaces';
 import UInput from '@nuxt/ui/components/Input.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import UPagination from '@nuxt/ui/components/Pagination.vue';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref } from 'vue';
@@ -83,6 +85,7 @@ import { useSettingsStore } from '~/stores/settings';
 import type { BoardCard } from '~/types/PlayArea';
 import { PRINTINGS_PAGE_SIZE, usePrintings, type Printing } from '..';
 
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
 
 const props = defineProps<{ card: BoardCard }>();

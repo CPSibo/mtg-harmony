@@ -126,7 +126,7 @@ describe('useSelectByType (#220)', () => {
     expect(useSelectionStore().size).toBe(1);
   });
 
-  it('puts the selection back when cancelled', () => {
+  it('puts the selection back when canceled', () => {
     const g = place(goblin);
     place(forest);
     const selection = useSelectionStore();

@@ -22,8 +22,8 @@ const GEM_PADDING = 2;
 /**
  * Which motif each lattice cell (u, v) shows, u + v even, and the size of the
  * block that repeats, in cells (#246). Nothing picked is the blank slot
- * everywhere; one colour fills every cell; two make a checkerboard; more are
- * shuffled so no neighbours match.
+ * everywhere; one color fills every cell; two make a checkerboard; more are
+ * shuffled so no neighbors match.
  */
 export function motifLayout(colors: readonly BoardColor[]): {
   size: number;
@@ -44,7 +44,7 @@ export interface Tile {
 }
 
 /**
- * The lattice tile for a colour selection, theme and emblem style: one SVG
+ * The lattice tile for a color selection, theme and emblem style: one SVG
  * that repeats seamlessly (#246). Each motif is defined once and placed with
  * `<use>`, and each cell draws the knot at its top corner, so cells
  * overlapping the edges complete the ones beside them.
@@ -121,7 +121,7 @@ export function buildTile(
   return { svg, size };
 }
 
-/** A motif's colour: its ink at the centre, fading to the neutral at its edge. */
+/** A motif's color: its ink at the center, fading to the neutral at its edge. */
 const inkGradient = (id: string, ink: string, neutral: string) =>
   `<radialGradient id='${id}' gradientUnits='userSpaceOnUse' cx='100' cy='100' r='100'>` +
   `<stop offset='0' stop-color='${ink}'/><stop offset='.45' stop-color='${ink}'/>` +
@@ -139,7 +139,7 @@ const PREVIEW_STRENGTH = 0.85;
 
 /**
  * One medallion on its own, for the emblem style picker (#250): the motif
- * inside its ring, in the theme's colours but stronger than on the board.
+ * inside its ring, in the theme's colors but stronger than on the board.
  */
 export function emblemPreview(
   style: EmblemStyle,

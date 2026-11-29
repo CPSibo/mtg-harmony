@@ -47,8 +47,8 @@ describe('spotlightTile', () => {
   it('meets itself without a seam where it repeats', () => {
     const tile = spotlightTile(['W', 'U', 'B'], DARK_SPOTLIGHTS)!;
     const { pixelWidth: w, pixelHeight: h } = tile;
-    // Opposite edges are neighbours once tiled: they differ as little as any
-    // two neighbours inside.
+    // Opposite edges are neighbors once tiled: they differ as little as any
+    // two neighbors inside.
     for (let y = 0; y < h; y += 7)
       for (let c = 0; c < 4; c++)
         expect(
@@ -70,7 +70,7 @@ describe('spotlightTile', () => {
         ).toBeLessThanOrEqual(1);
   });
 
-  it('is strongest, in its own colour, at a spotlight’s centre', () => {
+  it('is strongest, in its own color, at a spotlight’s center', () => {
     const tile = spotlightTile(['R', 'G'], DARK_SPOTLIGHTS)!;
     // The first spotlight, red, sits on the block's top-left corner.
     const [r, g, , a] = pixel(tile, 0, 0);
@@ -87,7 +87,7 @@ describe('spotlightTile', () => {
     expect(mid[3]).toBeLessThan(a);
   });
 
-  it('uses only the colours picked', () => {
+  it('uses only the colors picked', () => {
     const tile = spotlightTile(['R'], DARK_SPOTLIGHTS)!;
     const red = hex(DARK_SPOTLIGHTS.colors.R);
     for (let i = 0; i < tile.pixels.length; i += 4 * 97)
@@ -95,7 +95,7 @@ describe('spotlightTile', () => {
         expect([...tile.pixels.slice(i, i + 3)]).toEqual(red);
   });
 
-  it('takes its colours and strength from the theme', () => {
+  it('takes its colors and strength from the theme', () => {
     const dark = spotlightTile(['W'], DARK_SPOTLIGHTS)!;
     const light = spotlightTile(['W'], LIGHT_SPOTLIGHTS)!;
     expect(pixel(dark, 0, 0).slice(0, 3)).toEqual(hex('#f3e9c6'));

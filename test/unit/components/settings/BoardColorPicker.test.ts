@@ -14,7 +14,7 @@ const toggle = (name: string) =>
 describe('BoardColorPicker', () => {
   afterEach(unmountAll);
 
-  it('offers each colour, colourless included, as a toggle', () => {
+  it('offers each color, colorless included, as a toggle', () => {
     mountInApp(BoardColorPicker);
     const names = [...document.querySelectorAll('button')].map((b) =>
       b.getAttribute('aria-label'),
@@ -25,12 +25,12 @@ describe('BoardColorPicker', () => {
       'Black',
       'Red',
       'Green',
-      'Colourless',
+      'Colorless',
     ]);
     expect(toggle('White').getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('turns colours on and off in the settings', async () => {
+  it('turns colors on and off in the settings', async () => {
     const settings = useSettingsStore();
     settings.setBoardColorsAuto(false);
     mountInApp(BoardColorPicker);
@@ -55,7 +55,7 @@ describe('BoardColorPicker', () => {
     expect(toggle('Red').disabled).toBe(true);
   });
 
-  it('shows the board’s colours, and can’t be changed, while auto colours are on', async () => {
+  it('shows the board’s colors, and can’t be changed, while auto colors are on', async () => {
     const settings = useSettingsStore();
     settings.setBoardColors(['W']);
     settings.setBoardColorsAuto(true);

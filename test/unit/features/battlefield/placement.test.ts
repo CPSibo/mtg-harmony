@@ -102,7 +102,7 @@ describe('findFreeSpot', () => {
     expect(spots.size).toBe(placed.length);
   });
 
-  it('centres a card bigger than the view', () => {
+  it('centers a card bigger than the view', () => {
     const small: Rect = { x: 0, y: 0, width: 50, height: 50 };
 
     expect(findFreeSpot(small, [], size)).toEqual({ x: -25, y: -45 });

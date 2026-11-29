@@ -137,15 +137,15 @@ describe('battlefield store', () => {
 
     it('keeps an exploded stack in front, its cards just beneath it (#126)', () => {
       const board = boardWithAttachments(2);
-      putOnBoard(board, makeCard({ name: 'Neighbour' }));
+      putOnBoard(board, makeCard({ name: 'Neighbor' }));
       board.bringToFront(
-        board.stacks.find((s) => s.primary.scryfallInfo.name === 'Neighbour')!,
+        board.stacks.find((s) => s.primary.scryfallInfo.name === 'Neighbor')!,
       );
 
       board.explodeStack(board.stacks[0]!);
 
       expect(names(board.orderedStacks)).toEqual([
-        'Neighbour',
+        'Neighbor',
         'Aura 0',
         'Aura 1',
         'Host',
@@ -154,12 +154,12 @@ describe('battlefield store', () => {
 
     it('keeps a stack in front of a card detached from it (#126)', () => {
       const board = boardWithUnders(1);
-      putOnBoard(board, makeCard({ name: 'Neighbour' }));
+      putOnBoard(board, makeCard({ name: 'Neighbor' }));
 
       board.detach([...board.stacks[0]!.unders][0]!);
 
       expect(names(board.orderedStacks)).toEqual([
-        'Neighbour',
+        'Neighbor',
         'Under 0',
         'Host',
       ]);
@@ -341,7 +341,7 @@ describe('battlefield store', () => {
   });
 
   describe('exploding a stack', () => {
-    it('lays attachments out in a centred row below the stack', () => {
+    it('lays attachments out in a centered row below the stack', () => {
       const board = boardWithAttachments(3);
       const host = board.stacks[0]!;
 
@@ -365,8 +365,8 @@ describe('battlefield store', () => {
       expect(underStacks.map((s) => s.position.y)).toEqual([1480, 1480]);
     });
 
-    // #26: the unders row used to be centred using the attachment count.
-    it('centres the unders row on the stack', () => {
+    // #26: the unders row used to be centered using the attachment count.
+    it('centers the unders row on the stack', () => {
       const board = boardWithUnders(2);
 
       const { underStacks } = board.explodeStack(board.stacks[0]!);
@@ -1180,7 +1180,7 @@ describe('casting into the view', () => {
     }
   });
 
-  it('falls back to the saved centre before the board reports a view', () => {
+  it('falls back to the saved center before the board reports a view', () => {
     const board = useBattlefieldStore();
     board.setCenter({ x: 42, y: 24 });
 
@@ -1193,7 +1193,7 @@ describe('casting into the view', () => {
 
 // #79
 describe('casting at a drop point', () => {
-  it('centres the card on the given board point', () => {
+  it('centers the card on the given board point', () => {
     const board = useBattlefieldStore();
 
     const stack = board.castCard(makeScryfallCard(), 'cast', {

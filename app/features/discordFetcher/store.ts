@@ -113,7 +113,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
 
   type FetchResult = { success: boolean; error?: string };
   /** A fetch stopped by a reset: not an error, and nothing to show. */
-  const CANCELLED: FetchResult = { success: true };
+  const CANCELED: FetchResult = { success: true };
 
   const online = useOnline();
   /** Next card has to fetch: nothing queued, and no later card to step to. */
@@ -159,7 +159,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
         count || settings.fetchCardCount,
       )) {
         // Leaving the loop stops the generator, so no further requests.
-        if (generation !== startedIn) return CANCELLED;
+        if (generation !== startedIn) return CANCELED;
 
         if (typeof result === 'string') {
           errors.push(result);
@@ -184,7 +184,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
         error: errors.length ? errors.join('; ') : undefined,
       };
     } catch {
-      if (generation !== startedIn) return CANCELLED;
+      if (generation !== startedIn) return CANCELED;
       return {
         success: false,
         error: 'Could not fetch card',
@@ -243,7 +243,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     const startedIn = generation;
     const result = await ensureQueuedCard();
     // New game while waiting: that card belonged to the old game.
-    if (generation !== startedIn) return CANCELLED;
+    if (generation !== startedIn) return CANCELED;
     if (!result.success) return result;
 
     const shown = queue.value.shift()!;
@@ -307,7 +307,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
 
   /**
    * Casts a fresh copy of the card to the board (#23): to a free spot in
-   * view, or centred on a board point. Then shows the next card; `next`
+   * view, or centered on a board point. Then shows the next card; `next`
    * settles once it's shown, or failed to come.
    */
   function castToBoard(at?: Position) {

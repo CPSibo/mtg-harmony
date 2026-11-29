@@ -28,7 +28,7 @@ function setup() {
 }
 
 describe('useDoubleTap', () => {
-  // iOS fires no dblclick when touchstart is cancelled (the board does, to pan).
+  // iOS fires no dblclick when touchstart is canceled (the board does, to pan).
   it('fires on two quick touch taps', () => {
     const { target, handler, scope } = setup();
     tap(target);

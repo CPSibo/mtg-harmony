@@ -398,7 +398,7 @@ watch(myIsDragging, (value) => {
 }
 
 /* A sideways primary (tapped, or landscape) lies in place: it keeps its untapped width, overhanging
-   both sides evenly, so it stays centred on the stack (#127). It still gives
+   both sides evenly, so it stays centered on the stack (#127). It still gives
    up the height it no longer covers, so the attachments ride up under it. */
 .board-card-stack .primary-card.sideways :deep(.card-image-wrapper) {
   width: var(--w);
@@ -423,7 +423,7 @@ watch(myIsDragging, (value) => {
   translate: calc((var(--w) - var(--h)) / 2) 0;
 }
 
-/* Behind the primary and the attachments, centred on the primary's width. */
+/* Behind the primary and the attachments, centered on the primary's width. */
 .unders {
   position: absolute;
   top: 0;
@@ -455,7 +455,7 @@ watch(myIsDragging, (value) => {
   top: var(--vertical-offset);
   margin-left: var(--actions-total-width);
   /* The primary's width, so a wider tapped attachment overflows both sides
-     evenly and stays centred on the primary (#127). */
+     evenly and stays centered on the primary (#127). */
   width: var(--w);
 
   /* Cap the height at where the last card ends, or the offsets leave a big,

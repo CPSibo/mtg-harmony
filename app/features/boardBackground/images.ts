@@ -38,9 +38,9 @@ export async function rasterUrl(
     ]);
     clearTimeout(timer);
     if (!decoded) return null;
-    // Drawn straight onto a canvas, the SVG rasterises on the main thread when
+    // Drawn straight onto a canvas, the SVG rasterizes on the main thread when
     // the canvas is encoded: about 50 ms at 3200 px, a dropped frame or three
-    // mid-zoom. Chrome rasterises it for createImageBitmap off the main thread,
+    // mid-zoom. Chrome rasterizes it for createImageBitmap off the main thread,
     // at the size asked for, so it stays as sharp.
     const bitmap =
       typeof createImageBitmap === 'function'

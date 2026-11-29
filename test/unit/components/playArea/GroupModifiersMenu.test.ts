@@ -6,12 +6,12 @@ import { putOnBoard } from '../../fixtures/board';
 import { makeCard } from '../../fixtures/cards';
 import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
 
-/** The button in the document labelled `label`. */
-function buttonLabelled(label: string) {
+/** The button in the document labeled `label`. */
+function buttonLabeled(label: string) {
   const button = document.querySelector<HTMLButtonElement>(
     `button[aria-label="${label}"]`,
   );
-  if (!button) throw new Error(`No button labelled "${label}"`);
+  if (!button) throw new Error(`No button labeled "${label}"`);
   return button;
 }
 
@@ -34,12 +34,12 @@ describe('GroupModifiersMenu (#221)', () => {
     const { a, b } = setup();
     await nextTick();
 
-    buttonLabelled('Add Loyalty').click();
+    buttonLabeled('Add Loyalty').click();
     await nextTick();
     expect(a.modifiers.get('loyalty')).toBe(3);
     expect(b.modifiers.get('loyalty')).toBe(1);
 
-    buttonLabelled('Remove Loyalty').click();
+    buttonLabeled('Remove Loyalty').click();
     await nextTick();
     expect(a.modifiers.get('loyalty')).toBe(2);
     expect(b.modifiers.has('loyalty')).toBe(false);

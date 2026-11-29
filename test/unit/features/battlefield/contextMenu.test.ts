@@ -73,7 +73,7 @@ describe('board menu gesture (#244)', () => {
       expect(open).not.toHaveBeenCalled();
     });
 
-    it('cancels when the finger lifts or the press is cancelled', () => {
+    it('cancels when the finger lifts or the press is canceled', () => {
       gesture.down(touch(), true);
       gesture.up(touch());
       gesture.down(touch({ pointerId: 2 }), true);

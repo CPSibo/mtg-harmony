@@ -6,7 +6,8 @@
       footer: 'flex justify-between',
     }"
     class="min-w-[60svw]"
-    scrollable
+    :fullscreen="smallScreen"
+    :scrollable="!smallScreen"
     :title="`Counters and keywords on ${cards.length} cards`"
     description="Adds to or takes from each card's own count"
   >
@@ -119,6 +120,7 @@
 import UButton from '@nuxt/ui/components/Button.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import { ref, watch } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';
 import {
@@ -133,6 +135,7 @@ import type { BoardCard } from '~/types/PlayArea';
  * every card's own count by one, so a card with three +1/+1 counters gets a
  * fourth rather than being set to one.
  */
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
 const props = defineProps<{ cards: readonly BoardCard[] }>();
 

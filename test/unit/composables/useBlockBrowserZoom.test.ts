@@ -11,7 +11,7 @@ function gesture(target: EventTarget, type: string) {
 
 describe('useBlockBrowserZoom', () => {
   // #58: Safari zooms the page on a pinch unless its gesture events are
-  // cancelled; touch-action alone doesn't stop it.
+  // canceled; touch-action alone doesn't stop it.
   it.each(['gesturestart', 'gesturechange', 'gestureend'])(
     'cancels %s on the target and its children',
     (type) => {

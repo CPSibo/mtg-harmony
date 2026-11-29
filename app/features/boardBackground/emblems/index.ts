@@ -26,7 +26,7 @@ interface EmblemStyleInfo {
 
 /**
  * Every style, in the order the picker lists them. Each emblem is drawn in a
- * 200 × 200 box centred on (100, 100) as fills for the tile to colour, and
+ * 200 × 200 box centered on (100, 100) as fills for the tile to color, and
  * none draws a solid outer circle: the lattice already rings each medallion.
  */
 export const EMBLEM_STYLES: readonly EmblemStyleInfo[] = Object.freeze([
@@ -38,14 +38,14 @@ export const EMBLEM_STYLES: readonly EmblemStyleInfo[] = Object.freeze([
   { id: 'manaOutline', name: 'Mana symbols, outlined', draw: MANA.outline },
   {
     id: 'manaTinted',
-    name: 'Mana symbols, coloured outline',
+    name: 'Mana symbols, colored outline',
     draw: MANA.tinted,
   },
   { id: 'manaSolid', name: 'Mana symbols, solid', draw: MANA.solid },
   { id: 'manaCoin', name: 'Mana symbols, coin', draw: MANA.coin },
 ]);
 
-export const DEFAULT_EMBLEM_STYLE: EmblemStyle = 'deco';
+export const DEFAULT_EMBLEM_STYLE: EmblemStyle = 'manaTinted';
 
 export const isEmblemStyle = (v: unknown): v is EmblemStyle =>
   EMBLEM_STYLES.some((s) => s.id === v);
@@ -57,7 +57,7 @@ const bodies = new Map<string, string>();
 
 /**
  * An emblem's SVG, as paths and circles without a fill, for a `<g>` to
- * colour. Some styles weave or brush every path, which takes a while, so each
+ * color. Some styles weave or brush every path, which takes a while, so each
  * emblem is drawn once and kept.
  */
 export function emblemBody(style: EmblemStyle, key: MotifKey): string {

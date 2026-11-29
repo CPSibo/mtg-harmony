@@ -223,7 +223,7 @@ const {
   style,
   isDragging,
   panBy,
-  centreOn,
+  centerOn,
   fitRect,
   resetView,
   onWheel,
@@ -320,7 +320,7 @@ watch(
   (stack) => {
     if (!stack || !find.isOpen) return;
     const { width, height } = battlefield.stackSize(stack);
-    centreOn(stack.position.x + width / 2, stack.position.y + height / 2);
+    centerOn(stack.position.x + width / 2, stack.position.y + height / 2);
   },
 );
 
@@ -650,7 +650,7 @@ const isMac = /mac/i.test(
  * may follow: after a right-click's button comes up and on a Menu keyup
  * (Windows), or for a long press (Android). By then the open menu has taken
  * pointer events from the page, so it lands outside the board, which
- * cancels its own. It's cancelled here instead, wherever it lands.
+ * cancels its own. It's canceled here instead, wherever it lands.
  */
 let swallowContextMenu: ReturnType<typeof setTimeout> | undefined;
 function openBoardMenu(at: { x: number; y: number }) {
@@ -740,7 +740,7 @@ const backdropStyle = computed(() => {
 // settings change; it reads the pan and zoom from the variables above. The
 // backdrop fades out while they're built and back in once they're set. The
 // lattice is rendered for the zoom and pixel ratio once the zoom rests, in
-// the colours of the theme that shows: Nuxt UI puts `dark` on <html>.
+// the colors of the theme that shows: Nuxt UI puts `dark` on <html>.
 const backgroundVarsEl = useTemplateRef('backgroundVars');
 const { pixelRatio } = useDevicePixelRatio();
 const root = document.documentElement;
@@ -788,7 +788,7 @@ watchEffect(() => {
   });
 });
 
-// The centre goes to the store when a pan or zoom ends (`onEnd`), not on
+// The center goes to the store when a pan or zoom ends (`onEnd`), not on
 // every frame.
 battlefield.setCenter(center());
 
@@ -820,7 +820,7 @@ function guardedTouchMove(e: TouchEvent) {
 function guardedTouchEnd(e: TouchEvent) {
   if (anyCardIsDragging.value || box.active) return;
   onTouchEnd(e);
-  // No preventDefault here — we want the browser to synthesise
+  // No preventDefault here — we want the browser to synthesize
   // click/tap events so UButton and other child controls work.
 }
 
@@ -1199,7 +1199,7 @@ const showCardModifiers = (card: BoardCard) => {
 }
 
 /* The themed background (#246) replaces the grid lines with spotlights under
-   the lattice tiles, built in the colours of the theme that shows. */
+   the lattice tiles, built in the colors of the theme that shows. */
 .board-backdrop--themed {
   background-image: var(--spots);
   background-size: calc(var(--spots-width) * var(--s))

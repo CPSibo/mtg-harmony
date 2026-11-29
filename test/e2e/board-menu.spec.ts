@@ -92,7 +92,7 @@ test("a right-click opens no browser menu over the board's", async ({
   page,
 }) => {
   // A string: the tests' types have no DOM. Added last of all, so it sees
-  // whether anything cancelled the browser's event.
+  // whether anything canceled the browser's event.
   await page.evaluate(`
     window.seen = [];
     window.addEventListener('contextmenu', (e) => {

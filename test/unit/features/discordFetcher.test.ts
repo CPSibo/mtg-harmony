@@ -291,7 +291,7 @@ describe('discord fetcher store', () => {
       expect(useBattlefieldStore().stacks).toHaveLength(1);
     });
 
-    it('centres the card on a board point', async () => {
+    it('centers the card on a board point', async () => {
       const store = useDiscordFetcherStore();
       await store.next();
       await settle(store);

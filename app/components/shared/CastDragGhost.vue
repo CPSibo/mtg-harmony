@@ -42,7 +42,7 @@ import type { ScryfallCard } from '~/types/Scryfall';
 const props = defineProps<{
   card: ScryfallCard;
   imageUri?: string | null;
-  /** The ghost's centre in screen px, or null when not dragging. */
+  /** The ghost's center in screen px, or null when not dragging. */
   at: Position | null;
   width: number;
 }>();

@@ -206,7 +206,7 @@ function onSelect(item: CommandPaletteItem) {
   cast(card, addCardStore.target ?? undefined, castSource(from));
 }
 
-/** Casts a result: to a free spot in view, or centred on a board point. */
+/** Casts a result: to a free spot in view, or centered on a board point. */
 function cast(card: ScryfallCard, at?: Position, source?: CastSource | null) {
   const stack = battlefield.castCard(card, 'added', at);
   void animateCast(stack.id, source ?? null);

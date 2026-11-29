@@ -1,7 +1,7 @@
-/** A colour the board background can show, in WUBRG order with colourless last (#246). */
+/** A color the board background can show, in WUBRG order with colorless last (#246). */
 export type BoardColor = 'W' | 'U' | 'B' | 'R' | 'G' | 'C';
 
-/** Every board colour, in the order they're always shown. */
+/** Every board color, in the order they're always shown. */
 export const BOARD_COLORS: readonly BoardColor[] = Object.freeze([
   'W',
   'U',
@@ -11,7 +11,7 @@ export const BOARD_COLORS: readonly BoardColor[] = Object.freeze([
   'C',
 ]);
 
-/** A motif key: a colour, or `N` for the blank slot shown when none is picked. */
+/** A motif key: a color, or `N` for the blank slot shown when none is picked. */
 export type MotifKey = BoardColor | 'N';
 
 export const BOARD_COLOR_NAMES: Readonly<Record<BoardColor, string>> =
@@ -21,20 +21,20 @@ export const BOARD_COLOR_NAMES: Readonly<Record<BoardColor, string>> =
     B: 'Black',
     R: 'Red',
     G: 'Green',
-    C: 'Colourless',
+    C: 'Colorless',
   });
 
 export const isBoardColor = (v: unknown): v is BoardColor =>
   typeof v === 'string' && (BOARD_COLORS as readonly string[]).includes(v);
 
-/** The valid colours in `list`, once each, in board order. */
+/** The valid colors in `list`, once each, in board order. */
 export function normalizeBoardColors(list: readonly unknown[]): BoardColor[] {
   return BOARD_COLORS.filter((c) => list.includes(c));
 }
 
 /**
- * The sum of the cards' colour identities, in board order: a colourless card
- * adds colourless. Cards saved before identities were kept add nothing.
+ * The sum of the cards' color identities, in board order: a colorless card
+ * adds colorless. Cards saved before identities were kept add nothing.
  */
 export function colorsOfCards(
   cards: Iterable<{ scryfallInfo: { color_identity?: readonly string[] } }>,
@@ -49,11 +49,11 @@ export function colorsOfCards(
   return normalizeBoardColors([...found]);
 }
 
-/** The colours and strengths of one theme's background. */
+/** The colors and strengths of one theme's background. */
 export interface BoardPalette {
   /** The lattice lines and where each motif's ink fades to. */
   neutral: string;
-  /** Each motif's ink at its centre. */
+  /** Each motif's ink at its center. */
   ink: Readonly<Record<MotifKey, string>>;
   /** The main lattice lines' opacity. */
   lines: number;
@@ -93,4 +93,4 @@ export const LIGHT_PALETTE: BoardPalette = Object.freeze({
   motifs: 0.35,
 });
 
-// The spotlight colours are CSS variables per theme, in Board.vue.
+// The spotlight colors are CSS variables per theme, in Board.vue.

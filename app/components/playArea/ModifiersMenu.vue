@@ -3,13 +3,13 @@
     v-if="!!card"
     v-model:open="open"
     :ui="{
-      //content: 'min-h-svh',
       body: 'modifiers-menu grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2',
       header: 'flex justify-between',
       footer: 'flex justify-between',
     }"
     class="min-w-[60svw]"
-    scrollable
+    :fullscreen="smallScreen"
+    :scrollable="!smallScreen"
     @after:leave="emit('after:leave')"
   >
     <template #title>
@@ -139,6 +139,7 @@ import UButton from '@nuxt/ui/components/Button.vue';
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import { computed } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';
 import {
@@ -148,6 +149,7 @@ import {
 } from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
 
 /** Once the window has finished closing. */
