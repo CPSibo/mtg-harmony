@@ -67,8 +67,20 @@ describe('mana font subset', () => {
   });
 
   it('drops symbol families the app never shows', () => {
-    for (const family of ['watermark', 'guild', 'clan', 'dfc', 'loyalty'])
+    for (const family of ['watermark', 'guild', 'clan', 'dfc'])
       expect(css, family).not.toContain(`.ms-${family}-`);
     expect(has('ability-ward')).toBe(false);
+  });
+
+  // #272: the frames the board draws loyalty and defense in, and no more of
+  // their families (numbered badges use a font that isn't shipped).
+  it('keeps the loyalty and defense frames alone', () => {
+    expect(['loyalty-start', 'defense', 'defense-border'].filter(has)).toEqual([
+      'loyalty-start',
+      'defense',
+      'defense-border',
+    ]);
+    expect(css).not.toMatch(/\.ms-loyalty-(?!start\b)/);
+    expect(css).not.toMatch(/\.ms-defense-(?!border\b)/);
   });
 });

@@ -89,6 +89,18 @@
           :pt="card.customPt"
         />
 
+        <!-- Loyalty and defense in the frames the card prints them in
+             (#272), rather than as badges. -->
+        <PlayAreaPrintedCounterBox
+          v-for="{ kind, count } in printedCounters"
+          :key="kind"
+          :card="card"
+          :kind="kind"
+          :count="count"
+          :raised="kind === 'loyalty' && !!card.customPt"
+          @open="emits('showCardModifiers', card)"
+        />
+
         <div
           v-if="
             battlefield.isAttaching &&
@@ -180,6 +192,7 @@ import { useElementHover, useFocus } from '@vueuse/core';
 import { useDoubleTap } from '~/composables/useDoubleTap';
 import SharedCardText from '~/components/shared/CardText.vue';
 import PlayAreaCustomPtBox from '~/components/playArea/CustomPtBox.vue';
+import PlayAreaPrintedCounterBox from '~/components/playArea/PrintedCounterBox.vue';
 import { useSettingsStore } from '~/stores/settings';
 import { computed, inject, toRaw, useTemplateRef } from 'vue';
 import { BADGES_HELD } from '~/components/playArea/badgesHeld';
@@ -216,6 +229,8 @@ const modifiers = computed<{ modifier: Modifier; count: number }[]>(
     if (previous && held && toRaw(held) === toRaw(props.card)) return previous;
     const badges = [...props.card.modifiers].flatMap(([key, count]) => {
       const modifier = modifierByKey(key);
+      // Loyalty and defense have boxes of their own (#272).
+      if (PRINTED.includes(key)) return [];
       return modifier ? [{ modifier, count }] : [];
     });
     // P/T counters lead, as they change the card's numbers (#263).
@@ -225,6 +240,16 @@ const modifiers = computed<{ modifier: Modifier; count: number }[]>(
         Number(a.modifier.key === PT_COUNTERS),
     );
   },
+);
+
+const PRINTED: readonly string[] = ['loyalty', 'defense'];
+
+/** The card's loyalty and defense counters, for their boxes (#272). */
+const printedCounters = computed(() =>
+  (['defense', 'loyalty'] as const).flatMap((kind) => {
+    const count = props.card.modifiers.get(kind);
+    return count ? [{ kind, count }] : [];
+  }),
 );
 
 const emits = defineEmits<{

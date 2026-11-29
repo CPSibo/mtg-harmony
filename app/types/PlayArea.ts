@@ -83,4 +83,6 @@ export interface Modifier {
   key: string;
   name: string;
   symbol: string; // mana-font CSS class (e.g. 'ms ms-ability-flying')
+  /** Whether proliferate adds to it, where the symbol doesn't say (#222). */
+  counter?: boolean;
 }

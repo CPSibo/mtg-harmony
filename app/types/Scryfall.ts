@@ -15,6 +15,10 @@ export interface ScryfallCardFace {
   oracle_text?: string;
   power?: string;
   toughness?: string;
+  /** Printed starting loyalty, on planeswalkers (#272). */
+  loyalty?: string;
+  /** Printed starting defense, on battles (#272). */
+  defense?: string;
   /** Only on cards with an image per face (double-faced cards). */
   image_uris?: ScryfallImageUris;
 }
@@ -44,6 +48,8 @@ export interface ScryfallCard {
   oracle_text?: string;
   power?: string;
   toughness?: string;
+  loyalty?: string;
+  defense?: string;
   /** How the card is printed: normal, split, flip, transform, modal_dfc, planar… */
   layout?: string;
   keywords?: string[];

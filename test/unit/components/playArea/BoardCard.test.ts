@@ -167,3 +167,52 @@ describe('BoardCard: on an adventure (#270)', () => {
     expect(document.querySelector('.adventure-overlay')).not.toBeNull();
   });
 });
+
+describe('BoardCard: loyalty and defense (#272)', () => {
+  afterEach(unmountAll);
+
+  const box = (name: string) =>
+    document.querySelector<HTMLButtonElement>(`[aria-label^="${name} "]`);
+
+  it('draws loyalty in its box instead of a badge, and steps it', async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(
+        makeScryfallCard({
+          type_line: 'Legendary Planeswalker — Chandra',
+          loyalty: '4',
+        }),
+      ),
+    ).primary;
+    mountCard(card);
+    await nextTick();
+
+    expect(box('Loyalty')?.getAttribute('aria-label')).toBe('Loyalty 4');
+    expect(
+      document.querySelector('.modifiers [aria-label*="Loyalty"]'),
+    ).toBeNull();
+
+    box('Loyalty')!.click();
+    await nextTick();
+    expect(card.modifiers.get('loyalty')).toBe(5);
+
+    box('Loyalty')!.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true }),
+    );
+    await nextTick();
+    expect(card.modifiers.get('loyalty')).toBe(4);
+  });
+
+  it('draws defense in its box', async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(
+        makeScryfallCard({ type_line: 'Battle — Siege', defense: '5' }),
+      ),
+    ).primary;
+    mountCard(card);
+    await nextTick();
+
+    expect(box('Defense')?.getAttribute('aria-label')).toBe('Defense 5');
+  });
+});
