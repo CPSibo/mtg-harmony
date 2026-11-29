@@ -9,6 +9,7 @@
     :class="{
       attaching: battlefield.isAttaching,
       landscape: isLandscape(card),
+      'beside-defense': isLandscape(card) && !!card.modifiers.get('defense'),
     }"
     @dblclick.stop
   >
@@ -138,6 +139,12 @@ function partTitle(part: 'power' | 'toughness', value: PtValue) {
     bottom: calc(100% - var(--scaled-long) * 0.025);
     transform-origin: bottom right;
     rotate: -90deg;
+  }
+
+  /* A battle's defense shield has that corner (#272): the box sits beside
+     it, toward the card's left. */
+  &.landscape.beside-defense {
+    bottom: calc(100% - var(--scaled-long) * 0.01 - var(--scaled-short) * 0.19);
   }
 }
 

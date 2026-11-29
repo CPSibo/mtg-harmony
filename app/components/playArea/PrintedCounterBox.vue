@@ -115,7 +115,9 @@ function step(delta: number) {
   font-size: calc(var(--scaled-short) * 0.17);
 }
 
-.frame {
+/* Over mana-overrides.css, which lets the shield take the text color as a
+   menu icon. */
+.printed-counter .frame {
   color: var(--color-zinc-900);
 }
 

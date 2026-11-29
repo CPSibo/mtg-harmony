@@ -186,3 +186,36 @@ describe('BoardCard: custom P/T on a landscape card (#281)', () => {
     expect(box()?.classList.contains('landscape')).toBe(false);
   });
 });
+
+// #272: a battle's defense shield sits in that same corner.
+describe('BoardCard: custom P/T beside a defense shield (#272)', () => {
+  afterEach(unmountAll);
+
+  it('moves the box beside the shield while the battle has defense', async () => {
+    const board = useBattlefieldStore();
+    const battle = putOnBoard(
+      board,
+      createBoardCard(
+        makeScryfallCard({ type_line: 'Battle — Siege', defense: '3' }),
+      ),
+    ).primary;
+    board.toggleCustomPt(battle);
+    mountCard(battle);
+    await nextTick();
+
+    expect(box()?.classList.contains('beside-defense')).toBe(true);
+  });
+
+  it('keeps the corner on a landscape card without defense', async () => {
+    const board = useBattlefieldStore();
+    const battle = putOnBoard(
+      board,
+      createBoardCard(makeScryfallCard({ type_line: 'Battle — Siege' })),
+    ).primary;
+    board.toggleCustomPt(battle);
+    mountCard(battle);
+    await nextTick();
+
+    expect(box()?.classList.contains('beside-defense')).toBe(false);
+  });
+});
