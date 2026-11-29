@@ -15,6 +15,8 @@ export const MODIFIERS = [
     symbol: 'ms ms-counter-plus',
   },
   { key: 'loyalty', name: 'Loyalty', symbol: 'ms ms-counter-loyalty' },
+  // Battles' defense (#272), drawn on the card like loyalty.
+  { key: 'defense', name: 'Defense', symbol: 'ms ms-defense' },
   { key: 'charge', name: 'Charge', symbol: 'ms ms-counter-charge' },
   { key: 'shield', name: 'Shield', symbol: 'ms ms-counter-shield' },
   { key: 'poison', name: 'Poison', symbol: 'ms ms-counter-skull' },

@@ -128,10 +128,13 @@
   />
 
   <PlayAreaRoomDoorsModal v-if="battlefield.doorChoice" />
+  <PlayAreaDefeatedBattle />
 </template>
 
 <script setup lang="ts">
 import PlayAreaBoardCardStack from '~/components/playArea/BoardCardStack.vue';
+// Watches for defeated battles (#272); tiny, so not loaded later.
+import PlayAreaDefeatedBattle from '~/components/playArea/DefeatedBattle.vue';
 import PlayAreaBoardContextMenu from '~/components/playArea/BoardContextMenu.vue';
 import PlayAreaDragRadialMenu from '~/components/playArea/DragRadialMenu.vue';
 import PlayAreaFindBar from '~/components/playArea/FindBar.vue';

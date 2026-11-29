@@ -1,5 +1,5 @@
 import { pickImageUri } from '~/composables/useScryfall';
-import { isRoom } from '~/features/battlefield/cardFaces';
+import { isRoom, shownFaces } from '~/features/battlefield/cardFaces';
 import { isPtValue } from '~/features/battlefield/customPt';
 import { isModifierKey, isSigned, type ModifierKey } from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
@@ -28,6 +28,8 @@ export function cardData(card: ScryfallCard): ScryfallCard {
         oracle_text: face.oracle_text,
         power: face.power,
         toughness: face.toughness,
+        loyalty: face.loyalty,
+        defense: face.defense,
         image_uris: images(face.image_uris),
       }),
     );
@@ -40,6 +42,8 @@ export function cardData(card: ScryfallCard): ScryfallCard {
     oracle_text: card.oracle_text,
     power: card.power,
     toughness: card.toughness,
+    loyalty: card.loyalty,
+    defense: card.defense,
     layout: card.layout,
     keywords: card.keywords?.length
       ? Object.freeze([...card.keywords])
@@ -151,7 +155,7 @@ export function isTokenPrinting(info: ScryfallCard): boolean {
  */
 export function createBoardCard(card: ScryfallCard): BoardCard {
   const scryfallCard = cardData(card);
-  return {
+  const created: BoardCard = {
     ...(isRoom(scryfallCard) && { lockedDoors: [0, 1] }),
     id: randomUUID(),
     scryfallInfo: scryfallCard,
@@ -161,7 +165,40 @@ export function createBoardCard(card: ScryfallCard): BoardCard {
     tapped: false,
     faceNumber: 0,
   };
+  setPrintedCounters(created);
+  return created;
 }
+
+/** A printed loyalty or defense as a count; none for X, * or nothing. */
+function printedCount(raw: string | undefined): number | undefined {
+  const n = Number(raw);
+  return raw && Number.isInteger(n) && n > 0 ? n : undefined;
+}
+
+/** The loyalty and defense printed on the face the card shows (#272). */
+export function printedCounters(card: BoardCard) {
+  const faces = shownFaces(card);
+  return {
+    loyalty: printedCount(faces.find((f) => f.loyalty)?.loyalty),
+    defense: printedCount(faces.find((f) => f.defense)?.defense),
+  };
+}
+
+/**
+ * Gives the card the loyalty and defense counters printed on the face it
+ * shows, as a planeswalker or battle enters with (#272). With `keepLoyalty`,
+ * as when a permanent transforms, loyalty counters stay; defense follows the
+ * new face either way, gone from a face without it.
+ */
+export function setPrintedCounters(card: BoardCard, keepLoyalty = false) {
+  const { loyalty, defense } = printedCounters(card);
+  if (!keepLoyalty && loyalty) card.modifiers.set(LOYALTY, loyalty);
+  if (defense) card.modifiers.set(DEFENSE, defense);
+  else card.modifiers.delete(DEFENSE);
+}
+
+const LOYALTY: ModifierKey = 'loyalty';
+const DEFENSE: ModifierKey = 'defense';
 
 /**
  * A new instance of `card` with a fresh ID, in no stack, always a token. With `keepState`, it

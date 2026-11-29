@@ -56,6 +56,12 @@ export function isLandscapeFace(info: ScryfallCard, flipped = false): boolean {
 }
 
 const ROOM_TYPE = /\bRoom\b/;
+const BATTLE_TYPE = /\bBattle\b/;
+
+/** Whether the face the card shows is a battle (#272). */
+export function isBattle(card: BoardCard): boolean {
+  return shownFaces(card).some((f) => BATTLE_TYPE.test(f.type_line ?? ''));
+}
 
 /** Whether it's a Room: two doors, each locked or unlocked (#145). */
 export function isRoom(info: ScryfallCard): boolean {

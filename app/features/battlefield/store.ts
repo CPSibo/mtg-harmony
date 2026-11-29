@@ -1,4 +1,5 @@
 import {
+  isBattle,
   showsImage,
   spellHalf,
   type CardAspect,
@@ -32,6 +33,7 @@ import {
   isToken,
   isTokenPrinting,
   readSavedCard,
+  setPrintedCounters,
 } from './boardCard';
 import { findMeldPartner } from './meld';
 import { hasAdventure, onBattlefield } from './presence';
@@ -394,6 +396,8 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     // On its back or turned, as cast from On-deck (#266).
     if (aspect?.flipped) card.flipped = true;
     if (aspect?.turned) card.turned = true;
+    // On its back, it enters with the back's loyalty or defense (#272).
+    if (aspect?.flipped) setPrintedCounters(card);
     // An Adventure cast goes on its adventure (#270, #271).
     const half = aspect && spellHalf(card.scryfallInfo, aspect);
     if (half?.adventure) card.presence = 'adventure';
@@ -732,6 +736,13 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
    */
   const doorChoice = shallowRef<BoardCard | null>(null);
 
+  /**
+   * The battle just defeated (#272), waiting for the board to offer what
+   * happens next: a mirrored Siege is cast transformed, a token stops
+   * existing. Cleared once offered.
+   */
+  const defeatedBattle = shallowRef<BoardCard | null>(null);
+
   /** Locks or unlocks one of a Room's doors (0 is the first, on the left). */
   function setDoorLocked(card: BoardCard, door: number, locked: boolean) {
     if (!card.lockedDoors) return;
@@ -754,6 +765,17 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   /** Flips a card over, between its front and its back. */
   function toggleFlipped(card: BoardCard) {
     card.flipped = !card.flipped;
+    followNewFace(card);
+  }
+
+  /**
+   * After a card turns over: custom P/T and defense take the new face's
+   * printed values (#272). Loyalty counters stay, as on a permanent that
+   * transforms.
+   */
+  function followNewFace(card: BoardCard) {
+    if (card.customPt) card.customPt = startingPt(card);
+    setPrintedCounters(card, true);
   }
 
   /**
@@ -767,7 +789,10 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   /** Flips every card over if any is face up, else flips them all back. */
   function flipAll(cards: readonly BoardCard[]) {
     const flip = cards.some((c) => !c.flipped);
-    for (const card of cards) card.flipped = flip;
+    for (const card of cards) {
+      card.flipped = flip;
+      followNewFace(card);
+    }
   }
 
   /**
@@ -880,6 +905,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
    */
   function setModifierCount(card: BoardCard, key: ModifierKey, count: number) {
     if (!onBattlefield(card)) return;
+    // A battle whose last defense counter goes is defeated (#272).
+    if (
+      key === 'defense' &&
+      count <= 0 &&
+      (card.modifiers.get(key) ?? 0) > 0 &&
+      isBattle(card)
+    )
+      defeatedBattle.value = card;
     if (count > 0 || (isSigned(key) && count < 0))
       card.modifiers.set(key, count);
     else card.modifiers.delete(key);
@@ -1303,6 +1336,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
     doorChoice,
     chooseDoors,
+    defeatedBattle,
     setDoorLocked,
 
     startAttaching,

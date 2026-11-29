@@ -269,6 +269,15 @@
 .ms-1000000::before {
   content: "\e901";
 }
+.ms-loyalty-start::before {
+  content: "\e628";
+}
+.ms-defense::before {
+  content: "\e9d7";
+}
+.ms-defense-border::before {
+  content: "\e9d8";
+}
 .ms-counter-charge::before {
   content: "\e92d";
 }
@@ -447,12 +456,6 @@
   display: inline-block;
   transform: scale(1.2) translateX(0.01rem) translateY(-0.03rem);
 }
-.ms-cost.ms-tap-alt::before {
-  display: inline-block;
-  transform: scale(1.2);
-  padding-left: 0.06em;
-  padding-bottom: 0.1em;
-}
 .ms-cost.ms-s::before {
   color: #fff;
   -webkit-text-stroke: 2px #fff;
@@ -534,6 +537,22 @@ span.ms-half > .ms-cost {
 
 /**
  * planeswalker and other loyalty symbols */
+.ms-loyalty-start {
+  color: #111;
+  font-size: 1.5em;
+  position: relative;
+  text-align: center;
+}
+.ms-loyalty-start {
+  font-size: 2em;
+}
+
+.ms-defense {
+  color: #111;
+  font-size: 1.5em;
+  position: relative;
+  text-align: center;
+}
 
 .ms-2x {
   font-size: 1.75em;
@@ -579,24 +598,6 @@ span.ms-half > .ms-cost {
 .ms-duo.ms-multicolor::after {
   content: "\e986";
 }
-.ms-duo.ms-school-lorehold::after {
-  content: "\e99b";
-}
-.ms-duo.ms-school-prismari::after {
-  content: "\e99d";
-}
-.ms-duo.ms-school-quandrix::after {
-  content: "\e99f";
-}
-.ms-duo.ms-school-silverquill::after {
-  content: "\e9a1";
-}
-.ms-duo.ms-school-witherbloom::before {
-  content: "\e9a3";
-}
-.ms-duo.ms-school-witherbloom::after {
-  content: "\e9a4";
-}
 .ms-duo-color::before {
   color: #010101;
 }
@@ -607,36 +608,6 @@ span.ms-half > .ms-cost {
   background: linear-gradient(45deg, #cca54f 0%, #e0d3bb 50%, #cca54f 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-}
-.ms-duo-color.ms-school-lorehold::before {
-  color: #a03731;
-}
-.ms-duo-color.ms-school-lorehold::after {
-  color: #e4e8c7;
-}
-.ms-duo-color.ms-school-prismari::before {
-  color: #a23431;
-}
-.ms-duo-color.ms-school-prismari::after {
-  color: #322f5c;
-}
-.ms-duo-color.ms-school-quandrix::before {
-  color: #352e5f;
-}
-.ms-duo-color.ms-school-quandrix::after {
-  color: #519e52;
-}
-.ms-duo-color.ms-school-silverquill::before {
-  color: #181616;
-}
-.ms-duo-color.ms-school-silverquill::after {
-  color: #e5e9ca;
-}
-.ms-duo-color.ms-school-witherbloom::before {
-  color: #2f312d;
-}
-.ms-duo-color.ms-school-witherbloom::after {
-  color: #4f9b4f;
 }
 
 .ms-mechanic {
