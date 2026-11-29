@@ -16,7 +16,7 @@ export const MODIFIERS = [
   },
   { key: 'loyalty', name: 'Loyalty', symbol: 'ms ms-counter-loyalty' },
   // Battles' defense (#272), drawn on the card like loyalty.
-  { key: 'defense', name: 'Defense', symbol: 'ms ms-defense' },
+  { key: 'defense', name: 'Defense', symbol: 'ms ms-defense', counter: true },
   { key: 'charge', name: 'Charge', symbol: 'ms ms-counter-charge' },
   { key: 'shield', name: 'Shield', symbol: 'ms ms-counter-shield' },
   { key: 'poison', name: 'Poison', symbol: 'ms ms-counter-skull' },
@@ -94,10 +94,12 @@ export function modifierByKey(key: string): Modifier | undefined {
 
 /**
  * Whether a modifier is a counter, which proliferate adds to (#222).
- * Keywords aren't, and nor is Prepared, a state rather than a counter.
+ * Keywords aren't, and nor is Prepared, a state rather than a counter. A
+ * counter without an `ms-counter-` symbol says so with `counter`.
  */
 export function isCounter(key: ModifierKey): boolean {
-  return byKey.get(key)!.symbol.includes('ms-counter-');
+  const modifier = byKey.get(key)!;
+  return modifier.counter ?? modifier.symbol.includes('ms-counter-');
 }
 
 export function isModifierKey(value: unknown): value is ModifierKey {
