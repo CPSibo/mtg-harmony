@@ -10,7 +10,7 @@ import {
   toValue,
   watch,
 } from 'vue';
-import { isCounter, type ModifierKey } from '~/types/MtgConcepts';
+import { isCounter, isSigned, type ModifierKey } from '~/types/MtgConcepts';
 import type {
   Battlefield,
   BoardCard,
@@ -812,9 +812,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     card.scryfallInfo = cardData(printing);
   }
 
-  /** Sets how many of a counter or keyword a card has; 0 removes it. */
+  /**
+   * Sets how many of a counter or keyword a card has; 0 removes it. The P/T
+   * counters' count is signed, negative for -1/-1 counters (#263); any other
+   * count below 1 removes it.
+   */
   function setModifierCount(card: BoardCard, key: ModifierKey, count: number) {
-    if (count > 0) card.modifiers.set(key, count);
+    if (count > 0 || (isSigned(key) && count < 0))
+      card.modifiers.set(key, count);
     else card.modifiers.delete(key);
   }
 
@@ -825,7 +830,8 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
   /**
    * Changes each card's count of `key` by `delta` (#221): adds to what's
-   * there rather than setting it, and stops at zero.
+   * there rather than setting it, and stops at zero. P/T counters go on past
+   * it, so adding -1/-1 counters cancels +1/+1 counters first (#263).
    */
   function changeModifier(
     cards: readonly BoardCard[],
@@ -840,11 +846,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     for (const card of cards) clearModifiers(card);
   }
 
-  /** One more of every counter each card already has (#222). */
+  /**
+   * One more of every counter each card already has (#222): another -1/-1
+   * counter for a card with -1/-1 counters (#263).
+   */
   function proliferate(cards: readonly BoardCard[]) {
     for (const card of cards)
       for (const [key, count] of card.modifiers)
-        if (isCounter(key)) card.modifiers.set(key, count + 1);
+        if (isCounter(key)) card.modifiers.set(key, count + Math.sign(count));
   }
 
   const cardToAttach = ref<BoardCard | null>(null);

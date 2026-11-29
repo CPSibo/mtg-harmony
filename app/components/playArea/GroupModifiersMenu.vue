@@ -11,8 +11,45 @@
     description="Adds to or takes from each card's own count"
   >
     <template #body>
+      <!-- +1/+1 and -1/-1 counters cancel out on each card (#263). The box
+           shows what this window has added, not any card's own count. -->
       <div
-        v-for="modifier in MODIFIERS"
+        :class="[
+          'pt-counters col-span-full flex flex-col items-center gap-2 rounded-md border p-4 text-center transition-colors',
+          holders(PT_COUNTERS) > 0
+            ? 'border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/20'
+            : 'border-neutral-200 dark:border-neutral-700',
+        ]"
+      >
+        <div class="flex items-center gap-3">
+          <span
+            class="flex items-center gap-1 text-neutral-700 dark:text-neutral-300"
+          >
+            <span class="ms ms-counter-minus ms-2x" />
+            -1/-1
+          </span>
+          <UInputNumber
+            color="secondary"
+            :model-value="ptAdded"
+            :format-options="{ signDisplay: 'exceptZero' }"
+            :ui="{ base: 'w-28' }"
+            aria-label="+1/+1 or -1/-1 counters to add"
+            @update:model-value="addPtCounters"
+          />
+          <span
+            class="flex items-center gap-1 text-neutral-700 dark:text-neutral-300"
+          >
+            +1/+1
+            <span class="ms ms-counter-plus ms-2x" />
+          </span>
+        </div>
+        <span class="text-xs text-muted">
+          Added to each card's existing counters
+        </span>
+      </div>
+
+      <div
+        v-for="modifier in OTHER_MODIFIERS"
         :key="modifier.key"
         :class="[
           'flex flex-col items-center gap-1 rounded-md border p-4 text-center transition-colors',
@@ -80,9 +117,15 @@
 
 <script setup lang="ts">
 import UButton from '@nuxt/ui/components/Button.vue';
+import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { ref, watch } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';
-import { MODIFIERS, type ModifierKey } from '~/types/MtgConcepts';
+import {
+  OTHER_MODIFIERS,
+  PT_COUNTERS,
+  type ModifierKey,
+} from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 
 /**
@@ -95,7 +138,23 @@ const props = defineProps<{ cards: readonly BoardCard[] }>();
 
 const battlefield = useBattlefieldStore();
 
-/** How many of the cards have `key`. */
+/**
+ * +1/+1 counters (negative for -1/-1) this window has added to each card
+ * since it opened (#263). Each change adds the difference to every card, so
+ * each keeps its own count.
+ */
+const ptAdded = ref(0);
+watch(open, (isOpen) => {
+  if (isOpen) ptAdded.value = 0;
+});
+
+function addPtCounters(value: number | null) {
+  const next = value ?? 0;
+  battlefield.changeModifier(props.cards, PT_COUNTERS, next - ptAdded.value);
+  ptAdded.value = next;
+}
+
+/** How many of the cards have `key` (either kind, for P/T counters). */
 const holders = (key: ModifierKey) =>
-  props.cards.filter((c) => (c.modifiers.get(key) ?? 0) > 0).length;
+  props.cards.filter((c) => c.modifiers.has(key)).length;
 </script>

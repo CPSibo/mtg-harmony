@@ -378,6 +378,10 @@ The model is in `types/PlayArea.ts`; the terms are defined in [domain.md](domain
 - `modifiers` maps a modifier's `key` to its count (above 0). Names and mana-font classes are looked up in
   `MODIFIERS` (`types/MtgConcepts.ts`), so they can change without touching saved cards; keys never change once
   shipped. `setModifierCount` and `clearModifiers` change them.
+- +1/+1 and -1/-1 counters cancel out, so `PT_COUNTERS` (key `plus-one`) holds both as one signed count, negative
+  for -1/-1 counters (#263). Changing it past zero swaps the kind, and proliferate adds one of whichever kind is
+  there. The board badge reads `+4/+4` (`formatPtCounters`), and both Modifiers windows give it a row above the
+  grid of `OTHER_MODIFIERS`.
 - `customPt` is power and toughness set by hand (`features/battlefield/customPt.ts`), unset for none. Each is a
   whole number or `X`, `x` or `*`. **Custom P/T** in card details turns it on at the shown face's printed P/T
   (fractions rounded, values like `1+*` read as `*`), or 1/1 for a card without one, and goes straight to

@@ -117,23 +117,40 @@
         :key="modifier.key"
         type="button"
         class="modifier-icon gap-1 flex items-center bg-gray-950/90 px-1 py-0.5 rounded-sm cursor-pointer"
-        :title="modifier.name"
+        :title="
+          modifier.key === PT_COUNTERS ? ptCountersLabel(count) : modifier.name
+        "
         :aria-label="modifierLabel(modifier, count)"
         @click.stop="emits('showCardModifiers', card)"
       >
-        <span :class="['ms', modifier.symbol]" />
+        <!-- P/T counters read as the change they make: +4/+4 (#263). -->
         <Transition
+          v-if="modifier.key === PT_COUNTERS"
           name="count-bump"
           :css="flourish"
         >
           <span
-            v-if="count > 1"
             :key="count"
             class="modifier-icon-count whitespace-nowrap"
           >
-            x{{ count }}
+            {{ formatPtCounters(count) }}
           </span>
         </Transition>
+        <template v-else>
+          <span :class="['ms', modifier.symbol]" />
+          <Transition
+            name="count-bump"
+            :css="flourish"
+          >
+            <span
+              v-if="count > 1"
+              :key="count"
+              class="modifier-icon-count whitespace-nowrap"
+            >
+              x{{ count }}
+            </span>
+          </Transition>
+        </template>
       </button>
     </TransitionGroup>
   </div>
@@ -157,7 +174,12 @@ import {
   shownImageUri,
   showsImage,
 } from '~/features/battlefield/cardFaces';
-import { modifierByKey } from '~/types/MtgConcepts';
+import {
+  PT_COUNTERS,
+  formatPtCounters,
+  modifierByKey,
+  ptCountersLabel,
+} from '~/types/MtgConcepts';
 import type { BoardCard, Modifier } from '~/types/PlayArea';
 
 const props = defineProps<{
@@ -167,7 +189,7 @@ const props = defineProps<{
 const badgesHeld = inject(BADGES_HELD, null);
 
 /**
- * The card's modifiers in the order they were added. While its Modifiers
+ * The card's modifiers in the order they were added, P/T counters first. While its Modifiers
  * window is open they stay as they were, and catch up once it has closed,
  * so the badges animate in view (#204).
  */
@@ -175,10 +197,16 @@ const modifiers = computed<{ modifier: Modifier; count: number }[]>(
   (previous) => {
     const held = badgesHeld?.value;
     if (previous && held && toRaw(held) === toRaw(props.card)) return previous;
-    return [...props.card.modifiers].flatMap(([key, count]) => {
+    const badges = [...props.card.modifiers].flatMap(([key, count]) => {
       const modifier = modifierByKey(key);
       return modifier ? [{ modifier, count }] : [];
     });
+    // P/T counters lead, as they change the card's numbers (#263).
+    return badges.sort(
+      (a, b) =>
+        Number(b.modifier.key === PT_COUNTERS) -
+        Number(a.modifier.key === PT_COUNTERS),
+    );
   },
 );
 
@@ -256,6 +284,7 @@ function onKey(ev: KeyboardEvent) {
 
 /** A counter's name for screen readers, with its count when more than one. */
 function modifierLabel(modifier: Modifier, count: number) {
+  if (modifier.key === PT_COUNTERS) return ptCountersLabel(count);
   return count > 1 ? `${modifier.name} ×${count}` : modifier.name;
 }
 </script>

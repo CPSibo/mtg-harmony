@@ -520,10 +520,12 @@ test('the selection bar acts on every selected card', async ({ page }) => {
   const counters = page.getByRole('dialog', {
     name: 'Counters and keywords on 2 cards',
   });
-  await counters.getByRole('button', { name: 'Add +1/+1' }).click();
-  await expect(counters).toContainText('on 2 of 2');
+  await counters.getByRole('button', { name: 'Increment' }).first().click();
   await counters.getByRole('button', { name: 'Done' }).click();
   await expect(counters).toBeHidden();
+  await expect(
+    stacks.getByRole('button', { name: '1 +1/+1 counter' }),
+  ).toHaveCount(2);
 
   await bar.getByRole('button', { name: 'Copy' }).click();
   await page.getByRole('menuitem', { name: 'Copy: card only' }).click();

@@ -26,13 +26,13 @@ describe('acting on several cards (#221)', () => {
   it("changes each card's count by the amount, never below zero", () => {
     const battlefield = useBattlefieldStore();
     const [a, b] = cards(2);
-    battlefield.setModifierCount(a!, 'plus-one', 3);
-    battlefield.changeModifier([a!, b!], 'plus-one', 1);
-    expect(a!.modifiers.get('plus-one')).toBe(4);
-    expect(b!.modifiers.get('plus-one')).toBe(1);
-    battlefield.changeModifier([a!, b!], 'plus-one', -2);
-    expect(a!.modifiers.get('plus-one')).toBe(2);
-    expect(b!.modifiers.has('plus-one')).toBe(false);
+    battlefield.setModifierCount(a!, 'loyalty', 3);
+    battlefield.changeModifier([a!, b!], 'loyalty', 1);
+    expect(a!.modifiers.get('loyalty')).toBe(4);
+    expect(b!.modifiers.get('loyalty')).toBe(1);
+    battlefield.changeModifier([a!, b!], 'loyalty', -2);
+    expect(a!.modifiers.get('loyalty')).toBe(2);
+    expect(b!.modifiers.has('loyalty')).toBe(false);
   });
 
   it("clears every card's counters and keywords", () => {

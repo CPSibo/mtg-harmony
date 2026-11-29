@@ -1,7 +1,7 @@
 import { pickImageUri } from '~/composables/useScryfall';
 import { isRoom } from '~/features/battlefield/cardFaces';
 import { isPtValue } from '~/features/battlefield/customPt';
-import { isModifierKey, type ModifierKey } from '~/types/MtgConcepts';
+import { isModifierKey, isSigned, type ModifierKey } from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 import type {
   ScryfallCard,
@@ -211,7 +211,9 @@ export function readSavedCard(value: unknown): BoardCard | null {
     if (
       !isModifierKey(key) ||
       !Number.isInteger(count) ||
-      (count as number) < 1
+      count === 0 ||
+      // Only the P/T counters may be negative (#263).
+      ((count as number) < 0 && !isSigned(key))
     )
       card.modifiers.delete(key as ModifierKey);
   // A malformed custom P/T costs only itself.
