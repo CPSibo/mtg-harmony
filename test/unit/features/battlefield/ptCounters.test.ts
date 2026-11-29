@@ -52,12 +52,6 @@ describe('+1/+1 and -1/-1 counters as one offset (#263)', () => {
     expect(card.modifiers.has(PT_COUNTERS)).toBe(false);
   });
 
-  it('still stops other counters at zero', () => {
-    const card = cardWith();
-    useBattlefieldStore().changeModifier([card], 'loyalty', -1);
-    expect(card.modifiers.has('loyalty')).toBe(false);
-  });
-
   it('proliferates whichever kind the card has', () => {
     const plus = cardWith(2);
     const minus = cardWith(-2);

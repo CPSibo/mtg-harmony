@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { isReactive, nextTick, ref } from 'vue';
 import { useWidgetRegistry, type WidgetDefinition } from '~/features/widgets';
 
 function widget(over: Partial<WidgetDefinition> = {}): WidgetDefinition {
@@ -21,6 +21,42 @@ describe('useWidgetRegistry (#216)', () => {
     );
     expect(registry.paletteGroups.map((g) => g.label)).toEqual(['W']);
     expect(registry.paletteGroups[0]!.items.map((i) => i.label)).toEqual(['A']);
+  });
+
+  it('drops an unregistered widget from the palette', () => {
+    const registry = useWidgetRegistry();
+    for (const id of ['a', 'b'])
+      registry.register(
+        widget({
+          id,
+          commands: [
+            {
+              id: `${id}.go`,
+              label: 'Go',
+              icon: 'i-lucide-plus',
+              execute: () => {},
+            },
+          ],
+        }),
+      );
+
+    registry.unregister('a');
+
+    expect(registry.paletteGroups.map((g) => g.id)).toEqual(['b']);
+  });
+
+  // #105: definitions are fixed once registered, so they aren't made deeply reactive.
+  it('keeps widget definitions out of Vue reactivity', () => {
+    const registry = useWidgetRegistry();
+    registry.register(
+      widget({
+        commands: [
+          { id: 'a', label: 'A', icon: 'i-lucide-plus', execute: () => {} },
+        ],
+      }),
+    );
+
+    expect(isReactive(registry.allCommands[0])).toBe(false);
   });
 
   it('hides a command while it does not apply, and an empty group', async () => {
@@ -158,5 +194,46 @@ describe('useWidgetRegistry (#216)', () => {
     expect(item!.children?.map((c) => c.label)).toEqual(['Card only']);
     item!.children![0]!.onSelect();
     expect(picked).toEqual(['card']);
+  });
+});
+
+describe('running a command at a board point (#244)', () => {
+  const at = { x: 10, y: 20 };
+
+  it('runs executeAt with the point, when the command has one', () => {
+    const registry = useWidgetRegistry();
+    const execute = vi.fn();
+    const executeAt = vi.fn();
+
+    registry.run(
+      { id: 'a', label: 'A', icon: 'i-lucide-plus', execute, executeAt },
+      undefined,
+      at,
+    );
+
+    expect(executeAt).toHaveBeenCalledWith(at);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it('runs execute without a point, or without executeAt', () => {
+    const registry = useWidgetRegistry();
+    const execute = vi.fn();
+    const executeAt = vi.fn();
+
+    registry.run({
+      id: 'a',
+      label: 'A',
+      icon: 'i-lucide-plus',
+      execute,
+      executeAt,
+    });
+    registry.run(
+      { id: 'b', label: 'B', icon: 'i-lucide-plus', execute },
+      undefined,
+      at,
+    );
+
+    expect(execute).toHaveBeenCalledTimes(2);
+    expect(executeAt).not.toHaveBeenCalled();
   });
 });

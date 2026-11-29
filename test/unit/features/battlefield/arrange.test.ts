@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arrangeInGrid,
   arrangeInRows,
   arrangeToFit,
   arrangeRow,
@@ -12,7 +13,7 @@ import {
 } from '~/features/battlefield';
 import { useSettingsStore } from '~/stores/settings';
 import { putOnBoard } from '../../fixtures/board';
-import { makeScryfallCard } from '../../fixtures/cards';
+import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 
 const card = (type_line: string, extra = {}) =>
   createBoardCard(makeScryfallCard({ type_line, ...extra }));
@@ -331,5 +332,92 @@ describe('battlefield arranging (#223)', () => {
     );
     expect(land.position.y).toBeLessThan(1000);
     expect(land.position.y).toBeGreaterThan(400);
+  });
+});
+
+describe('arrangeInGrid (#222)', () => {
+  it('lays items out in a grid from a corner, in reading order', () => {
+    const size = { width: 100, height: 140 };
+    const at = arrangeInGrid(
+      [
+        { id: 'b', size, position: { x: 50, y: 0 } },
+        { id: 'a', size, position: { x: 0, y: 0 } },
+        { id: 'c', size, position: { x: 0, y: 500 } },
+      ],
+      { x: 10, y: 20 },
+      2,
+      5,
+    );
+    expect(at.get('a')).toEqual({ x: 10, y: 20 });
+    expect(at.get('b')).toEqual({ x: 115, y: 20 });
+    expect(at.get('c')).toEqual({ x: 10, y: 165 });
+  });
+
+  it('makes the cells wide enough for what items reach (#237)', () => {
+    const size = { width: 100, height: 140 };
+    const at = arrangeInGrid(
+      [
+        {
+          id: 'a',
+          size,
+          position: { x: 0, y: 0 },
+          reach: { left: 0, right: 40 },
+        },
+        {
+          id: 'b',
+          size,
+          position: { x: 50, y: 0 },
+          reach: { left: 15, right: 15 },
+        },
+      ],
+      { x: 0, y: 0 },
+      2,
+      5,
+    );
+    // a's badges end at 140; b's overhang starts 15 before its cell.
+    expect(at.get('b')!.x - 15).toBeGreaterThanOrEqual(140);
+  });
+});
+
+// The selection overflow's Arrange items (#222).
+describe('arranging stacks in a line (#222)', () => {
+  function stacks(n: number) {
+    const battlefield = useBattlefieldStore();
+    return Array.from({ length: n }, (_, i) => {
+      const s = putOnBoard(battlefield, makeCard(), {
+        x: 1000 + i * 37,
+        y: 900,
+      });
+      battlefield.setStackSize(s.id, { width: 100, height: 140 });
+      return s;
+    });
+  }
+
+  it('arranges stacks in a row from their top-left corner', () => {
+    const battlefield = useBattlefieldStore();
+    const targets = stacks(3);
+    battlefield.arrangeInLine(targets, 'row');
+    const ys = new Set(targets.map((s) => s.position.y));
+    expect(ys.size).toBe(1);
+    expect(targets[0]!.position.x).toBe(1000);
+    expect(targets[1]!.position.x).toBeGreaterThan(1100);
+  });
+
+  it('keeps an arrangement on the board', () => {
+    const battlefield = useBattlefieldStore();
+    const targets = stacks(3);
+    targets.forEach((s) =>
+      battlefield.setStackPosition(s, { x: BOARD_SIZE.width - 120, y: 0 }),
+    );
+    battlefield.arrangeInLine(targets, 'row');
+    for (const s of targets)
+      expect(s.position.x + 100).toBeLessThanOrEqual(BOARD_SIZE.width);
+  });
+
+  it('arranges in a grid about as wide as it is tall', () => {
+    const battlefield = useBattlefieldStore();
+    const targets = stacks(4);
+    battlefield.arrangeInLine(targets, 'grid');
+    expect(new Set(targets.map((s) => s.position.y)).size).toBe(2);
   });
 });

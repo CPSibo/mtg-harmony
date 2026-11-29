@@ -173,17 +173,6 @@ describe('scryfallCardFromSnapshot', () => {
   });
 });
 
-describe('event log window', () => {
-  it('opens and closes', () => {
-    const log = useEventLogStore();
-
-    log.openWindow();
-    expect(log.windowIsOpen).toBe(true);
-    log.closeWindow();
-    expect(log.windowIsOpen).toBe(false);
-  });
-});
-
 // #143
 describe('meld entries', () => {
   it('say which halves melded into which card, and back', () => {

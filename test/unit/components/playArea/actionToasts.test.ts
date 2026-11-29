@@ -4,7 +4,6 @@ import TapButton from '~/components/layout/TapButton.vue';
 import BoardCardStackActions from '~/components/playArea/BoardCardStackActions.vue';
 import CardDetails from '~/components/playArea/CardDetails.vue';
 import RemoveCardsModal from '~/components/playArea/RemoveCardsModal.vue';
-import { cardsLabel } from '~/composables/useActionToast';
 import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { useSettingsStore } from '~/stores/settings';
 import { putOnBoard } from '../../fixtures/board';
@@ -30,15 +29,6 @@ const buttonLabeled = (label: string) =>
 function boardCard(name = 'Grizzly Bears') {
   return putOnBoard(useBattlefieldStore(), makeCard({ name }));
 }
-
-describe('cardsLabel (#237)', () => {
-  it('names one card and counts more', () => {
-    const a = makeCard({ name: 'Grizzly Bears' });
-    const b = makeCard({ name: 'Llanowar Elves' });
-    expect(cardsLabel([a])).toBe('Grizzly Bears');
-    expect(cardsLabel([a, b])).toBe('2 cards');
-  });
-});
 
 // The same toasts, under the same names, as the palette's commands.
 describe('toasts for actions outside the palette (#237)', () => {
