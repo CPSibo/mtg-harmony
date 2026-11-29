@@ -63,6 +63,11 @@ export interface BoardCard {
    * or copied on the board. It can't be marked physical.
    */
   alwaysToken?: boolean;
+  /**
+   * Off the battlefield: an adventure card on its adventure (#270). Unset is
+   * on the battlefield. See `presence.ts`.
+   */
+  presence?: 'adventure';
 }
 
 /** A custom power or toughness: a whole number, or X or * as printed. */

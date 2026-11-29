@@ -20,7 +20,7 @@
         role="img"
         :aria-label="card.scryfallInfo.name"
         tabindex="0"
-        :aria-description="lockedDescription"
+        :aria-description="description"
         :style="
           showImage ? { backgroundImage: `url('${imageUri}')` } : undefined
         "
@@ -60,6 +60,21 @@
             />
           </div>
         </TransitionGroup>
+
+        <!-- Not a permanent yet: dimmed, and says so (#270). -->
+        <div
+          v-if="card.presence === 'adventure'"
+          class="adventure-overlay"
+          aria-hidden="true"
+        >
+          <div class="adventure-label">
+            <UIcon
+              name="i-lucide-map"
+              class="adventure-icon"
+            />
+            <span>On an adventure</span>
+          </div>
+        </div>
 
         <div
           v-if="!!card.faceNumber"
@@ -247,6 +262,11 @@ const lockedDescription = computed(() =>
     ? `Locked: ${lockedNames.value.join(', ')}`
     : undefined,
 );
+const description = computed(() =>
+  props.card.presence === 'adventure'
+    ? 'On an adventure'
+    : lockedDescription.value,
+);
 const landscape = computed(() => isLandscape(props.card));
 // Lies on its long side: a landscape card untapped, or any other card tapped.
 const sideways = computed(() => landscape.value !== props.card.tapped);
@@ -355,6 +375,37 @@ function modifierLabel(modifier: Modifier, count: number) {
         justify-content: center;
         background: rgb(0 0 0 / 55%);
         pointer-events: none;
+      }
+
+      .adventure-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: inherit;
+        background: rgb(0 0 0 / 60%);
+        pointer-events: none;
+      }
+
+      .adventure-label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25em;
+        align-items: center;
+        color: white;
+        font-weight: 600;
+        text-align: center;
+        text-shadow: 0 0 0.2em black;
+        /* Upright however the card has turned. */
+        rotate: calc(var(--rotate, 0deg) * -1);
+      }
+
+      .adventure-icon {
+        width: 3em;
+        height: auto;
+        aspect-ratio: 1;
+        filter: drop-shadow(0 0 0.15em black);
       }
 
       .door-lock-icon {
