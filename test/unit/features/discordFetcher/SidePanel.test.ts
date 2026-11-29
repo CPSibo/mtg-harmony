@@ -476,3 +476,49 @@ describe('SidePanel spell halves (#271)', () => {
     );
   });
 });
+
+// #271: a split card asks which half it casts.
+describe('SidePanel split cards (#271)', () => {
+  const fireIce = () => ({
+    data: makeScryfallCard({
+      name: 'Fire // Ice',
+      layout: 'split',
+      card_faces: [
+        { name: 'Fire', type_line: 'Instant' },
+        { name: 'Ice', type_line: 'Instant' },
+      ],
+    }),
+    date: new Date(),
+  });
+  const aspectButton = () =>
+    document.querySelector<HTMLButtonElement>('button[data-aspect-step]');
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+      },
+    );
+  });
+  afterEach(unmountAll);
+
+  it('steps between halves, naming the one it casts', async () => {
+    const results = [fireIce(), ...bears(2)];
+    produce = (n) => results.splice(0, n);
+    mountInApp(SidePanel);
+    buttonNamed('On-deck').click();
+    await flushPromises();
+    buttonNamed('Next card').click();
+    await flushPromises();
+
+    expect(aspectButton()?.getAttribute('aria-label')).toBe('Show Ice');
+    expect(document.body.textContent).toContain('Casts Fire');
+
+    aspectButton()!.click();
+    await nextTick();
+
+    expect(aspectButton()?.getAttribute('aria-label')).toBe('Show Fire');
+    expect(document.body.textContent).toContain('Casts Ice');
+  });
+});
