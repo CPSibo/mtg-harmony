@@ -216,3 +216,44 @@ describe('BoardCard: loyalty and defense (#272)', () => {
     expect(box('Defense')?.getAttribute('aria-label')).toBe('Defense 5');
   });
 });
+
+describe('BoardCard: progress badges (#273)', () => {
+  afterEach(unmountAll);
+
+  const badge = (label: string) =>
+    document.querySelector<HTMLButtonElement>(
+      `.modifiers [aria-label="${label}"]`,
+    );
+
+  it("shows a Saga's chapter out of its chapters", async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(
+        makeScryfallCard({
+          type_line: 'Enchantment — Saga',
+          oracle_text: 'I — Draw.\nII — Scry.\nIII — Win.',
+        }),
+      ),
+    ).primary;
+    card.modifiers.set('lore', 2);
+    mountCard(card);
+    await nextTick();
+
+    expect(badge('Lore: chapter II of III')?.textContent?.trim()).toBe(
+      'II / III',
+    );
+  });
+
+  it("shows a Case's Solved marker without a count", async () => {
+    const card = putOnBoard(
+      useBattlefieldStore(),
+      createBoardCard(makeScryfallCard({ type_line: 'Enchantment — Case' })),
+    ).primary;
+    card.modifiers.set('solved', 1);
+    mountCard(card);
+    await nextTick();
+
+    expect(badge('Solved')?.textContent?.trim()).toBe('');
+    expect(badge('Solved')?.querySelector('svg, .iconify')).not.toBeNull();
+  });
+});

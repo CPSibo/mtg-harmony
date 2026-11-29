@@ -21,11 +21,17 @@ export const MODIFIERS = [
   { key: 'shield', name: 'Shield', symbol: 'ms ms-counter-shield' },
   { key: 'poison', name: 'Poison', symbol: 'ms ms-counter-skull' },
   { key: 'lore', name: 'Lore', symbol: 'ms ms-counter-lore' },
+  // Levelers' level counters (#273).
+  { key: 'level', name: 'Level', symbol: 'ms ms-level', counter: true },
   { key: 'stun', name: 'Stun', symbol: 'ms ms-counter-stun' },
   { key: 'goad', name: 'Goad', symbol: 'ms ms-counter-goad' },
   // Preparation cards' spell can be cast while prepared (#146). Mana has no
   // prepared symbol; Learn's book suits the Strixhaven cards.
   { key: 'prepared', name: 'Prepared', symbol: 'ms ms-ability-learn' },
+  // A Class's level and a solved Case are states, not counters (#273).
+  { key: 'class-level', name: 'Class level', symbol: 'ms ms-level' },
+  // mana-font has no check, so Solved is a Lucide icon (ModifierSymbol).
+  { key: 'solved', name: 'Solved', symbol: 'i-lucide-check' },
 
   // Keyword abilities
   { key: 'flying', name: 'Flying', symbol: 'ms ms-ability-flying' },

@@ -165,8 +165,23 @@
           </span>
         </Transition>
         <template v-else>
-          <span :class="['ms', modifier.symbol]" />
+          <SharedModifierSymbol :symbol="modifier.symbol" />
+          <!-- Sagas, Classes and levelers show their stage (#273). -->
           <Transition
+            v-if="progressLabel(card, modifier.key, count) !== undefined"
+            name="count-bump"
+            :css="flourish"
+          >
+            <span
+              v-if="progressLabel(card, modifier.key, count)"
+              :key="count"
+              class="modifier-icon-count whitespace-nowrap"
+            >
+              {{ progressLabel(card, modifier.key, count) }}
+            </span>
+          </Transition>
+          <Transition
+            v-else
             name="count-bump"
             :css="flourish"
           >
@@ -191,6 +206,11 @@ import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { useElementHover, useFocus } from '@vueuse/core';
 import { useDoubleTap } from '~/composables/useDoubleTap';
 import SharedCardText from '~/components/shared/CardText.vue';
+import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
+import {
+  progressAriaLabel,
+  progressLabel,
+} from '~/features/battlefield/progress';
 import PlayAreaCustomPtBox from '~/components/playArea/CustomPtBox.vue';
 import PlayAreaPrintedCounterBox from '~/components/playArea/PrintedCounterBox.vue';
 import { useSettingsStore } from '~/stores/settings';
@@ -340,6 +360,8 @@ function onKey(ev: KeyboardEvent) {
 /** A counter's name for screen readers, with its count when more than one. */
 function modifierLabel(modifier: Modifier, count: number) {
   if (modifier.key === PT_COUNTERS) return ptCountersLabel(count);
+  const progress = progressAriaLabel(props.card, modifier.key, count);
+  if (progress) return progress;
   return count > 1 ? `${modifier.name} ×${count}` : modifier.name;
 }
 </script>

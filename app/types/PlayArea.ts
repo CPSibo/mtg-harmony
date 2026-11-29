@@ -82,7 +82,8 @@ export interface Modifier {
   /** What a saved card stores; never changes once shipped. */
   key: string;
   name: string;
-  symbol: string; // mana-font CSS class (e.g. 'ms ms-ability-flying')
+  /** mana-font CSS classes (e.g. 'ms ms-ability-flying'), or a Lucide icon name. */
+  symbol: string;
   /** Whether proliferate adds to it, where the symbol doesn't say (#222). */
   counter?: boolean;
 }

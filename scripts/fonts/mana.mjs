@@ -47,11 +47,12 @@ function* files(dir) {
 }
 
 // Ability and counter icons the app names, e.g. in MtgConcepts.ts, and the
-// printed loyalty and defense frames the board draws (#272).
+// printed loyalty and defense frames the board draws (#272), and the
+// leveler symbol for levels (#273).
 const named = new Set();
 for (const file of files(join(root, 'app')))
   for (const [, name] of readFileSync(file, 'utf8').matchAll(
-    /ms-((?:ability|counter)-[a-z-]+|defense(?:-border)?|loyalty-start)\b/g,
+    /ms-((?:ability|counter)-[a-z-]+|defense(?:-border)?|loyalty-start|level)\b/g,
   ))
     named.add(name);
 

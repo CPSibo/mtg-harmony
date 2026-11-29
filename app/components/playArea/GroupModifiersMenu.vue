@@ -59,8 +59,8 @@
             : 'border-neutral-200 dark:border-neutral-700',
         ]"
       >
-        <span
-          :class="modifier.symbol"
+        <SharedModifierSymbol
+          :symbol="modifier.symbol"
           class="ms-2x"
         />
         <span class="truncate text-neutral-700 dark:text-neutral-300">
@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
 import UButton from '@nuxt/ui/components/Button.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';

@@ -16,7 +16,7 @@ function usedClasses() {
   }) as Record<string, string>;
   for (const source of Object.values(files))
     for (const [, name] of source.matchAll(
-      /ms-((?:ability|counter)-[a-z-]+|tap|untap)\b/g,
+      /ms-((?:ability|counter)-[a-z-]+|tap|untap|level)\b/g,
     ))
       names.add(name!);
   return names;
