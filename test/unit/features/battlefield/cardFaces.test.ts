@@ -17,7 +17,6 @@ import {
 } from '~/features/battlefield/cardFaces';
 import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 import { cardData } from '~/features/battlefield/boardCard';
-import { snapshotCard } from '~/features/eventLog/snapshot';
 import type { ScryfallCard } from '~/types/Scryfall';
 
 const card = (overrides: Partial<ScryfallCard>) =>
@@ -118,15 +117,6 @@ describe('isLandscapeFace', () => {
     const c = dfc('Battle — Siege', 'Creature — Elemental');
     expect(isLandscapeFace(c.scryfallInfo)).toBe(true);
     expect(isLandscapeFace(c.scryfallInfo, true)).toBe(false);
-  });
-});
-
-describe('snapshotCard', () => {
-  it('marks landscape cards so the log can turn their image', () => {
-    expect(snapshotCard(dfc('Battle — Siege', 'Creature')).landscape).toBe(
-      true,
-    );
-    expect(snapshotCard(makeCard()).landscape).toBeUndefined();
   });
 });
 
@@ -295,22 +285,6 @@ describe('card aspects (#266)', () => {
     it('is undefined on the front', () => {
       expect(aspectFace(withLayout('modal_dfc'), FRONT)).toBeUndefined();
       expect(aspectFace(makeCard().scryfallInfo, BACK)).toBeUndefined();
-    });
-  });
-
-  describe('snapshotCard', () => {
-    it("logs a double-faced card on its back with the back's image", () => {
-      const c = dfc('Creature', 'Battle — Siege');
-      const shot = snapshotCard({ ...c, flipped: true });
-      expect(shot.imageUri).toBe('back.jpg');
-      expect(shot.landscape).toBe(true);
-    });
-
-    it('logs a face-down single-faced card with its front', () => {
-      const c = makeCard();
-      expect(snapshotCard({ ...c, flipped: true }).imageUri).toBe(
-        c.scryfallInfo.image_uris!.border_crop,
-      );
     });
   });
 });

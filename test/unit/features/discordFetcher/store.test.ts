@@ -11,7 +11,7 @@ import {
 import { useBattlefieldStore } from '~/features/battlefield';
 import { useEventLogStore } from '~/features/eventLog';
 import { useSettingsStore } from '~/stores/settings';
-import { makeCard, makeScryfallCard } from '../fixtures/cards';
+import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 
 const STORAGE_KEY = 'mtg-harmony_discordFetcher';
 

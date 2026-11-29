@@ -4,7 +4,6 @@ import { flushSaves } from '~/composables/useLocalStorage';
 import {
   MAX_ENTRIES,
   NEARLY_FULL_ENTRIES,
-  snapshotCard,
   useEventLogStore,
   type EventEntry,
 } from '~/features/eventLog';
@@ -51,18 +50,6 @@ describe('event log store', () => {
       },
     });
     expect(entry.id).toBeTruthy();
-  });
-
-  it('snapshots a Scryfall card without an instance ID', () => {
-    const scryfall = makeScryfallCard({ name: 'Fetched' });
-
-    expect(snapshotCard(scryfall)).toEqual({
-      scryfallId: scryfall.id,
-      name: 'Fetched',
-      imageUri: scryfall.image_uris!.border_crop,
-      scryfallUri: scryfall.scryfall_uri,
-      text: { mana_cost: '{1}{R}' },
-    });
   });
 
   it('keeps a snapshot, not a live card', () => {

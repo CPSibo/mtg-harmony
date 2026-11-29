@@ -5,7 +5,7 @@ import {
   createBoardCard,
   entersPrepared,
 } from '~/features/battlefield';
-import { makeScryfallCard } from '../fixtures/cards';
+import { makeScryfallCard } from '../../fixtures/cards';
 
 describe('createBoardCard', () => {
   it('builds an untapped card from Scryfall data', () => {

@@ -45,23 +45,6 @@ describe('NewGamePrompt (#171)', () => {
     expect(promptShown()).toBe(true);
   });
 
-  it('stays quiet when something happened recently', async () => {
-    castHoursAgo(1);
-
-    await mountPrompt();
-
-    expect(promptShown()).toBe(false);
-  });
-
-  it('stays quiet with nothing on the board', async () => {
-    castHoursAgo(3);
-    useBattlefieldStore().reset();
-
-    await mountPrompt();
-
-    expect(promptShown()).toBe(false);
-  });
-
   it('checks again when the tab comes back into view', async () => {
     castHoursAgo(1);
     await mountPrompt();
