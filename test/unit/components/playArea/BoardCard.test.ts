@@ -113,6 +113,26 @@ describe('BoardCard: card change effects (#204)', () => {
     expect(entering('.modifier-icon')).toBe(false);
   });
 
+  it('shows P/T counters as +N/+N or -N/-N, first (#263)', async () => {
+    const card = mountCard();
+    const board = useBattlefieldStore();
+
+    board.setModifierCount(card, 'flying', 1);
+    board.setModifierCount(card, 'plus-one', 4);
+    await nextTick();
+    const chips = () => [...document.querySelectorAll('.modifier-icon')];
+    expect(chips()[0]!.textContent?.trim()).toBe('+4/+4');
+    expect(chips()[0]!.getAttribute('aria-label')).toBe('4 +1/+1 counters');
+
+    board.setModifierCount(card, 'plus-one', -2);
+    await nextTick();
+    // The old count may still be leaving, so look at the newest.
+    const counts = chips()[0]!.querySelectorAll('.modifier-icon-count');
+    expect(counts[counts.length - 1]!.textContent?.trim()).toBe('-2/-2');
+    expect(chips()[0]!.getAttribute('aria-label')).toBe('2 -1/-1 counters');
+    expect(chips()[0]!.querySelector('.ms')).toBeNull();
+  });
+
   it('plays nothing for what the card already had when it appears', () => {
     const room = boardRoom();
     room.lockedDoors = [0];

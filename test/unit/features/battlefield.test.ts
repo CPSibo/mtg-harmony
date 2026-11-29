@@ -766,6 +766,20 @@ describe('battlefield store', () => {
         expect([...card.modifiers]).toEqual([['flying', 2]]);
       });
 
+      it('keeps negative P/T counters but no other negative count (#263)', () => {
+        quietWarnings();
+        const stack = savedStack('Host', 0);
+        stack.primary.modifiers = new Map([
+          ['plus-one', -2],
+          ['loyalty', -1],
+        ]) as BoardCard['modifiers'];
+        saveBoard([stack]);
+
+        const card = useBattlefieldStore().stacks[0]!.primary;
+
+        expect([...card.modifiers]).toEqual([['plus-one', -2]]);
+      });
+
       it('starts empty from a save of another version', () => {
         quietWarnings();
         saveBoard([savedStack('Old', 0)], 99);

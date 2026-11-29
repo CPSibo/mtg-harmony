@@ -11,8 +11,49 @@
     description="Adds to or takes from each card's own count"
   >
     <template #body>
+      <!-- +1/+1 and -1/-1 counters cancel out on each card (#263). -->
       <div
-        v-for="modifier in MODIFIERS"
+        :class="[
+          'col-span-full flex flex-col items-center gap-2 rounded-md border p-4 text-center transition-colors',
+          holders(PT_COUNTERS) > 0
+            ? 'border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/20'
+            : 'border-neutral-200 dark:border-neutral-700',
+        ]"
+      >
+        <div class="flex items-center gap-3">
+          <UButton
+            color="neutral"
+            variant="outline"
+            aria-label="Add -1/-1"
+            @click="battlefield.changeModifier(cards, PT_COUNTERS, -1)"
+          >
+            <span class="ms ms-counter-minus" />
+            -1/-1
+          </UButton>
+          <span class="text-xs text-muted">
+            {{
+              holders(PT_COUNTERS)
+                ? `on ${holders(PT_COUNTERS)} of ${cards.length}`
+                : 'on none'
+            }}
+          </span>
+          <UButton
+            color="neutral"
+            variant="outline"
+            aria-label="Add +1/+1"
+            @click="battlefield.changeModifier(cards, PT_COUNTERS, 1)"
+          >
+            +1/+1
+            <span class="ms ms-counter-plus" />
+          </UButton>
+        </div>
+        <span class="text-xs text-muted">
+          +1/+1 and -1/-1 counters cancel each other out.
+        </span>
+      </div>
+
+      <div
+        v-for="modifier in OTHER_MODIFIERS"
         :key="modifier.key"
         :class="[
           'flex flex-col items-center gap-1 rounded-md border p-4 text-center transition-colors',
@@ -82,7 +123,11 @@
 import UButton from '@nuxt/ui/components/Button.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useBattlefieldStore } from '~/features/battlefield';
-import { MODIFIERS, type ModifierKey } from '~/types/MtgConcepts';
+import {
+  OTHER_MODIFIERS,
+  PT_COUNTERS,
+  type ModifierKey,
+} from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 
 /**
@@ -95,7 +140,7 @@ const props = defineProps<{ cards: readonly BoardCard[] }>();
 
 const battlefield = useBattlefieldStore();
 
-/** How many of the cards have `key`. */
+/** How many of the cards have `key` (either kind, for P/T counters). */
 const holders = (key: ModifierKey) =>
-  props.cards.filter((c) => (c.modifiers.get(key) ?? 0) > 0).length;
+  props.cards.filter((c) => c.modifiers.has(key)).length;
 </script>

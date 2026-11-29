@@ -6,9 +6,14 @@ import type { Modifier } from '~/types/PlayArea';
  * without leaving saved cards stale. Keys never change once shipped.
  */
 export const MODIFIERS = [
-  // Counters
-  { key: 'plus-one', name: '+1/+1', symbol: 'ms ms-counter-plus' },
-  { key: 'minus-one', name: '-1/-1', symbol: 'ms ms-counter-minus' },
+  // Counters. +1/+1 and -1/-1 counters cancel out, so a card has one kind or
+  // the other: `plus-one` holds both as a signed count, negative for -1/-1
+  // counters (#263). See PT_COUNTERS.
+  {
+    key: 'plus-one',
+    name: '+1/+1 and -1/-1',
+    symbol: 'ms ms-counter-plus',
+  },
   { key: 'loyalty', name: 'Loyalty', symbol: 'ms ms-counter-loyalty' },
   { key: 'charge', name: 'Charge', symbol: 'ms ms-counter-charge' },
   { key: 'shield', name: 'Shield', symbol: 'ms ms-counter-shield' },
@@ -49,6 +54,34 @@ export const MODIFIERS = [
 ] as const satisfies readonly Modifier[];
 
 export type ModifierKey = (typeof MODIFIERS)[number]['key'];
+
+/**
+ * The modifier holding a card's +1/+1 and -1/-1 counters as one signed
+ * count: +4 is four +1/+1 counters, -2 two -1/-1 counters (#263). The key
+ * predates the merge, so saved +1/+1 counters still load.
+ */
+export const PT_COUNTERS = 'plus-one' satisfies ModifierKey;
+
+/** Every modifier but the P/T counters, which have a row of their own. */
+export const OTHER_MODIFIERS = MODIFIERS.filter((m) => m.key !== PT_COUNTERS);
+
+/** P/T counters as the card shows them: `+4/+4`, `-2/-2`, or '' for none. */
+export function formatPtCounters(count: number): string {
+  if (!count) return '';
+  const sign = count > 0 ? '+' : '-';
+  const n = Math.abs(count);
+  return `${sign}${n}/${sign}${n}`;
+}
+
+/** P/T counters in words, for screen readers: `2 -1/-1 counters`. */
+export function ptCountersLabel(count: number): string {
+  const n = Math.abs(count);
+  const kind = count < 0 ? '-1/-1' : '+1/+1';
+  return `${n} ${kind} counter${n === 1 ? '' : 's'}`;
+}
+
+/** Whether `key`'s count may go below zero: only the P/T counters' can. */
+export const isSigned = (key: ModifierKey) => key === PT_COUNTERS;
 
 const byKey = new Map<string, Modifier>(MODIFIERS.map((m) => [m.key, m]));
 

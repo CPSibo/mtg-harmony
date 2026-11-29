@@ -23,6 +23,7 @@ describe('GroupModifiersMenu (#221)', () => {
     const a = putOnBoard(battlefield, makeCard()).primary;
     const b = putOnBoard(battlefield, makeCard()).primary;
     battlefield.setModifierCount(a, 'plus-one', 2);
+    battlefield.setModifierCount(a, 'loyalty', 2);
     mountInApp(GroupModifiersMenu, { props: { open: true, cards: [a, b] } });
     return { a, b };
   }
@@ -31,15 +32,37 @@ describe('GroupModifiersMenu (#221)', () => {
     const { a, b } = setup();
     await nextTick();
 
-    buttonLabelled('Add +1/+1').click();
+    buttonLabelled('Add Loyalty').click();
     await nextTick();
-    expect(a.modifiers.get('plus-one')).toBe(3);
-    expect(b.modifiers.get('plus-one')).toBe(1);
+    expect(a.modifiers.get('loyalty')).toBe(3);
+    expect(b.modifiers.get('loyalty')).toBe(1);
 
-    buttonLabelled('Remove +1/+1').click();
+    buttonLabelled('Remove Loyalty').click();
+    await nextTick();
+    expect(a.modifiers.get('loyalty')).toBe(2);
+    expect(b.modifiers.has('loyalty')).toBe(false);
+  });
+
+  it('adds +1/+1 or -1/-1 counters, which cancel out (#263)', async () => {
+    const { a, b } = setup();
+    await nextTick();
+
+    buttonLabelled('Add -1/-1').click();
+    await nextTick();
+    expect(a.modifiers.get('plus-one')).toBe(1);
+    expect(b.modifiers.get('plus-one')).toBe(-1);
+
+    buttonLabelled('Add +1/+1').click();
     await nextTick();
     expect(a.modifiers.get('plus-one')).toBe(2);
     expect(b.modifiers.has('plus-one')).toBe(false);
+  });
+
+  it('lists +1/+1 and -1/-1 apart from the other modifiers (#263)', async () => {
+    setup();
+    await nextTick();
+    expect(document.querySelector('[aria-label="Remove +1/+1"]')).toBeNull();
+    expect(document.body.textContent).toContain('cancel each other out');
   });
 
   it('says how many of the cards have each modifier', async () => {
