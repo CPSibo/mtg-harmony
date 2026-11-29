@@ -137,21 +137,21 @@
         >
           <UFormField
             label="Board background"
-            description="A lattice of medallions in your colours, in place of the grid lines. Snapping still works"
+            description="A lattice of medallions in your colors, in place of the grid lines. Snapping still works"
           >
             <USwitch v-model="boardBackgroundEnabled" />
           </UFormField>
 
           <UFormField
-            label="Background colours"
-            description="Pick any colours, or none for a neutral board"
+            label="Background colors"
+            description="Pick any colors, or none for a neutral board"
           >
             <SettingsBoardColorPicker />
           </UFormField>
 
           <UFormField
             label="Match the board"
-            description="Show the colours of the cards on the board, changing as cards enter and leave"
+            description="Show the colors of the cards on the board, changing as cards enter and leave"
           >
             <USwitch
               v-model="boardColorsAuto"
@@ -161,14 +161,14 @@
 
           <UFormField
             label="Emblem style"
-            description="How each colour's emblem is drawn"
+            description="How each color's emblem is drawn"
           >
             <SettingsEmblemStylePicker />
           </UFormField>
 
           <UFormField
-            label="Colour wash"
-            description="Soft glows of your colours across the board"
+            label="Color wash"
+            description="Soft glows of your colors across the board"
           >
             <USwitch
               v-model="boardSpotlightsEnabled"

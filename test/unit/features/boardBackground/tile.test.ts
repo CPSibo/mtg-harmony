@@ -14,7 +14,7 @@ import {
   svgUrl,
 } from '~/features/boardBackground/tile';
 
-/** Each placed motif: the cell centre it's drawn at, and its key. */
+/** Each placed motif: the cell center it's drawn at, and its key. */
 function placed(svg: string) {
   const clip = 0.56 * CELL;
   return [
@@ -31,9 +31,9 @@ function placed(svg: string) {
 describe('buildTile', () => {
   it.each<[string, BoardColor[]]>([
     ['nothing', []],
-    ['one colour', ['G']],
-    ['two colours', ['W', 'U']],
-    ['three colours', ['W', 'U', 'B']],
+    ['one color', ['G']],
+    ['two colors', ['W', 'U']],
+    ['three colors', ['W', 'U', 'B']],
     ['all six', ['W', 'U', 'B', 'R', 'G', 'C']],
   ])('places the right motif in every cell for %s', (_, colors) => {
     const { svg, size } = buildTile(colors, DARK_PALETTE);
@@ -77,9 +77,9 @@ describe('buildTile', () => {
 });
 
 describe('buildTile emblem styles (#250)', () => {
-  it('draws art deco unless told otherwise', () => {
+  it('draws colored mana outlines unless told otherwise', () => {
     expect(buildTile(['R'], DARK_PALETTE).svg).toBe(
-      buildTile(['R'], DARK_PALETTE, 'deco').svg,
+      buildTile(['R'], DARK_PALETTE, 'manaTinted').svg,
     );
   });
 
@@ -91,7 +91,7 @@ describe('buildTile emblem styles (#250)', () => {
     expect(coin).not.toContain(emblemBody('deco', 'R'));
   });
 
-  it('lets outlines take the motif colour', () => {
+  it('lets outlines take the motif color', () => {
     const { svg } = buildTile(['U'], DARK_PALETTE, 'manaOutline');
     expect(svg).toContain(
       `<g id='mU' fill='url(#fU)' stroke='url(#fU)' stroke-width='0'>`,
@@ -100,7 +100,7 @@ describe('buildTile emblem styles (#250)', () => {
 });
 
 describe('emblemPreview', () => {
-  it('draws one medallion in the theme ink for the colour', () => {
+  it('draws one medallion in the theme ink for the color', () => {
     const svg = emblemPreview('stars', 'G', LIGHT_PALETTE);
     expect(svg).toContain(emblemBody('stars', 'G'));
     expect(svg).toContain(`stop-color='${LIGHT_PALETTE.ink.G}'`);

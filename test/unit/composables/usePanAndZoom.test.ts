@@ -82,7 +82,7 @@ describe('usePanAndZoom', () => {
     };
 
     // The board listens to touchend passively, so the browser can still
-    // synthesise clicks; preventDefault there only logs an error.
+    // synthesize clicks; preventDefault there only logs an error.
     it('does not cancel touchend', () => {
       const pz = setup();
       pz.onTouchStart(touchEvent(touch(1, 0, 0)).e);
@@ -91,7 +91,7 @@ describe('usePanAndZoom', () => {
       expect(end.prevented()).toBe(false);
     });
 
-    it('forgets a cancelled touch, so the next one pans', () => {
+    it('forgets a canceled touch, so the next one pans', () => {
       const pz = setup();
       pz.onTouchStart(touchEvent(touch(1, 0, 0)).e);
       pz.onTouchCancel(touchEvent(touch(1, 0, 0)).e);
@@ -107,42 +107,42 @@ describe('usePanAndZoom', () => {
   });
 });
 
-describe('usePanAndZoom centreOn (#219)', () => {
+describe('usePanAndZoom centerOn (#219)', () => {
   it('puts a board point mid-screen, zooming in to at least the minimum', () => {
     const pz = setup();
     pz.scale.value = 0.5;
-    pz.centreOn(1200, 3000, 1);
+    pz.centerOn(1200, 3000, 1);
     expect(pz.scale.value).toBe(1);
-    const centre = boardPoint(
+    const center = boardPoint(
       pz,
       window.innerWidth / 2,
       window.innerHeight / 2,
     );
-    expect(centre.x).toBeCloseTo(1200);
-    expect(centre.y).toBeCloseTo(3000);
+    expect(center.x).toBeCloseTo(1200);
+    expect(center.y).toBeCloseTo(3000);
   });
 
   it('keeps a closer zoom', () => {
     const pz = setup();
-    pz.centreOn(2500, 2500, 1);
+    pz.centerOn(2500, 2500, 1);
     expect(pz.scale.value).toBe(1.5);
   });
 });
 
 describe('usePanAndZoom views (#218)', () => {
-  const screenCentre = () => ({
+  const screenCenter = () => ({
     x: window.innerWidth / 2,
     y: window.innerHeight / 2,
   });
 
-  it('fits a rect: centred on screen, as big as fits', () => {
+  it('fits a rect: centered on screen, as big as fits', () => {
     const pz = setup();
     const rect = { x: 1000, y: 2000, width: 800, height: 400 };
     pz.fitRect(rect);
 
-    const centre = boardPoint(pz, screenCentre().x, screenCentre().y);
-    expect(centre.x).toBeCloseTo(1400);
-    expect(centre.y).toBeCloseTo(2200);
+    const center = boardPoint(pz, screenCenter().x, screenCenter().y);
+    expect(center.x).toBeCloseTo(1400);
+    expect(center.y).toBeCloseTo(2200);
     // The rect fits inside the window with room to spare.
     expect(rect.width * pz.scale.value).toBeLessThan(window.innerWidth);
     expect(rect.height * pz.scale.value).toBeLessThan(window.innerHeight);
@@ -172,8 +172,8 @@ describe('usePanAndZoom views (#218)', () => {
     pz.resetView();
 
     expect(pz.scale.value).toBe(1.5);
-    const centre = boardPoint(pz, screenCentre().x, screenCentre().y);
-    expect(centre.x).toBeCloseTo(2500);
-    expect(centre.y).toBeCloseTo(2500);
+    const center = boardPoint(pz, screenCenter().x, screenCenter().y);
+    expect(center.x).toBeCloseTo(2500);
+    expect(center.y).toBeCloseTo(2500);
   });
 });

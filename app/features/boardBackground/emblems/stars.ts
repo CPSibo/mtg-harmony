@@ -68,7 +68,7 @@ const loop = (from: number, to: number): Link[] =>
  * edge.
  */
 export const STARS: Readonly<Record<MotifKey, () => string>> = {
-  /** A sunburst: a bright centre, a ring of stars, rays out to bright points. */
+  /** A sunburst: a bright center, a ring of stars, rays out to bright points. */
   W() {
     const stars: Star[] = [[100, 100, 4]];
     const links: Link[] = [];
@@ -169,7 +169,7 @@ export const STARS: Readonly<Record<MotifKey, () => string>> = {
     return chart(stars, links, 12, 5);
   },
 
-  /** A gem: a diamond in a diamond, joined at the points, round a bright centre. */
+  /** A gem: a diamond in a diamond, joined at the points, round a bright center. */
   C() {
     const stars: Star[] = [
       [100, 44, 3],

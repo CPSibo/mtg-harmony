@@ -36,6 +36,20 @@ async function typeInto(input: HTMLInputElement, text: string) {
 describe('CustomPtModal', () => {
   afterEach(unmountAll);
 
+  it('labels each row with its initial and its whole word, capitalized in the text', async () => {
+    await openFor();
+
+    const label = (part: string) =>
+      [
+        ...document.body.querySelectorAll(
+          `label[for="custom-pt-${part}"] span`,
+        ),
+      ].map((s) => s.textContent);
+    // Not CSS capitalize, which Chrome drops after a resize across md.
+    expect(label('power')).toEqual(['P', 'Power']);
+    expect(label('toughness')).toEqual(['T', 'Toughness']);
+  });
+
   it('raises and lowers each value, and both', async () => {
     const card = await openFor();
 

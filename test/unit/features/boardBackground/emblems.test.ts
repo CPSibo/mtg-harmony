@@ -18,7 +18,7 @@ import { glyphPath } from '~/features/boardBackground/emblems/mana';
 const KEYS: MotifKey[] = ['W', 'U', 'B', 'R', 'G', 'C', 'N'];
 
 describe('emblem styles', () => {
-  it('lists the styles in the picker order, art deco first and the default', () => {
+  it('lists the styles in the picker order, art deco first, and the default', () => {
     expect(EMBLEM_STYLES.map((s) => s.id)).toEqual([
       'deco',
       'stars',
@@ -30,21 +30,19 @@ describe('emblem styles', () => {
       'manaSolid',
       'manaCoin',
     ]);
-    expect(DEFAULT_EMBLEM_STYLE).toBe('deco');
-    expect(emblemStyleName('manaTinted')).toBe(
-      'Mana symbols, coloured outline',
-    );
+    expect(DEFAULT_EMBLEM_STYLE).toBe('manaTinted');
+    expect(emblemStyleName('manaTinted')).toBe('Mana symbols, colored outline');
   });
 
   it.each(EMBLEM_STYLES.map((s) => s.id))(
-    'draws every colour and the blank slot in %s, with no bad numbers',
+    'draws every color and the blank slot in %s, with no bad numbers',
     (style) => {
       const bodies = KEYS.map((key) => emblemBody(style, key));
       for (const body of bodies) {
         expect(body).toMatch(/^<(path|circle|mask)/);
         expect(body).not.toMatch(/NaN|Infinity|undefined/);
       }
-      // Each colour has its own emblem.
+      // Each color has its own emblem.
       expect(new Set(bodies.slice(0, 6)).size).toBe(6);
     },
   );
@@ -72,8 +70,8 @@ describe('mana symbols', () => {
     );
   });
 
-  it('centres a symbol on the emblem', () => {
-    // The colourless diamond starts at (13.407, 5.933) of a 32 box.
+  it('centers a symbol on the emblem', () => {
+    // The colorless diamond starts at (13.407, 5.933) of a 32 box.
     const body = emblemBody('manaSolid', 'C');
     const [x, y] = /d='M\s*([\d.]+)\s+([\d.]+)/
       .exec(body)!

@@ -227,7 +227,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   /**
    * Where a new stack goes: a free spot in view, spiralling out from the
    * middle (`findFreeSpot`). Before the board reports a view, the saved
-   * centre.
+   * center.
    */
   function newStackPosition(card?: BoardCard): Position {
     const shown = view;
@@ -361,7 +361,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
   /**
    * Puts a new instance of a Scryfall card on the board in its own stack and
    * logs it: `cast` from On-deck, `added` through Add Card. With `at` (a
-   * board point, say where it was dropped, #79) the card is centred there;
+   * board point, say where it was dropped, #79) the card is centered there;
    * otherwise it goes in a free spot in view (#78).
    */
   function castCard(
@@ -977,7 +977,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
   /**
    * Takes an attachment or under off its stack into a stack of its own. An
-   * under lands just below its old stack; an attachment at the board centre.
+   * under lands just below its old stack; an attachment at the board center.
    */
   function detach(card: BoardCard) {
     const stack = card.stack;
@@ -1156,7 +1156,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
   load();
 
-  // Only the stacks need a deep watch (cards change in place). The centre
+  // Only the stacks need a deep watch (cards change in place). The center
   // changes as the board pans, so it mustn't set off that walk.
   watch([stacks, zOrder], save, { deep: true });
   watch([center, snapScale], save);

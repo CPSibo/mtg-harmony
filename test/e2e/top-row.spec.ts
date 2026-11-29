@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-// #240: on phones the row ran off the left edge and the centred search
+// #240: on phones the row ran off the left edge and the centered search
 // button covered Select and Undo.
 for (const width of [320, 375, 414, 640, 1280]) {
   test(`the top row fits without overlaps at ${width}px`, async ({ page }) => {

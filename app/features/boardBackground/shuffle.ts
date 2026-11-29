@@ -12,35 +12,35 @@ export function seededRandom(seed: number): () => number {
 
 export const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-/** Neighbours sharing a side with cell (u, v) on the diagonal lattice. */
-export const SIDE_NEIGHBOURS: readonly (readonly [number, number])[] = [
+/** Neighbors sharing a side with cell (u, v) on the diagonal lattice. */
+export const SIDE_NEIGHBORS: readonly (readonly [number, number])[] = [
   [1, 1],
   [1, -1],
   [-1, 1],
   [-1, -1],
 ];
 
-/** Neighbours meeting cell (u, v) at a corner. */
-export const CORNER_NEIGHBOURS: readonly (readonly [number, number])[] = [
+/** Neighbors meeting cell (u, v) at a corner. */
+export const CORNER_NEIGHBORS: readonly (readonly [number, number])[] = [
   [2, 0],
   [-2, 0],
   [0, 2],
   [0, -2],
 ];
 
-/** A colour layout over a size × size torus of lattice cells. */
+/** A color layout over a size × size torus of lattice cells. */
 export interface Layout {
   size: number;
-  /** The colour index of cell (u, v), wrapping across the block's edges. */
+  /** The color index of cell (u, v), wrapping across the block's edges. */
   at(u: number, v: number): number;
 }
 
 /**
- * Lays `n` colours over a `2 × period` square block of lattice cells, so that
- * no two cells sharing a side match, nor (with 4 or more colours) two meeting
+ * Lays `n` colors over a `2 × period` square block of lattice cells, so that
+ * no two cells sharing a side match, nor (with 4 or more colors) two meeting
  * at a corner, wrapping across the block's edges (#246). Cells are (u, v) with
  * u + v even. Solved with min-conflicts from a fixed seed, so the same input
- * always gives the same layout. Two colours can only be a checkerboard.
+ * always gives the same layout. Two colors can only be a checkerboard.
  */
 export function shuffleLayout(n: number, period: number, seed: number): Layout {
   const size = 2 * period;
@@ -49,7 +49,7 @@ export function shuffleLayout(n: number, period: number, seed: number): Layout {
   const at = (u: number, v: number) => table[key(u, v)]!;
 
   if (n === 2) {
-    // Every side neighbour is one column over, so alternating by column is
+    // Every side neighbor is one column over, so alternating by column is
     // the checkerboard.
     for (let u = 0; u < size; u++)
       for (let v = 0; v < size; v++) table[key(u, v)] = mod(u, 2);
@@ -66,10 +66,10 @@ export function shuffleLayout(n: number, period: number, seed: number): Layout {
       }
   if (n < 2) return { size, at };
 
-  const neighbours =
-    n >= 4 ? [...SIDE_NEIGHBOURS, ...CORNER_NEIGHBOURS] : SIDE_NEIGHBOURS;
+  const neighbors =
+    n >= 4 ? [...SIDE_NEIGHBORS, ...CORNER_NEIGHBORS] : SIDE_NEIGHBORS;
   const conflicts = (u: number, v: number, c: number) =>
-    neighbours.reduce(
+    neighbors.reduce(
       (sum, [du, dv]) => sum + (at(u + du, v + dv) === c ? 1 : 0),
       0,
     );

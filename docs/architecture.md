@@ -195,7 +195,7 @@ watch([…state], save);  // On every change; deep only where data changes in pl
 
 - Only the battlefield's `stacks` and `zOrder` are deep-watched, because board cards change in place. On-deck's
   queue and shown card are only ever replaced, so they're shallow refs (the queue is triggered after a push or
-  shift). The board centre is watched shallowly, so a pan doesn't walk every card.
+  shift). The board center is watched shallowly, so a pan doesn't walk every card.
 
 - **Versions (#154).** Every save is stamped with its store's `SAVE_VERSION` (`useLocalStorage().save(key,
 value, version)`), and `load(key, version)` ignores, with a warning, a save of any other version or none. A
@@ -220,7 +220,7 @@ value, version)`), and `load(key, version)` ignores, with a warning, a save of a
 
 | Key                          | Store                    | Holds                                                                        |
 | ---------------------------- | ------------------------ | ---------------------------------------------------------------------------- |
-| `mtg-harmony_battlefield`    | `useBattlefieldStore`    | Stacks, z-order, board centre, snap size                                     |
+| `mtg-harmony_battlefield`    | `useBattlefieldStore`    | Stacks, z-order, board center, snap size                                     |
 | `mtg-harmony_discordFetcher` | `useDiscordFetcherStore` | Queued cards, the shown card, the place in history                           |
 | `mtg-harmony_settings`       | `useSettingsStore`       | App settings, On-deck's included                                             |
 | `mtg-harmony_inputMode`      | `useInputModeStore`      | Last input mode (touch or cursor)                                            |
@@ -252,22 +252,23 @@ still be scrolled, and focusing a card partly off-screen scrolled it, shifting e
 
 The themed background (#246, on by default) replaces the grid lines in the same backdrop. It's built from the
 `boardColors` setting (W, U, B, R, G and C; none is a neutral board), or, with **Match the board**
-(`boardColorsAuto`, on by default) on, from the sum of the colour identities of every card on the board, a colourless card adding C
-(`useBoardColors`). That follows cards entering and leaving, and only rebuilds the tiles when the colours change.
+(`boardColorsAuto`, on by default) on, from the sum of the color identities of every card on the board, a colorless card adding C
+(`useBoardColors`). That follows cards entering and leaving, and only rebuilds the tiles when the colors change.
 `cardData()` keeps Scryfall's `color_identity` for it; cards saved before then add nothing.
 
-- **Lattice tile**: one SVG, a diagonal lattice with a medallion per cell holding the colour's emblem. Each emblem is
+- **Lattice tile**: one SVG, a diagonal lattice with a medallion per cell holding the color's emblem. Each emblem is
   drawn once in `<defs>` and placed with `<use>`. The **Emblem style** setting (`boardEmblemStyle`, #250) picks how
-  they're drawn (`emblems/`, one module per style, listed in picker order in `emblems/index.ts`): art deco (the
-  default), constellations, knotwork, carved stone, brushed line art, or the mana-font symbols in four treatments.
-  Every style draws fills only, in a 200 × 200 box, which the tile colours with a radial gradient (the outlined mana
+  they're drawn (`emblems/`, one module per style, listed in picker order in `emblems/index.ts`): art deco,
+  constellations, knotwork, carved stone, brushed line art, or the mana-font symbols in four treatments (colored
+  outlines are the default).
+  Every style draws fills only, in a 200 × 200 box, which the tile colors with a radial gradient (the outlined mana
   symbols use the gradient as a stroke too); none draws its own outer circle, since the lattice rings each one. The
   shapes are computed from paths (`geometry.ts`), woven or brushed where the style needs it, and each emblem is kept
   once drawn. The mana symbols are read from `mana-font/svg/*.svg` at build time and scaled into their path data,
-  so the gradient, set in tile units, still lines up. The style picker previews each style with `emblemPreview`. With 3 or more colours, `shuffleLayout` lays them over an
-  8 × 8-cell block so no neighbours match, from a fixed seed; 2 make a checkerboard. The SVG is rendered into a
+  so the gradient, set in tile units, still lines up. The style picker previews each style with `emblemPreview`. With 3 or more colors, `shuffleLayout` lays them over an
+  8 × 8-cell block so no neighbors match, from a fixed seed; 2 make a checkerboard. The SVG is rendered into a
   PNG (`rasterUrl`) and that's what's set: panning moves the background every frame, and a browser may draw a large
-  SVG with clips and masks from scratch each time, where a bitmap is only a texture. It's rasterised through
+  SVG with clips and masks from scratch each time, where a bitmap is only a texture. It's rasterized through
   `createImageBitmap`, which Chrome does off the main thread (drawn onto a canvas, a 3200 px tile held it for
   about 50 ms), and encoded from there. It's rendered for the zoom
   times the pixel ratio, rounded up to a power of √2 and capped at 4096 px, and rendered again once the zoom
@@ -275,10 +276,10 @@ The themed background (#246, on by default) replaces the grid lines in the same 
   tiles sit in an isolated group, the old one blended with `plus-lighter`, so the semi-transparent lines neither
   double nor dim midway. The last 6 levels for the selection are kept (a few MB of PNG each at most), so zooming
   back to one swaps it in at once: no rendering, no crossfade, and no wait for the zoom to rest. Where rendering fails, the SVG is set.
-- **Spotlights**: soft radial glows, one colour each, repeating to the board's edges. They're computed as pixels
+- **Spotlights**: soft radial glows, one color each, repeating to the board's edges. They're computed as pixels
   into a small PNG (one pixel per 16 board px) that the browser scales up, not drawn as SVG or canvas gradients:
   the browser dithers those, and once the image is scaled the noise smears into faint stripes.
-  The **Colour wash** setting (`boardSpotlightsEnabled`, off by default) leaves them out.
+  The **Color wash** setting (`boardSpotlightsEnabled`, off by default) leaves them out.
 - **Themes**: the palettes come in a light and a dark version (`colors.ts`, `spotlights.ts`). Only the theme that
   shows is built, which halves the work and the memory; Board watches `<html>` for Nuxt UI's `dark` class, and a
   switch rebuilds the background like a settings change.
@@ -298,7 +299,7 @@ revoked once replaced. With reduced motion there's no fade, only the wait.
 - Touch: one finger pans, two fingers pinch-zoom around their midpoint. Lifting one finger mid-pinch resumes the
   pan with the other.
 - Position and scale are clamped so the canvas always fills the window. Scale is capped at 3.
-- When a pan or zoom ends, the visible centre is written to the battlefield store, and new stacks appear there.
+- When a pan or zoom ends, the visible center is written to the battlefield store, and new stacks appear there.
   It isn't written on every frame: that was too slow.
 - The board's size, the gesture state and the speeds are plain variables; only `position`, `scale` and
   `isDragging` are reactive, because the board renders them.
@@ -386,9 +387,9 @@ The model is in `types/PlayArea.ts`; the terms are defined in [domain.md](domain
   whole number or `X`, `x` or `*`. **Custom P/T** in card details turns it on at the shown face's printed P/T
   (fractions rounded, values like `1+*` read as `*`), or 1/1 for a card without one, and goes straight to
   `CustomPtModal.vue` (loaded on first use) to set them. `CustomPtBox.vue` draws it as a pill over the card's
-  printed P/T box, turning with the card, with a pencil to its left that opens the window. With a mouse, a click
+  printed P/T box, turning with the card. With a mouse, a pencil to its left opens the window, and a click
   on either number adds one and a right-click takes one away; the slash changes both; X and * don't step. On
-  touch the pill is one button that opens the window. The window has −/+, X and * for each value (X or * again
+  touch there's no pencil: the pill is one button that opens the window. The window has −/+, X and * for each value (X or * again
   goes back to the printed number, else 1), −1/−1 and +1/+1, and turns custom P/T off. The board hosts it and hands out `EDIT_CUSTOM_PT` to open it.
 
 Rules the battlefield store enforces:
@@ -401,7 +402,7 @@ Rules the battlefield store enforces:
   stack's primary calls `finishAttaching`. A card can move between a stack's attachments and its unders.
   `detach` takes either out into its own stack; a taken-out under lands below its old stack.
 - Dragging a one-card stack and holding it over another stack's primary opens a radial menu around that card
-  (`dragMenu.ts`, `DragRadialMenu.vue`, #108): solid arc segments centred on the card's top-right corner,
+  (`dragMenu.ts`, `DragRadialMenu.vue`, #108): solid arc segments centered on the card's top-right corner,
   **Attach to** from 12 to 1:30 and **Put under** from 1:30 to 3. The wait is the **Attach menu delay** setting
   (`dragMenuDelay`, 1 s by default, 0.25 to 3 s). Staying outside the bounding box of the stack and the menu for
   that long closes it, and the card under the pointer then starts its own wait. Dropping on a segment calls `dropCardOn`; dropping anywhere else is a normal move. A
@@ -420,7 +421,7 @@ Rules the battlefield store enforces:
   (`setStackSize`); neither is saved, and neither is reactive, since they're only read when placing a card. Before the board reports a view, a cast card goes to `center`.
 - The On-deck card can also be dragged onto the board (pointer events, so mouse and touch). The board reports its
   pan and zoom (`setTransform`); the drop point becomes a board point (`boardPointFromScreen`) and `castCard(card,
-'cast', at)` centres the card on it. A drop on the panel or off the board cancels. Where the panel is a side pane,
+'cast', at)` centers the card on it. A drop on the panel or off the board cancels. Where the panel is a side pane,
   it hides once the dragged card has been outside it for 800 ms (#256), uncovering the board behind it. On a phone
   the panel covers the board, so there the button is the way to cast.
 - Casting the On-deck card, to the board or the graveyard, shows the next card, as Discord reveals one
@@ -573,13 +574,13 @@ allowed for style bindings), plus `nosniff`, a referrer policy and a Permissions
 wake lock. A new host the app talks to has to be added there. Links to Scryfall go through `scryfallLink()`, which
 drops anything that isn't a `https://scryfall.com/` page.
 
-| Use              | Endpoint                                              | Where                                                      |
-| ---------------- | ----------------------------------------------------- | ---------------------------------------------------------- |
-| On-deck fetching | `GET /cards/random?q=-t:land+game:paper`              | `useScryfall` → `useDiscordFetcherStore`                   |
-| Add Card search  | `GET /cards/search?q=…` (debounced 500 ms, cancelled) | `AddCardWindow.vue`                                        |
-| Swap art         | `GET /cards/search?q=!"name" [e:set]&unique=prints`   | `usePrintings` → `SwapArtModal.vue`                        |
-| Meld             | `GET /cards/:id` (the meld result from `all_parts`)   | `fetchCardById` → `CardDetails.vue`                        |
-| Create token     | `GET /cards/:id` (each token from `all_parts`)        | `fetchCardById` → `useCreateToken`, `TokenPickerModal.vue` |
+| Use              | Endpoint                                             | Where                                                      |
+| ---------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| On-deck fetching | `GET /cards/random?q=-t:land+game:paper`             | `useScryfall` → `useDiscordFetcherStore`                   |
+| Add Card search  | `GET /cards/search?q=…` (debounced 500 ms, canceled) | `AddCardWindow.vue`                                        |
+| Swap art         | `GET /cards/search?q=!"name" [e:set]&unique=prints`  | `usePrintings` → `SwapArtModal.vue`                        |
+| Meld             | `GET /cards/:id` (the meld result from `all_parts`)  | `fetchCardById` → `CardDetails.vue`                        |
+| Create token     | `GET /cards/:id` (each token from `all_parts`)       | `fetchCardById` → `useCreateToken`, `TokenPickerModal.vue` |
 
 - **Rate limiting** (`composables/scryfallFetch.ts`): every API request goes through `scryfallFetch`, which
   queues them in one line spaced at least 600 ms apart, across On-deck, Add Card and Swap art (#158). A request
@@ -610,7 +611,7 @@ Every PR to `dev` bumps the version once; `AGENTS.md` (Versioning) has the rule,
 (`scripts/version/check.mjs`) enforces it. The version stays below 1.0.0 until the owner calls 1.0 done.
 
 There is no changelog file: GitHub releases are the changelog, with notes generated from the merged PRs and grouped
-by the PRs' labels (`.github/release.yml`). An unlabelled PR lands under "Other changes". To release, release `dev`
+by the PRs' labels (`.github/release.yml`). An unlabeled PR lands under "Other changes". To release, release `dev`
 to `main`, then create a GitHub release with a new tag `v<version>` on `main` and **Generate release notes**. Or
 from the CLI: `gh release create v<version> --target main --generate-notes`. The first release has no earlier tag
 to start from, so its notes list every PR since the start.
@@ -656,7 +657,7 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   listeners itself, so it can `preventDefault()` without stopping propagation. `touchend` stays passive and isn't
   prevented, so the browser still turns taps into clicks on buttons.
 - **The board wrapper is `touch-action: none`** (Tailwind's `touch-none`), so the browser doesn't pan or zoom the
-  page under it. Safari's own pinch events are cancelled on the board (`useBlockBrowserZoom`). Its edge-swipe
+  page under it. Safari's own pinch events are canceled on the board (`useBlockBrowserZoom`). Its edge-swipe
   navigation can't be blocked from a page; installed to the home screen (`manifest.webmanifest`, standalone), the
   app has no browser navigation.
 - **Installed, the page runs under the notch** (`viewport-fit=cover`, status bar `black-translucent`). Anything

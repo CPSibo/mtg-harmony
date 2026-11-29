@@ -23,9 +23,18 @@
         >
           <label
             :for="`custom-pt-${part}`"
-            class="w-22 font-medium capitalize"
+            class="w-5 shrink-0 font-medium md:w-22"
           >
-            {{ part }}
+            <!-- Small screens show just the initial; screen readers still
+                 hear the whole word. The capitals are in the text, not CSS
+                 capitalize: Chrome stopped applying that after the window
+                 crossed the breakpoint. -->
+            <span
+              aria-hidden="true"
+              class="md:hidden"
+              >{{ LABELS[part][0] }}</span
+            >
+            <span class="max-md:sr-only">{{ LABELS[part] }}</span>
           </label>
           <UButton
             icon="i-lucide-minus"
@@ -138,6 +147,7 @@ const props = defineProps<{
 
 const PARTS = ['power', 'toughness'] as const;
 type Part = (typeof PARTS)[number];
+const LABELS: Record<Part, string> = { power: 'Power', toughness: 'Toughness' };
 
 /** Set with a tap: hard to type on a phone's keyboard. */
 const LETTERS: readonly PtValue[] = ['X', '*'];

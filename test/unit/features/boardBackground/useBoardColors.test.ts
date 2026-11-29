@@ -17,7 +17,7 @@ function colors() {
 }
 
 describe('useBoardColors', () => {
-  it('is the picked colours while auto colours are off', () => {
+  it('is the picked colors while auto colors are off', () => {
     const settings = useSettingsStore();
     const board = useBattlefieldStore();
     putOnBoard(board, withIdentity(['R']));
@@ -26,7 +26,7 @@ describe('useBoardColors', () => {
     expect(colors().value).toEqual(['W', 'U']);
   });
 
-  it('follows the cards on the board while auto colours are on', async () => {
+  it('follows the cards on the board while auto colors are on', async () => {
     const settings = useSettingsStore();
     const board = useBattlefieldStore();
     settings.setBoardColors(['W']);
@@ -49,7 +49,7 @@ describe('useBoardColors', () => {
     await nextTick();
     expect(shown.value).toEqual(['B', 'G', 'C']);
 
-    // The picked colours come back when it's turned off.
+    // The picked colors come back when it's turned off.
     settings.setBoardColorsAuto(false);
     expect(shown.value).toEqual(['W']);
   });

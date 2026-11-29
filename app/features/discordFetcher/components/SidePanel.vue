@@ -397,7 +397,7 @@ const clear = () => {
   discordFetchStore.clearCard();
 };
 
-/** Casts the card: to a free spot in view, or centred on a board point. */
+/** Casts the card: to a free spot in view, or centered on a board point. */
 const cast = (at?: Position) => {
   // Copied before the next card shows; a drop has no flight (#124).
   const source = at ? null : castSource(face());

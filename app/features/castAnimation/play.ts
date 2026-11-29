@@ -20,7 +20,7 @@ export interface CastSource {
   rect: ScreenRect;
 }
 
-const COLOUR = 'var(--ui-primary, #a78bfa)';
+const COLOR = 'var(--ui-primary, #a78bfa)';
 
 export function reducedMotion() {
   return (
@@ -68,7 +68,7 @@ function jitter(i: number, salt: number) {
 
 /**
  * Fine magic dust: many tiny bright specks that twinkle and drift down.
- * `ash` is grey and violet specks that drift up instead, for the graveyard.
+ * `ash` is gray and violet specks that drift up instead, for the graveyard.
  */
 function sparkles(
   layer: HTMLElement,
@@ -89,7 +89,7 @@ function sparkles(
           : ['#d4d4d8', '#52525b']
         : gold
           ? ['#fff3b0', '#ffd76a']
-          : ['#ffffff', COLOUR];
+          : ['#ffffff', COLOR];
     Object.assign(s.style, {
       position: 'absolute',
       left: '50%',
@@ -143,8 +143,8 @@ function rings(layer: HTMLElement, subtle = false): Animation[] {
       position: 'absolute',
       inset: '0',
       borderRadius: '12px',
-      border: `${subtle ? 2 : 3}px solid ${COLOUR}`,
-      boxShadow: `0 0 ${subtle ? 8 : 16}px ${COLOUR}`,
+      border: `${subtle ? 2 : 3}px solid ${COLOR}`,
+      boxShadow: `0 0 ${subtle ? 8 : 16}px ${COLOR}`,
       opacity: '0',
     });
     layer.appendChild(ring);
@@ -585,7 +585,7 @@ export async function playRevealAnimation(
       new Promise((resolve) => setTimeout(resolve, duration + 100)),
     ]);
   } catch {
-    // Cancelled: the card changed or the panel closed mid-flip.
+    // Canceled: the card changed or the panel closed mid-flip.
   } finally {
     into.cancel();
   }

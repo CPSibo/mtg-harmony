@@ -23,7 +23,7 @@ vi.mock('@nuxt/ui/composables', async (importOriginal) => ({
   }),
 }));
 
-const buttonLabelled = (label: string) =>
+const buttonLabeled = (label: string) =>
   document.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
 
 /** A card on the board, named `name`. */
@@ -50,7 +50,7 @@ describe('toasts for actions outside the palette (#237)', () => {
     mountInApp(BoardCardStackActions, { props: { stack } });
     await flushPromises();
 
-    buttonLabelled('Tap').click();
+    buttonLabeled('Tap').click();
     expect(stack.primary.tapped).toBe(true);
     expect(toasts).toEqual([]);
   });
@@ -112,12 +112,12 @@ describe('toasts for actions outside the palette (#237)', () => {
     mountInApp(TapButton);
     await flushPromises();
 
-    buttonLabelled('Untap all').click();
+    buttonLabeled('Untap all').click();
     expect(toasts).toEqual([]);
 
     one.primary.tapped = true;
     two.primary.tapped = true;
-    buttonLabelled('Untap all').click();
+    buttonLabeled('Untap all').click();
     expect(toasts).toEqual([
       expect.objectContaining({
         id: 'board.untapAll',
@@ -127,13 +127,13 @@ describe('toasts for actions outside the palette (#237)', () => {
 
     useSelectionStore().selectOnly(one.id);
     await flushPromises();
-    buttonLabelled('Tap selected card').click();
+    buttonLabeled('Tap selected card').click();
     expect(toasts).toHaveLength(1);
 
     useSelectionStore().selectAll();
     one.primary.tapped = false;
     await flushPromises();
-    buttonLabelled('Tap selected cards').click();
+    buttonLabeled('Tap selected cards').click();
     expect(toasts.at(-1)).toEqual(
       expect.objectContaining({ id: 'selection.tap', title: 'Tapped 2 cards' }),
     );

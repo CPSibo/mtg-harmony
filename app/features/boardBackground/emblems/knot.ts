@@ -318,7 +318,7 @@ export const KNOT: Readonly<Record<MotifKey, () => string>> = {
   /** A valknut: three interlocked triangles, ringed by thorns. */
   B() {
     const triangles = [0, 1, 2].map((k) => {
-      // Off-centre by a sixth of a turn, so no two edges lie on each other.
+      // Off-center by a sixth of a turn, so no two edges lie on each other.
       const c = polar(19, Math.PI / 2 + Math.PI / 6 + (k * TAU) / 3, 100, 104);
       return roundPoly(ngon(3, 54, -Math.PI / 2, c[0], c[1]), 10);
     });

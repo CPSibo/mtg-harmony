@@ -3,7 +3,7 @@ import type { ElementSize, Position } from '@vueuse/core';
 /** A rectangle in board pixels. */
 export interface Rect extends Position, ElementSize {}
 
-/** Space kept between a new stack and its neighbours, in board pixels. */
+/** Space kept between a new stack and its neighbors, in board pixels. */
 const GAP = 16;
 
 /** How much of a new stack must land inside the view. */

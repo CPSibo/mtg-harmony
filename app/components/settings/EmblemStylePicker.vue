@@ -12,7 +12,8 @@
   <UModal
     v-model:open="open"
     title="Emblem style"
-    description="How the board background draws each colour's emblem"
+    :fullscreen="smallScreen"
+    description="How the board background draws each color's emblem"
     :ui="{ content: 'sm:max-w-3xl' }"
   >
     <template #body>
@@ -58,6 +59,7 @@ import UButton from '@nuxt/ui/components/Button.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
 import { computed, ref } from 'vue';
 import {
   BOARD_COLORS,
@@ -76,10 +78,11 @@ import { useSettingsStore } from '~/stores/settings';
  * which opens a list of every style with its six emblems. Picking one closes
  * the list.
  */
+const smallScreen = useSmallScreen();
 const settings = useSettingsStore();
 const open = ref(false);
 
-// Drawn only while the list is open, in the colours of the theme showing:
+// Drawn only while the list is open, in the colors of the theme showing:
 // Nuxt UI puts `dark` on <html>.
 const rows = computed(() => {
   if (!open.value) return [];

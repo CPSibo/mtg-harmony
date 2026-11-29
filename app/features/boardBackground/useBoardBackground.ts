@@ -57,7 +57,7 @@ export function detailStep(resolution: number): number {
 
 /**
  * Sets the board background's CSS variables on `target` (#246): a lattice
- * tile and, unless `spotlights` is off, a spotlight bitmap, in the colours of
+ * tile and, unless `spotlights` is off, a spotlight bitmap, in the colors of
  * the theme that shows (`dark`). Sizes are in board px: the CSS scales them by
  * `--s` and moves them by `--x` and `--y`, which the backdrop sets, so make
  * `target` an element around it (these don't resolve `--s` themselves). None
@@ -276,7 +276,7 @@ async function empty(): Promise<Built> {
 
 /**
  * Builds a selection with the lattice rendered at `detail`. The selection is
- * `D` or `L` for the theme, the emblem style, the colours, then `+` if they're
+ * `D` or `L` for the theme, the emblem style, the colors, then `+` if they're
  * washed with spotlights, separated by spaces.
  */
 async function build(selection: string, detail: number): Promise<Built> {

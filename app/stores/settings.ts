@@ -33,7 +33,7 @@ export interface AppSettings {
   /** Whether to show card images. Starts off when the browser asks to save data (#242). */
   imagesEnabled: boolean;
 
-  /** Whether board cards have an outline (and its hover colour). */
+  /** Whether board cards have an outline (and its hover color). */
   cardOutlineEnabled: boolean;
 
   /** Easing for drags and pans, in ms; 0 is off (#104). */
@@ -72,13 +72,13 @@ export interface AppSettings {
   /** Whether the board shows the themed background instead of the grid (#246). */
   boardBackgroundEnabled: boolean;
 
-  /** The colours the board background shows, in WUBRGC order; none is a neutral board (#246). */
+  /** The colors the board background shows, in WUBRGC order; none is a neutral board (#246). */
   boardColors: BoardColor[];
 
-  /** Whether the background shows the colours of the cards on the board instead of `boardColors`. */
+  /** Whether the background shows the colors of the cards on the board instead of `boardColors`. */
   boardColorsAuto: boolean;
 
-  /** Whether the board background washes soft glows of its colours over the board. */
+  /** Whether the board background washes soft glows of its colors over the board. */
   boardSpotlightsEnabled: boolean;
 
   /** How the board background's emblems are drawn (#250). */

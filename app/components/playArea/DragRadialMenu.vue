@@ -1,5 +1,5 @@
 <template>
-  <!-- Arc segments centred on the target card's top-right corner, in board
+  <!-- Arc segments centered on the target card's top-right corner, in board
        pixels. Only the segments take the pointer, so the drag can find them
        under it (#108). -->
   <div
@@ -89,7 +89,7 @@ const SEGMENT_GAP_DEG = 1.5;
 
 const battlefield = useBattlefieldStore();
 
-/** A point `r` from the centre at clock angle `deg` (0 is up). */
+/** A point `r` from the center at clock angle `deg` (0 is up). */
 function point(r: number, deg: number) {
   const rad = (deg * Math.PI) / 180;
   return { x: r * Math.sin(rad), y: -r * Math.cos(rad) };

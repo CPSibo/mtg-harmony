@@ -65,7 +65,7 @@ describe('resample', () => {
 });
 
 describe('transform', () => {
-  it('scales about a centre and moves', () => {
+  it('scales about a center and moves', () => {
     expect(transform('M10 20L30 40', 100, 100, 2, 10, 20)).toBe(
       'M100.0 100.0L140.0 140.0',
     );

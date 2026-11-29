@@ -5,7 +5,7 @@ import { randomUUID } from '~/utils/randomUUID';
 
 /**
  * Puts `card` on the board in a stack of its own, at `position` (the board's
- * centre by default), in front, without logging. The store keeps this step
+ * center by default), in front, without logging. The store keeps this step
  * private: the app always goes through a logged action such as `castCard`.
  * Returns the store's reactive copy of the new stack.
  */

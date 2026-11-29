@@ -2,14 +2,15 @@
   <!-- A card's custom power and toughness, over its printed P/T box. With a
        mouse, each part is its own button: a click adds one, a right-click
        takes one away. On touch, parts that small are hard to hit, so the
-       whole box is one button that opens a window to set them. The pencil
-       beside it opens that window on any device. -->
+       whole box is one button that opens a window to set them. With a
+       mouse, the pencil beside it opens that window; touch doesn't need it. -->
   <div
     class="custom-pt"
     :class="{ attaching: battlefield.isAttaching }"
     @dblclick.stop
   >
     <button
+      v-if="!inputMode.isTouch"
       type="button"
       class="custom-pt-edit"
       aria-label="Set power and toughness"

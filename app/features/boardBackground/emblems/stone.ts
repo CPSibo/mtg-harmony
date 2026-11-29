@@ -271,6 +271,6 @@ export const STONE: Readonly<
   },
 };
 
-/** A colour's carved emblem; its hand-cut wobble is the same every time. */
+/** A color's carved emblem; its hand-cut wobble is the same every time. */
 export const stone = (key: MotifKey) =>
   STONE[key](seeded(key.charCodeAt(0) * 37));

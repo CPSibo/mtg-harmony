@@ -27,7 +27,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
 
   const DEFAULT_SCALE = 1.5;
   const scale = ref(DEFAULT_SCALE);
-  const position = ref<Position>(centredOn(size.width / 2, size.height / 2));
+  const position = ref<Position>(centeredOn(size.width / 2, size.height / 2));
   // Read when a gesture ends, not reacted to, so a function (#105).
   const center = (): Position => ({
     x: -position.value.x / scale.value + windowWidth.value / 4,
@@ -166,7 +166,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   }
 
   /** The position that puts board point (x, y) mid-screen at this scale. */
-  function centredOn(x: number, y: number): Position {
+  function centeredOn(x: number, y: number): Position {
     return {
       x: windowWidth.value / 2 - x * scale.value,
       y: windowHeight.value / 2 - y * scale.value,
@@ -177,14 +177,14 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   function jumpTo(nextScale: number, x: number, y: number) {
     panFollower.finish();
     scale.value = clampScale(nextScale);
-    const p = centredOn(x, y);
+    const p = centeredOn(x, y);
     position.value = clampPosition(p.x, p.y);
     panFollower.jump(position.value);
     if (settings.onEnd) settings.onEnd(position.value);
   }
 
   /**
-   * Shows all of a board rect, centred, with a margin. Zooms out as far as
+   * Shows all of a board rect, centered, with a margin. Zooms out as far as
    * it needs but never in past the default scale, so one card isn't huge.
    */
   function fitRect(rect: Rect, margin = 48) {
@@ -223,7 +223,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
    * Puts board point (x, y) mid-screen, zoomed in to at least `minScale`, as
    * one finished move (#219).
    */
-  function centreOn(x: number, y: number, minScale = 1) {
+  function centerOn(x: number, y: number, minScale = 1) {
     panFollower.finish();
     scale.value = clampScale(Math.max(scale.value, minScale));
     position.value = clampPosition(
@@ -333,7 +333,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     }
   }
 
-  // Not cancelled: the board listens passively so taps still become clicks.
+  // Not canceled: the board listens passively so taps still become clicks.
   // Also takes touchcancel, so a touch the browser drops isn't left behind
   // to turn the next one-finger pan into a pinch.
   function onTouchEnd(e: TouchEvent) {
@@ -373,7 +373,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     style,
     isDragging,
     panBy,
-    centreOn,
+    centerOn,
     fitRect,
     resetView,
     onWheel,

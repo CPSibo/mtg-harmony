@@ -122,12 +122,12 @@ export function arrangeInRows(
 
 /**
  * Lays `items` out in rows (`arrangeInRows`) at the width that shows them
- * biggest in a view of `aspect` (width / height) when zoomed to fit, centred
- * on `centre`. Returns top-left corners, as `arrangeInRows` does.
+ * biggest in a view of `aspect` (width / height) when zoomed to fit, centered
+ * on `center`. Returns top-left corners, as `arrangeInRows` does.
  */
 export function arrangeToFit(
   items: readonly ArrangeItem[],
-  centre: Position,
+  center: Position,
   aspect: number,
   gap: number,
 ): Map<string, Position> {
@@ -157,8 +157,8 @@ export function arrangeToFit(
     if (!best || fit > best.fit) best = { at, bounds, fit };
   }
   const { at, bounds } = best!;
-  const dx = centre.x - (bounds.x + bounds.width / 2);
-  const dy = centre.y - (bounds.y + bounds.height / 2);
+  const dx = center.x - (bounds.x + bounds.width / 2);
+  const dy = center.y - (bounds.y + bounds.height / 2);
   return new Map([...at].map(([id, p]) => [id, { x: p.x + dx, y: p.y + dy }]));
 }
 

@@ -8,7 +8,7 @@ export const SPOTLIGHT_RADIUS = 1.35;
 /** Rows are this much of the spacing apart, offset by half a step. */
 const ROW = 0.87;
 
-/** One theme's spotlight colours and strength at their centres. */
+/** One theme's spotlight colors and strength at their centers. */
 export interface SpotlightPalette {
   colors: Readonly<Record<BoardColor, string>>;
   strength: number;
@@ -50,16 +50,16 @@ export interface SpotlightTile {
 }
 
 /**
- * The spotlights for a colour selection as one bitmap that repeats to the
- * board's edges (#246), or null with no colours. Spotlights sit in staggered
- * rows, colours running diagonally; the block that repeats is m × m
- * spotlights, m the smallest multiple of the colour count that's at least 3,
+ * The spotlights for a color selection as one bitmap that repeats to the
+ * board's edges (#246), or null with no colors. Spotlights sit in staggered
+ * rows, colors running diagonally; the block that repeats is m × m
+ * spotlights, m the smallest multiple of the color count that's at least 3,
  * so the runs line up across blocks. Each is drawn again one block over
  * wherever it crosses an edge, so the tiles meet without seams; its radius is
  * capped at half the block so those copies are enough.
  *
  * One image, not a CSS gradient layer per spotlight: the browser can keep it
- * rasterised while panning, where 9 to 36 gradient layers repaint every frame.
+ * rasterized while panning, where 9 to 36 gradient layers repaint every frame.
  * Computed here, not drawn as SVG or canvas gradients: the browser dithers
  * those, and once the image is scaled the noise smears into faint stripes.
  * Plain pixels at low resolution scale up smoothly instead.
@@ -83,7 +83,7 @@ export function spotlightTile(
   // Board px per pixel, a little off SPOTLIGHT_PIXEL so whole pixels fill the block.
   const sx = width / pixelWidth;
   const sy = height / pixelHeight;
-  // Premultiplied colour and alpha, composited source-over as SVG would.
+  // Premultiplied color and alpha, composited source-over as SVG would.
   const rgb = new Float64Array(pixelWidth * pixelHeight * 3);
   const alpha = new Float64Array(pixelWidth * pixelHeight);
 
@@ -98,7 +98,7 @@ export function spotlightTile(
         const dx = (x + 0.5) * sx - cx;
         const t = Math.sqrt(dx * dx + dy * dy) / r;
         if (t >= 1) continue;
-        // Full strength at the centre, 40 % halfway, none at the rim.
+        // Full strength at the center, 40 % halfway, none at the rim.
         const a = t < 0.5 ? p * (1 - 1.2 * t) : p * 0.8 * (1 - t);
         const i = y * pixelWidth + x;
         alpha[i] = a + alpha[i]! * (1 - a);

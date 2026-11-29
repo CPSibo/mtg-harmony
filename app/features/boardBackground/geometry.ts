@@ -1,6 +1,6 @@
 /**
  * Path helpers for the background's emblems (#246, #250). Emblems are drawn in
- * a 200 × 200 box centred on (100, 100), mostly as centre-line paths that
+ * a 200 × 200 box centered on (100, 100), mostly as center-line paths that
  * `brush` or `mono` turn into filled outlines. Everything here is plain maths:
  * neither happy-dom nor Node can measure an SVG path.
  */
@@ -229,7 +229,7 @@ export const pathLength = (points: readonly Point[]) =>
   );
 
 /**
- * A centre-line path as a filled brush stroke (#246). Open strokes taper at
+ * A center-line path as a filled brush stroke (#246). Open strokes taper at
  * both ends; closed loops swell and thin as they go round, and come out as an
  * outer and an inner loop for `fill-rule="evenodd"`. `base` is the widest
  * width, `phase` varies where closed loops swell.
@@ -286,7 +286,7 @@ export function outline(
 }
 
 /**
- * A centre-line path as an even line `w` wide (#250). Straight lines keep
+ * A center-line path as an even line `w` wide (#250). Straight lines keep
  * only their corners, mitred; curves are sampled as sparsely as `brush`
  * samples. Every vertex costs when the tile is rendered again for a zoom.
  */
