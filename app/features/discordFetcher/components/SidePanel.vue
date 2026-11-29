@@ -222,6 +222,12 @@
     :turned="aspect.turned"
   />
 
+  <DiscordFetcherSplitHalfModal
+    :card="splitCast && card ? card.scryfallInfo : null"
+    @choose="castHalf"
+    @cancel="splitCast = null"
+  />
+
   <SharedCastDragGhost
     v-if="card"
     :card="card.scryfallInfo"
@@ -240,6 +246,7 @@ import {
   aspectStepLabel,
   cardAspects,
   castAspect,
+  isSplitSpell,
   isLandscape,
   nextAspect,
   shownImageUri,
@@ -255,6 +262,7 @@ import USkeleton from '@nuxt/ui/components/Skeleton.vue';
 import USlideover from '@nuxt/ui/components/Slideover.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';
 import SharedCardText from '~/components/shared/CardText.vue';
+import DiscordFetcherSplitHalfModal from '~/features/discordFetcher/components/SplitHalfModal.vue';
 import SharedCastDragGhost from '~/components/shared/CastDragGhost.vue';
 import SharedPlaceholder from '~/components/shared/Placeholder.vue';
 import { useSettingsStore } from '~/stores/settings';
@@ -304,7 +312,6 @@ const stepLabel = computed(() =>
     ? aspectStepLabel(
         aspect.value,
         nextAspect(card.value.scryfallInfo, aspect.value),
-        card.value.scryfallInfo,
       )
     : '',
 );
@@ -493,8 +500,37 @@ const clear = () => {
   discordFetchStore.clearCard();
 };
 
+/**
+ * A split card's cast waiting on which half (#271): where it goes, asked in
+ * a window first, like a Room's doors.
+ */
+const splitCast = ref<
+  { to: 'board'; at?: Position } | { to: 'graveyard' } | null
+>(null);
+
+/** Asks a split card's half first; anything else casts straight away. */
+const askingHalf = (pending: NonNullable<typeof splitCast.value>) => {
+  if (!card.value || !isSplitSpell(card.value.scryfallInfo)) return false;
+  splitCast.value = pending;
+  return true;
+};
+
+/** Casts the split card on the half picked, where it was going. */
+const castHalf = (half: CardAspect) => {
+  const pending = splitCast.value;
+  splitCast.value = null;
+  if (!pending) return;
+  aspect.value = half;
+  if (pending.to === 'board') castToBoard(pending.at);
+  else graveyardNow();
+};
+
 /** Casts the card: to a free spot in view, or centered on a board point. */
 const cast = (at?: Position) => {
+  if (!askingHalf({ to: 'board', at })) castToBoard(at);
+};
+
+const castToBoard = (at?: Position) => {
   // Copied before the next card shows; a drop has no flight (#124). A card
   // cast on another aspect than previewed lands as previewed, then flips
   // over (#266), dropped or not.
@@ -523,6 +559,10 @@ const animateGraveyard = useGraveyardAnimation();
 
 /** Casts the card without a stack (#175): logged, then gone. */
 const castToGraveyard = () => {
+  if (!askingHalf({ to: 'graveyard' })) graveyardNow();
+};
+
+const graveyardNow = () => {
   if (!card.value) return;
   const source = castSource(face());
   const nextCard = discordFetchStore.castToGraveyard(aspect.value);

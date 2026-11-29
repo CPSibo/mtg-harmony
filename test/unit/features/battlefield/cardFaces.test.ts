@@ -7,6 +7,7 @@ import {
   castAspect,
   nextAspect,
   spellHalf,
+  splitHalves,
   canTurn,
   isLandscape,
   isLandscapeFace,
@@ -382,7 +383,7 @@ describe('spell halves (#271)', () => {
 });
 
 // A split card is two spells on one card (#271): it casts one half, or with
-// fuse both, and a cast to the board warns like any other spell.
+// fuse both, picked in a window as it's cast rather than with the step button.
 describe('split cards (#271)', () => {
   const FRONT = { flipped: false, turned: false };
   const SECOND = { flipped: false, turned: false, spell: true };
@@ -394,8 +395,8 @@ describe('split cards (#271)', () => {
       layout: 'split',
       keywords,
       card_faces: [
-        { name: 'Fire', type_line: 'Instant' },
-        { name: 'Ice', type_line: 'Instant' },
+        { name: 'Fire', type_line: 'Instant', mana_cost: '{1}{R}' },
+        { name: 'Ice', type_line: 'Instant', mana_cost: '{1}{U}' },
       ],
     } as Partial<ScryfallCard>);
 
@@ -409,20 +410,27 @@ describe('split cards (#271)', () => {
       ],
     } as Partial<ScryfallCard>);
 
-  it('step between their halves', () => {
-    expect(cardAspects(split())).toEqual([FRONT, SECOND]);
-    expect(nextAspect(split(), FRONT)).toEqual(SECOND);
-    expect(nextAspect(split(), SECOND)).toEqual(FRONT);
+  it("don't step: the halves are picked as the card is cast", () => {
+    expect(cardAspects(split(['Fuse']))).toEqual([FRONT]);
   });
 
-  it('with fuse, also cast both halves', () => {
-    expect(cardAspects(split(['Fuse']))).toEqual([FRONT, SECOND, FUSED]);
+  it('offer each half to cast, and both with fuse', () => {
+    expect(splitHalves(split())).toEqual([
+      { name: 'Fire', cost: '{1}{R}', aspect: FRONT },
+      { name: 'Ice', cost: '{1}{U}', aspect: SECOND },
+    ]);
+    expect(splitHalves(split(['Fuse'])).at(-1)).toEqual({
+      name: 'Both halves',
+      cost: '{1}{R}{1}{U}',
+      aspect: FUSED,
+    });
+    expect(splitHalves(room())).toEqual([]);
+  });
+
+  it('cast the half picked', () => {
+    expect(castAspect(split(), SECOND)).toEqual(SECOND);
     expect(castAspect(split(['Fuse']), FUSED)).toEqual(FUSED);
     expect(castAspect(split(), FUSED)).toEqual(FRONT);
-  });
-
-  it('cast the half shown', () => {
-    expect(castAspect(split(), SECOND)).toEqual(SECOND);
     expect(spellHalf(split(), FRONT)).toEqual({
       name: 'Fire',
       adventure: false,
@@ -431,15 +439,7 @@ describe('split cards (#271)', () => {
     expect(spellHalf(split(['Fuse']), FUSED)?.name).toBe('Fire and Ice');
   });
 
-  it('name the half each step shows', () => {
-    const info = split(['Fuse']);
-    expect(aspectStepLabel(FRONT, SECOND, info)).toBe('Show Ice');
-    expect(aspectStepLabel(SECOND, FUSED, info)).toBe('Show both halves');
-    expect(aspectStepLabel(FUSED, FRONT, info)).toBe('Show Fire');
-  });
-
   it("leave Rooms alone: they're permanents with doors", () => {
-    expect(cardAspects(room())).toEqual([FRONT]);
     expect(spellHalf(room(), FRONT)).toBeUndefined();
   });
 });
