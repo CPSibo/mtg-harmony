@@ -160,3 +160,29 @@ describe('BoardCard: custom P/T box', () => {
     expect(document.querySelector('.custom-pt-edit')).toBeNull();
   });
 });
+
+// #281: a landscape card's image turns a quarter to read, so the box moves
+// to the image corner that lands in the card's bottom right, turned upright.
+describe('BoardCard: custom P/T on a landscape card (#281)', () => {
+  afterEach(unmountAll);
+
+  it('marks the box landscape on a battle, not on a creature', async () => {
+    const board = useBattlefieldStore();
+    const battle = putOnBoard(
+      board,
+      createBoardCard(makeScryfallCard({ type_line: 'Battle — Siege' })),
+    ).primary;
+    board.toggleCustomPt(battle);
+    mountCard(battle);
+    await nextTick();
+
+    expect(box()?.classList.contains('landscape')).toBe(true);
+  });
+
+  it('leaves a portrait card alone', async () => {
+    mountCard();
+    await nextTick();
+
+    expect(box()?.classList.contains('landscape')).toBe(false);
+  });
+});
