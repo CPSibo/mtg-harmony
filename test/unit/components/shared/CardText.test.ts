@@ -70,4 +70,38 @@ describe('CardText (#171)', () => {
     expect(wrapper.text()).not.toContain('Back text.');
     expect(wrapper.find('.ms-u').exists()).toBe(true);
   });
+
+  it('shows the face it is given (#266)', () => {
+    const wrapper = mountInApp(CardText, {
+      props: {
+        face: 1,
+        card: makeScryfallCard({
+          name: 'Front // Back',
+          type_line: 'Instant // Sorcery',
+          oracle_text: undefined,
+          mana_cost: '',
+          card_faces: [
+            {
+              name: 'Front',
+              type_line: 'Instant',
+              oracle_text: 'Front text.',
+              mana_cost: '{U}',
+            },
+            {
+              name: 'Back',
+              type_line: 'Sorcery',
+              oracle_text: 'Back text.',
+              mana_cost: '{R}',
+            },
+          ],
+        }),
+      },
+    });
+
+    expect(wrapper.find('.name').text()).toBe('Back');
+    expect(wrapper.find('.type').text()).toBe('Sorcery');
+    expect(wrapper.text()).toContain('Back text.');
+    expect(wrapper.text()).not.toContain('Front text.');
+    expect(wrapper.find('.ms-r').exists()).toBe(true);
+  });
 });

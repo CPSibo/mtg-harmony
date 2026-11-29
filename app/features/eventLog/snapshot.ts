@@ -1,6 +1,9 @@
 import { pickImageUri } from '~/composables/useScryfall';
 import { cardImage } from '~/features/battlefield/boardCard';
-import { isLandscapeFace } from '~/features/battlefield/cardFaces';
+import {
+  isLandscapeFace,
+  shownImageUri,
+} from '~/features/battlefield/cardFaces';
 import type { BoardCard } from '~/types/PlayArea';
 import type { ScryfallCard } from '~/types/Scryfall';
 import type { LoggedCard, LoggedCardText } from './types';
@@ -26,12 +29,17 @@ function isBoardCard(card: BoardCard | ScryfallCard): card is BoardCard {
 /** A plain copy of what the log keeps about a card. */
 export function snapshotCard(card: BoardCard | ScryfallCard): LoggedCard {
   if (isBoardCard(card)) {
+    // A double-faced card on its back is logged on its back (#266). A
+    // face-down single-faced card keeps its front: the standard back says
+    // nothing about it.
+    const onBack =
+      !!card.flipped && !!card.scryfallInfo.card_faces?.[1]?.image_uris;
     return {
       instanceId: card.id,
       scryfallId: card.scryfallInfo.id,
       name: card.scryfallInfo.name,
-      imageUri: cardImage(card),
-      landscape: isLandscapeFace(card.scryfallInfo) || undefined,
+      imageUri: onBack ? shownImageUri(card) : cardImage(card),
+      landscape: isLandscapeFace(card.scryfallInfo, onBack) || undefined,
       scryfallUri: card.scryfallInfo.scryfall_uri,
       text: textOf(card.scryfallInfo),
     };

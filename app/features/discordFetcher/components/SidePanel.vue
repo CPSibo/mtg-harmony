@@ -46,7 +46,11 @@
             :src="imageUri"
             :alt="card?.scryfallInfo.name ?? 'Missing card'"
             class="mtg-card-display fit cursor-grab touch-none select-none"
-            :class="{ 'opacity-40': ghost, invisible: faceDown }"
+            :class="{
+              'opacity-40': ghost,
+              invisible: faceDown,
+              'rotate-180': aspect.turned,
+            }"
             draggable="false"
             tabindex="0"
             title="Tap to enlarge, or drag onto the board to cast"
@@ -61,6 +65,7 @@
           <SharedCardText
             v-else-if="!!card"
             :card="card.scryfallInfo"
+            :face="textFace"
             role="img"
             :aria-label="card.scryfallInfo.name"
             class="h-full cursor-grab touch-none select-none"
@@ -103,6 +108,29 @@
               class="text-5xl"
             />
           </div>
+        </div>
+
+        <!-- Steps through the card's sides and turns (#266). -->
+        <div
+          v-if="hasAspects"
+          class="mt-3 flex shrink-0 items-center justify-center gap-3"
+        >
+          <UButton
+            color="neutral"
+            variant="subtle"
+            icon="i-lucide-refresh-cw"
+            size="lg"
+            :aria-label="stepLabel"
+            :title="stepLabel"
+            data-aspect-step
+            @click="stepAspect"
+          />
+          <span
+            v-if="castNote"
+            class="text-sm text-muted"
+          >
+            {{ castNote }}
+          </span>
         </div>
 
         <p
@@ -191,12 +219,14 @@
     :src="imageUri"
     :alt="card?.scryfallInfo.name ?? ''"
     :landscape="landscape"
+    :turned="aspect.turned"
   />
 
   <SharedCastDragGhost
     v-if="card"
     :card="card.scryfallInfo"
-    :image-uri="cardImage(card)"
+    :image-uri="imageUri"
+    :aspect="aspect"
     :at="ghost"
     :width="ghostWidth"
   />
@@ -204,7 +234,17 @@
 
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
-import { isLandscape } from '~/features/battlefield/cardFaces';
+import {
+  FRONT_ASPECT,
+  aspectFace,
+  aspectStepLabel,
+  cardAspects,
+  castAspect,
+  isLandscape,
+  nextAspect,
+  shownImageUri,
+  type CardAspect,
+} from '~/features/battlefield/cardFaces';
 import UButton from '@nuxt/ui/components/Button.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
@@ -227,7 +267,7 @@ import {
   useGraveyardAnimation,
 } from '~/features/castAnimation';
 import { useDragToCast } from '~/composables/useDragToCast';
-import { cardImage, useSelectionStore } from '~/features/battlefield';
+import { useSelectionStore } from '~/features/battlefield';
 import { OFFLINE_MESSAGE, useDiscordFetcherStore } from '..';
 import { useWidget } from '~/features/widgets';
 import { keepFocusElsewhere } from '~/utils/keepFocusElsewhere';
@@ -248,8 +288,45 @@ const settings = useSettingsStore();
 
 const loading = ref(false);
 
-const imageUri = computed(() => (card.value ? cardImage(card.value) : ''));
-const landscape = computed(() => !!card.value && isLandscape(card.value));
+// The side the card is previewed on, and whether it's turned (#266). Each
+// card starts on its front.
+const aspect = ref<CardAspect>({ ...FRONT_ASPECT });
+watch(card, () => (aspect.value = { ...FRONT_ASPECT }));
+const hasAspects = computed(
+  () => !!card.value && cardAspects(card.value.scryfallInfo).length > 1,
+);
+const stepLabel = computed(() =>
+  card.value
+    ? aspectStepLabel(
+        aspect.value,
+        nextAspect(card.value.scryfallInfo, aspect.value),
+      )
+    : '',
+);
+const stepAspect = () => {
+  if (card.value)
+    aspect.value = nextAspect(card.value.scryfallInfo, aspect.value);
+};
+/** Says how a cast differs from the preview, when it does. */
+const castNote = computed(() => {
+  if (!card.value) return null;
+  const cast = castAspect(card.value.scryfallInfo, aspect.value);
+  if (cast.flipped !== aspect.value.flipped) return 'Casts face up';
+  if (cast.turned !== aspect.value.turned) return 'Casts upright';
+  return null;
+});
+
+/** The card as previewed. */
+const preview = computed(
+  () => card.value && { ...card.value, ...aspect.value },
+);
+const imageUri = computed(() =>
+  preview.value ? shownImageUri(preview.value) : '',
+);
+const landscape = computed(() => !!preview.value && isLandscape(preview.value));
+const textFace = computed(() =>
+  card.value ? aspectFace(card.value.scryfallInfo, aspect.value) : undefined,
+);
 
 // The On-deck card blown up to fill the screen, for reading it (#176).
 const enlarged = ref(false);
@@ -399,13 +476,17 @@ const clear = () => {
 
 /** Casts the card: to a free spot in view, or centered on a board point. */
 const cast = (at?: Position) => {
-  // Copied before the next card shows; a drop has no flight (#124).
-  const source = at ? null : castSource(face());
+  // Copied before the next card shows; a drop has no flight (#124). A card
+  // cast on another aspect than previewed lands as previewed, then flips
+  // over (#266), dropped or not.
+  const shown = castSource(face());
+  const source = at ? null : shown;
+  const landAs = castNote.value ? shown : null;
 
   // A fresh copy, so casting the same card twice gives two cards (#23).
-  const result = discordFetchStore.castToBoard(at);
+  const result = discordFetchStore.castToBoard(at, aspect.value);
   if (!result) return;
-  void animateCast(result.stack.id, source);
+  void animateCast(result.stack.id, source, landAs);
   afterCast(result.next);
 };
 
@@ -460,6 +541,18 @@ useWidget({
         if (!canGoPrevious.value) return;
         drawerIsOpen.value = true;
         prev();
+      },
+    },
+    {
+      id: 'onDeck.turn',
+      label: 'Show the next side of the On-deck card',
+      icon: 'i-lucide-refresh-cw',
+      kbds: 'o-t',
+      enabled: () => hasAspects.value,
+      execute: () => {
+        if (!hasAspects.value) return;
+        drawerIsOpen.value = true;
+        stepAspect();
       },
     },
     {

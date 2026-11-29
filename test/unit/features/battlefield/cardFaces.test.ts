@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   STANDARD_BACK_URI,
+  aspectFace,
+  aspectStepLabel,
+  cardAspects,
+  castAspect,
+  nextAspect,
   canTurn,
   isLandscape,
   isLandscapeFace,
@@ -171,5 +176,139 @@ describe('showsImage', () => {
     const art = makeCard({ shownAs: 'art' });
     expect(showsImage(art, true)).toBe(true);
     expect(showsImage(art, false)).toBe(true);
+  });
+});
+
+// On-deck previews every aspect of a card, and casts it on the previewed one
+// only where the card allows it (#266).
+describe('card aspects (#266)', () => {
+  const FRONT = { flipped: false, turned: false };
+  const TURNED = { flipped: false, turned: true };
+  const BACK = { flipped: true, turned: false };
+
+  const withLayout = (layout: string, base = dfc('Creature', 'Creature')) => ({
+    ...base.scryfallInfo,
+    layout,
+  });
+  const flipCard = () =>
+    card({
+      layout: 'flip',
+      card_faces: [
+        { name: 'Top', type_line: 'Creature' },
+        { name: 'Bottom', type_line: 'Legendary Creature' },
+      ],
+    }).scryfallInfo;
+
+  describe('cardAspects', () => {
+    it('is the front alone for a single-faced card', () => {
+      expect(cardAspects(makeCard().scryfallInfo)).toEqual([FRONT]);
+    });
+
+    it('adds the back for a double-faced card', () => {
+      expect(cardAspects(withLayout('transform'))).toEqual([FRONT, BACK]);
+      expect(cardAspects(withLayout('modal_dfc'))).toEqual([FRONT, BACK]);
+    });
+
+    it('adds the front turned upside down for a flip card', () => {
+      expect(cardAspects(flipCard())).toEqual([FRONT, TURNED]);
+    });
+
+    it('turns each face of a card that has a back and turns', () => {
+      expect(cardAspects(withLayout('flip'))).toEqual([
+        FRONT,
+        TURNED,
+        BACK,
+        { flipped: true, turned: true },
+      ]);
+    });
+  });
+
+  describe('nextAspect', () => {
+    it('steps through the aspects and wraps to the front', () => {
+      const info = withLayout('flip');
+      const seen = [FRONT];
+      for (let i = 0; i < 4; i++) seen.push(nextAspect(info, seen.at(-1)!));
+      expect(seen).toEqual([
+        FRONT,
+        TURNED,
+        BACK,
+        { flipped: true, turned: true },
+        FRONT,
+      ]);
+    });
+
+    it('goes back to the front from an aspect the card lacks', () => {
+      expect(nextAspect(makeCard().scryfallInfo, BACK)).toEqual(FRONT);
+    });
+  });
+
+  describe('castAspect', () => {
+    it("casts a modal double-faced card's back", () => {
+      expect(castAspect(withLayout('modal_dfc'), BACK)).toEqual(BACK);
+    });
+
+    it("casts a reversible card's back", () => {
+      expect(castAspect(withLayout('reversible_card'), BACK)).toEqual(BACK);
+    });
+
+    it('casts transform cards and battles face up', () => {
+      expect(castAspect(withLayout('transform'), BACK)).toEqual(FRONT);
+      const battle = dfc('Battle — Siege', 'Creature').scryfallInfo;
+      expect(castAspect(battle, BACK)).toEqual(FRONT);
+    });
+
+    it('casts a turned flip card upright', () => {
+      expect(castAspect(flipCard(), TURNED)).toEqual(FRONT);
+    });
+
+    it('casts layouts it does not know face up', () => {
+      expect(castAspect(withLayout('some_future_layout'), BACK)).toEqual(FRONT);
+    });
+
+    it('casts a modal double-faced card upright on its back', () => {
+      expect(
+        castAspect(withLayout('modal_dfc'), { flipped: true, turned: true }),
+      ).toEqual(BACK);
+    });
+  });
+
+  describe('aspectStepLabel', () => {
+    it('names the step to the next aspect', () => {
+      expect(aspectStepLabel(FRONT, TURNED)).toBe('Turn upside down');
+      expect(aspectStepLabel(TURNED, BACK)).toBe('Show back side');
+      expect(aspectStepLabel(BACK, FRONT)).toBe('Show front side');
+      expect(aspectStepLabel(TURNED, FRONT)).toBe('Turn right side up');
+    });
+  });
+
+  describe('aspectFace', () => {
+    it("is the back face's index on a double-faced card's back", () => {
+      expect(aspectFace(withLayout('modal_dfc'), BACK)).toBe(1);
+    });
+
+    it("is the turned half's index on a turned flip card", () => {
+      expect(aspectFace(flipCard(), TURNED)).toBe(1);
+    });
+
+    it('is undefined on the front', () => {
+      expect(aspectFace(withLayout('modal_dfc'), FRONT)).toBeUndefined();
+      expect(aspectFace(makeCard().scryfallInfo, BACK)).toBeUndefined();
+    });
+  });
+
+  describe('snapshotCard', () => {
+    it("logs a double-faced card on its back with the back's image", () => {
+      const c = dfc('Creature', 'Battle — Siege');
+      const shot = snapshotCard({ ...c, flipped: true });
+      expect(shot.imageUri).toBe('back.jpg');
+      expect(shot.landscape).toBe(true);
+    });
+
+    it('logs a face-down single-faced card with its front', () => {
+      const c = makeCard();
+      expect(snapshotCard({ ...c, flipped: true }).imageUri).toBe(
+        c.scryfallInfo.image_uris!.border_crop,
+      );
+    });
   });
 });

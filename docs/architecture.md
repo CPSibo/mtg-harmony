@@ -110,6 +110,7 @@ settings dialog binds to the stores directly.
 | `o-o`                 | Show or hide On-deck                                      |
 | `o-n` / `o-p`         | Next / previous On-deck card                              |
 | `o-c` / `o-g`         | Cast the On-deck card to the board / to the graveyard     |
+| `o-t`                 | Show the On-deck card's next side or turn                 |
 | `f-b`                 | Find on board                                             |
 | `a-a`                 | Smart arrange every card, then zoom to fit                |
 | `Space Space`         | The same as `a-a` (a setting, on by default)              |
@@ -411,7 +412,9 @@ Rules the battlefield store enforces:
 - Every card is its own instance. `createBoardCard` builds one from Scryfall data with a fresh ID, and the
   Scryfall ID stays on `scryfallInfo.id`. Casting from On-deck or Add Card goes through `castCard`, which puts a
   new instance on the board, so casting the same card twice gives two independent cards. The On-deck card never
-  goes on the board itself.
+  goes on the board itself. `castCard` takes an optional aspect, so On-deck can cast a modal double-faced card on
+  its back (#266). A card cast on another aspect than previewed lands as previewed, then flips over
+  (`playCastAnimation`'s `landAs`).
 - A cast card goes in a free spot in view (`findFreeSpot`, `placement.ts`): card-sized slots (16 px apart) spiral
   out from the middle of the view, and it takes the first one with at least 75% of the card (not its action buttons) in view and clear of other stacks. With none
   left, the spiral starts again 40 px down and right, so cards land offset from the layer below. Only stacks that

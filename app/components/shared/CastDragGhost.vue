@@ -17,11 +17,13 @@
         alt=""
         aria-hidden="true"
         class="drag-ghost"
+        :class="{ 'rotate-180': aspect?.turned }"
         :style="style"
       />
       <SharedCardText
         v-else
         :card="card"
+        :face="aspect && aspectFace(card, aspect)"
         aria-hidden="true"
         class="drag-ghost"
         :style="style"
@@ -32,7 +34,11 @@
 
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
-import { isLandscapeFace } from '~/features/battlefield/cardFaces';
+import {
+  aspectFace,
+  isLandscapeFace,
+  type CardAspect,
+} from '~/features/battlefield/cardFaces';
 import type { Position } from '@vueuse/core';
 import { computed } from 'vue';
 import SharedCardText from '~/components/shared/CardText.vue';
@@ -45,10 +51,14 @@ const props = defineProps<{
   /** The ghost's center in screen px, or null when not dragging. */
   at: Position | null;
   width: number;
+  /** The side it's previewed on, and whether it's turned (#266). */
+  aspect?: CardAspect;
 }>();
 
 const settings = useSettingsStore();
-const landscape = computed(() => isLandscapeFace(props.card));
+const landscape = computed(() =>
+  isLandscapeFace(props.card, props.aspect?.flipped),
+);
 
 const style = computed(() => ({
   left: `${props.at?.x ?? 0}px`,

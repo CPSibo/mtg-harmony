@@ -87,3 +87,91 @@ export function shownFaces(card: BoardCard): ScryfallCardFace[] {
   if (card.flipped) return [];
   return info.card_faces?.length ? [...info.card_faces] : [info];
 }
+
+/**
+ * One way a card can lie: which face is up, and whether it's turned 180°.
+ * On-deck previews each one a card has (#266).
+ */
+export interface CardAspect {
+  flipped: boolean;
+  turned: boolean;
+}
+
+export const FRONT_ASPECT: Readonly<CardAspect> = Object.freeze({
+  flipped: false,
+  turned: false,
+});
+
+const sameAspect = (a: CardAspect, b: CardAspect) =>
+  a.flipped === b.flipped && a.turned === b.turned;
+
+/**
+ * Every aspect the card has, in the order On-deck steps through them: the
+ * front, turned (flip cards), then the back (double-faced cards), turned.
+ */
+export function cardAspects(info: ScryfallCard): CardAspect[] {
+  const turns = info.layout === 'flip';
+  const sides = backFace(info) ? [false, true] : [false];
+  return sides.flatMap((flipped) =>
+    turns
+      ? [
+          { flipped, turned: false },
+          { flipped, turned: true },
+        ]
+      : [{ flipped, turned: false }],
+  );
+}
+
+/** The aspect after `current`, wrapping to the front. */
+export function nextAspect(
+  info: ScryfallCard,
+  current: CardAspect,
+): CardAspect {
+  const aspects = cardAspects(info);
+  const at = aspects.findIndex((a) => sameAspect(a, current));
+  return aspects[(at + 1) % aspects.length] ?? { ...FRONT_ASPECT };
+}
+
+/**
+ * Layouts that can be cast on their back: a modal double-faced card's back is
+ * its own spell, and a reversible card is the same card either way. An
+ * allow-list, so a layout Scryfall adds later casts face up.
+ */
+const CASTS_EITHER_SIDE = new Set(['modal_dfc', 'reversible_card']);
+
+/**
+ * The aspect a card previewed in `previewed` is cast in: its back where the
+ * card can be cast on it, else face up. Never turned: a flip card enters
+ * upright, and only its own ability turns it.
+ */
+export function castAspect(
+  info: ScryfallCard,
+  previewed: CardAspect,
+): CardAspect {
+  const back =
+    previewed.flipped &&
+    !!backFace(info) &&
+    CASTS_EITHER_SIDE.has(info.layout!);
+  return { flipped: back, turned: false };
+}
+
+/** What stepping from `current` to `next` does, for the button's label. */
+export function aspectStepLabel(current: CardAspect, next: CardAspect): string {
+  if (next.flipped !== current.flipped)
+    return next.flipped ? 'Show back side' : 'Show front side';
+  return next.turned ? 'Turn upside down' : 'Turn right side up';
+}
+
+/**
+ * The face whose text a card shows in `aspect`, or undefined for the card's
+ * own (front) text: the back face of a double-faced card, or the turned half
+ * of a flip card, which text shows upright.
+ */
+export function aspectFace(
+  info: ScryfallCard,
+  aspect: CardAspect,
+): number | undefined {
+  if (aspect.flipped && backFace(info)) return 1;
+  if (aspect.turned && info.layout === 'flip' && info.card_faces?.[1]) return 1;
+  return undefined;
+}
