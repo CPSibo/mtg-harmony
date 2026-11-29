@@ -24,8 +24,10 @@ describe('GroupModifiersMenu (#221)', () => {
     const b = putOnBoard(battlefield, makeCard()).primary;
     battlefield.setModifierCount(a, 'plus-one', 2);
     battlefield.setModifierCount(a, 'loyalty', 2);
-    mountInApp(GroupModifiersMenu, { props: { open: true, cards: [a, b] } });
-    return { a, b };
+    const wrapper = mountInApp(GroupModifiersMenu, {
+      props: { open: true, cards: [a, b] },
+    });
+    return { a, b, wrapper };
   }
 
   it('changes every card by one, keeping their own counts', async () => {
@@ -43,26 +45,57 @@ describe('GroupModifiersMenu (#221)', () => {
     expect(b.modifiers.has('loyalty')).toBe(false);
   });
 
-  it('adds +1/+1 or -1/-1 counters, which cancel out (#263)', async () => {
+  /** Steps the P/T row's number with an arrow key, as its spinner does. */
+  function stepPt(key: 'ArrowUp' | 'ArrowDown') {
+    document
+      .querySelector('.pt-counters input')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  }
+
+  it('adds +1/+1 or -1/-1 counters to each card, which cancel out (#263)', async () => {
     const { a, b } = setup();
     await nextTick();
+    const input =
+      document.querySelector<HTMLInputElement>('.pt-counters input')!;
+    expect(input.value).toBe('0');
 
-    buttonLabelled('Add -1/-1').click();
+    stepPt('ArrowDown');
     await nextTick();
     expect(a.modifiers.get('plus-one')).toBe(1);
     expect(b.modifiers.get('plus-one')).toBe(-1);
+    expect(input.value).toBe('-1');
 
-    buttonLabelled('Add +1/+1').click();
+    stepPt('ArrowUp');
     await nextTick();
-    expect(a.modifiers.get('plus-one')).toBe(2);
-    expect(b.modifiers.has('plus-one')).toBe(false);
+    stepPt('ArrowUp');
+    await nextTick();
+    expect(a.modifiers.get('plus-one')).toBe(3);
+    expect(b.modifiers.get('plus-one')).toBe(1);
+    expect(input.value).toBe('+1');
+  });
+
+  it('starts the box at zero each time it opens (#263)', async () => {
+    const { a, wrapper } = setup();
+    await nextTick();
+    stepPt('ArrowUp');
+    await nextTick();
+
+    await wrapper.setProps({ open: false });
+    await wrapper.setProps({ open: true });
+    await nextTick();
+    const input =
+      document.querySelector<HTMLInputElement>('.pt-counters input')!;
+    expect(input.value).toBe('0');
+    expect(a.modifiers.get('plus-one')).toBe(3);
   });
 
   it('lists +1/+1 and -1/-1 apart from the other modifiers (#263)', async () => {
     setup();
     await nextTick();
     expect(document.querySelector('[aria-label="Remove +1/+1"]')).toBeNull();
-    expect(document.body.textContent).toContain('cancel each other out');
+    expect(document.body.textContent).toContain(
+      "Added to each card's existing counters",
+    );
   });
 
   it('says how many of the cards have each modifier', async () => {
