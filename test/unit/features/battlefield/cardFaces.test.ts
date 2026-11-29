@@ -6,6 +6,8 @@ import {
   cardAspects,
   castAspect,
   nextAspect,
+  spellHalf,
+  castChoices,
   canTurn,
   isLandscape,
   isLandscapeFace,
@@ -310,5 +312,138 @@ describe('card aspects (#266)', () => {
         c.scryfallInfo.image_uris!.border_crop,
       );
     });
+  });
+});
+
+// Adventures, prepare cards and modal double-faced cards with a spell back
+// have a half that isn't a permanent (#271).
+describe('spell halves (#271)', () => {
+  const FRONT = { flipped: false, turned: false };
+  const SPELL = { flipped: false, turned: false, spell: true };
+  const BACK = { flipped: true, turned: false };
+
+  const twoHalves = (layout: string) =>
+    card({
+      name: 'Bonecrusher Giant // Stomp',
+      layout,
+      card_faces: [
+        { name: 'Bonecrusher Giant', type_line: 'Creature — Giant' },
+        { name: 'Stomp', type_line: 'Instant — Adventure' },
+      ],
+    }).scryfallInfo;
+  const mdfc = (backType: string) =>
+    card({
+      layout: 'modal_dfc',
+      image_uris: undefined,
+      card_faces: [
+        {
+          name: 'Front',
+          type_line: 'Creature',
+          image_uris: { border_crop: 'f.jpg' },
+        },
+        {
+          name: 'Back',
+          type_line: backType,
+          image_uris: { border_crop: 'b.jpg' },
+        },
+      ],
+    }).scryfallInfo;
+
+  // An adventure card asks which half it casts as it's cast, like a split
+  // card, rather than with the step button.
+  it("doesn't step an adventure card: it asks as it's cast", () => {
+    const info = twoHalves('adventure');
+    expect(cardAspects(info)).toEqual([FRONT]);
+    expect(castChoices(info)).toEqual([
+      { name: 'Bonecrusher Giant', cost: '', aspect: FRONT },
+      { name: 'Stomp', cost: '', aspect: SPELL },
+    ]);
+    expect(castAspect(info, SPELL)).toEqual(SPELL);
+    expect(aspectFace(info, SPELL)).toBe(1);
+  });
+
+  // A preparation card is a creature card everywhere: its prepare spell is
+  // only ever cast as a copy from exile, while the creature is prepared.
+  it('casts a prepare card only as its creature', () => {
+    const info = twoHalves('prepare');
+    expect(cardAspects(info)).toEqual([FRONT]);
+    expect(castChoices(info)).toEqual([]);
+    expect(castAspect(info, SPELL)).toEqual(FRONT);
+    expect(spellHalf(info, SPELL)).toBeUndefined();
+  });
+
+  it('knows which aspects cast a spell, and its name', () => {
+    expect(spellHalf(twoHalves('adventure'), SPELL)).toEqual({
+      name: 'Stomp',
+      adventure: true,
+    });
+    expect(spellHalf(mdfc('Sorcery'), BACK)).toEqual({
+      name: 'Back',
+      adventure: false,
+    });
+    expect(spellHalf(mdfc('Land'), BACK)).toBeUndefined();
+    expect(spellHalf(twoHalves('adventure'), FRONT)).toBeUndefined();
+  });
+});
+
+// A split card is two spells on one card (#271): it casts one half, or with
+// fuse both, picked in a window as it's cast rather than with the step button.
+describe('split cards (#271)', () => {
+  const FRONT = { flipped: false, turned: false };
+  const SECOND = { flipped: false, turned: false, spell: true };
+  const FUSED = { flipped: false, turned: false, fused: true };
+
+  const split = (keywords: string[] = []) =>
+    makeScryfallCard({
+      name: 'Fire // Ice',
+      layout: 'split',
+      keywords,
+      card_faces: [
+        { name: 'Fire', type_line: 'Instant', mana_cost: '{1}{R}' },
+        { name: 'Ice', type_line: 'Instant', mana_cost: '{1}{U}' },
+      ],
+    } as Partial<ScryfallCard>);
+
+  const room = () =>
+    makeScryfallCard({
+      name: 'Bottomless Pool // Locker Room',
+      layout: 'split',
+      card_faces: [
+        { name: 'Bottomless Pool', type_line: 'Enchantment — Room' },
+        { name: 'Locker Room', type_line: 'Enchantment — Room' },
+      ],
+    } as Partial<ScryfallCard>);
+
+  it("don't step: the halves are picked as the card is cast", () => {
+    expect(cardAspects(split(['Fuse']))).toEqual([FRONT]);
+  });
+
+  it('offer each half to cast, and both with fuse', () => {
+    expect(castChoices(split())).toEqual([
+      { name: 'Fire', cost: '{1}{R}', aspect: FRONT },
+      { name: 'Ice', cost: '{1}{U}', aspect: SECOND },
+    ]);
+    expect(castChoices(split(['Fuse'])).at(-1)).toEqual({
+      name: 'Both halves',
+      cost: '{1}{R}{1}{U}',
+      aspect: FUSED,
+    });
+    expect(castChoices(room())).toEqual([]);
+  });
+
+  it('cast the half picked', () => {
+    expect(castAspect(split(), SECOND)).toEqual(SECOND);
+    expect(castAspect(split(['Fuse']), FUSED)).toEqual(FUSED);
+    expect(castAspect(split(), FUSED)).toEqual(FRONT);
+    expect(spellHalf(split(), FRONT)).toEqual({
+      name: 'Fire',
+      adventure: false,
+    });
+    expect(spellHalf(split(), SECOND)?.name).toBe('Ice');
+    expect(spellHalf(split(['Fuse']), FUSED)?.name).toBe('Fire and Ice');
+  });
+
+  it("leave Rooms alone: they're permanents with doors", () => {
+    expect(spellHalf(room(), FRONT)).toBeUndefined();
   });
 });

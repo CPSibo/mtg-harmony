@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import type { ScryfallCardResponse } from '~/composables/useScryfall';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { useDiscordFetcherStore } from '~/features/discordFetcher';
+import { useEventLogStore } from '~/features/eventLog';
 import { useWidgetRegistry } from '~/features/widgets';
 import SidePanel from '~/features/discordFetcher/components/SidePanel.vue';
 import { makeScryfallCard } from '../../fixtures/cards';
@@ -403,5 +404,212 @@ describe('SidePanel card aspects (#266)', () => {
     await nextTick();
 
     expect(previewSrc()).toContain('back.jpg');
+  });
+});
+
+// #271: an adventure card asks whether it's cast as its creature or on its
+// Adventure; a prepare card is only ever cast as its creature.
+describe('SidePanel spell halves (#271)', () => {
+  const twoHalves = (layout: string) => ({
+    data: makeScryfallCard({
+      name: 'Bonecrusher Giant // Stomp',
+      layout,
+      card_faces: [
+        {
+          name: 'Bonecrusher Giant',
+          type_line: 'Creature — Giant',
+          mana_cost: '{2}{R}',
+        },
+        {
+          name: 'Stomp',
+          type_line: `Instant — ${layout === 'adventure' ? 'Adventure' : 'Preparation'}`,
+          mana_cost: '{1}{R}',
+        },
+      ],
+    }),
+    date: new Date(),
+  });
+
+  async function show(layout = 'adventure') {
+    const results = [twoHalves(layout), ...bears(2)];
+    produce = (n) => results.splice(0, n);
+    mountInApp(SidePanel);
+    buttonNamed('On-deck').click();
+    await flushPromises();
+    buttonNamed('Next card').click();
+    await flushPromises();
+  }
+
+  const halfButton = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.trim().startsWith(name),
+    );
+
+  beforeEach(() => {
+    toasts.length = 0;
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+      },
+    );
+  });
+  afterEach(unmountAll);
+
+  it('has no step button', async () => {
+    await show();
+
+    expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Casts ');
+  });
+
+  it('asks which half before casting to the board', async () => {
+    await show();
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(document.body.textContent).toContain('Which half is cast?');
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+
+    halfButton('Bonecrusher Giant')!.click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks[0]!.primary.presence).not.toBe(
+      'adventure',
+    );
+  });
+
+  it('warns that a copy cast to the board as an Adventure stops existing', async () => {
+    await show();
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    halfButton('Stomp')!.click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks[0]!.primary.presence).toBe('adventure');
+    expect(toasts.at(-1)?.description).toMatch(/stops existing/);
+  });
+
+  it('casts the Adventure to the graveyard without a warning', async () => {
+    await show();
+
+    buttonNamed('Cast to graveyard').click();
+    await flushPromises();
+    halfButton('Stomp')!.click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+    expect(toasts.some((t) => /stops existing/.test(t.description ?? ''))).toBe(
+      false,
+    );
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast');
+    expect(cast && 'half' in cast ? cast.half : undefined).toBe('Stomp');
+  });
+
+  it('casts a prepare card as its creature, without asking', async () => {
+    await show('prepare');
+
+    expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+
+    expect(document.body.textContent).not.toContain('Which half is cast?');
+    expect(useBattlefieldStore().stacks).toHaveLength(1);
+  });
+});
+
+// #271: a split card asks which half it casts, in a window like a Room's.
+describe('SidePanel split cards (#271)', () => {
+  const fireIce = (keywords: string[] = []) => ({
+    data: makeScryfallCard({
+      name: 'Fire // Ice',
+      layout: 'split',
+      keywords,
+      card_faces: [
+        { name: 'Fire', type_line: 'Instant', mana_cost: '{1}{R}' },
+        { name: 'Ice', type_line: 'Instant', mana_cost: '{1}{U}' },
+      ],
+    }),
+    date: new Date(),
+  });
+
+  async function showSplit(keywords: string[] = []) {
+    const results = [fireIce(keywords), ...bears(2)];
+    produce = (n) => results.splice(0, n);
+    mountInApp(SidePanel);
+    buttonNamed('On-deck').click();
+    await flushPromises();
+    buttonNamed('Next card').click();
+    await flushPromises();
+  }
+
+  const halfButton = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.trim().startsWith(name),
+    );
+
+  beforeEach(() => {
+    toasts.length = 0;
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+      },
+    );
+  });
+  afterEach(unmountAll);
+
+  it('has no step button', async () => {
+    await showSplit(['Fuse']);
+
+    expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Casts ');
+  });
+
+  it('asks which half before casting to the graveyard, and logs it', async () => {
+    await showSplit();
+
+    buttonNamed('Cast to graveyard').click();
+    await flushPromises();
+    expect(document.body.textContent).toContain('Which half is cast?');
+    expect(useEventLogStore().entries.some((e) => e.type === 'cast')).toBe(
+      false,
+    );
+
+    halfButton('Ice')!.click();
+    await flushPromises();
+
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast');
+    expect(cast && 'half' in cast ? cast.half : undefined).toBe('Ice');
+  });
+
+  it('asks before casting to the board, then warns', async () => {
+    await showSplit(['Fuse']);
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+
+    halfButton('Both halves')!.click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks).toHaveLength(1);
+    expect(toasts.at(-1)?.title).toBe('Cast Fire and Ice to the board');
+  });
+
+  it('casts nothing when the window is cancelled', async () => {
+    await showSplit();
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    buttonNamed('Cancel').click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+    expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe(
+      'Fire // Ice',
+    );
+    expect(document.body.textContent).not.toContain('Which half is cast?');
   });
 });

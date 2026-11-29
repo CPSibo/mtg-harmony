@@ -126,10 +126,10 @@
             @click="stepAspect"
           />
           <span
-            v-if="castNote"
+            v-if="castNote || halfNote"
             class="text-sm text-muted"
           >
-            {{ castNote }}
+            {{ castNote ?? halfNote }}
           </span>
         </div>
 
@@ -222,6 +222,12 @@
     :turned="aspect.turned"
   />
 
+  <DiscordFetcherCastHalfModal
+    :card="halfCast && card ? card.scryfallInfo : null"
+    @choose="castHalf"
+    @cancel="halfCast = null"
+  />
+
   <SharedCastDragGhost
     v-if="card"
     :card="card.scryfallInfo"
@@ -240,11 +246,15 @@ import {
   aspectStepLabel,
   cardAspects,
   castAspect,
+  asksHalf,
   isLandscape,
   nextAspect,
   shownImageUri,
+  spellHalf,
+  spellHalfWarning,
   type CardAspect,
 } from '~/features/battlefield/cardFaces';
+import { undoAction } from '~/composables/useActionToast';
 import UButton from '@nuxt/ui/components/Button.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
@@ -252,6 +262,7 @@ import USkeleton from '@nuxt/ui/components/Skeleton.vue';
 import USlideover from '@nuxt/ui/components/Slideover.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';
 import SharedCardText from '~/components/shared/CardText.vue';
+import DiscordFetcherCastHalfModal from '~/features/discordFetcher/components/CastHalfModal.vue';
 import SharedCastDragGhost from '~/components/shared/CastDragGhost.vue';
 import SharedPlaceholder from '~/components/shared/Placeholder.vue';
 import { useSettingsStore } from '~/stores/settings';
@@ -267,12 +278,13 @@ import {
   useGraveyardAnimation,
 } from '~/features/castAnimation';
 import { useDragToCast } from '~/composables/useDragToCast';
-import { useSelectionStore } from '~/features/battlefield';
+import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { OFFLINE_MESSAGE, useDiscordFetcherStore } from '..';
 import { useWidget } from '~/features/widgets';
 import { keepFocusElsewhere } from '~/utils/keepFocusElsewhere';
 
 const toast = useToast();
+const battlefield = useBattlefieldStore();
 
 const drawerIsOpen = ref(false);
 
@@ -315,6 +327,21 @@ const castNote = computed(() => {
   if (cast.turned !== aspect.value.turned) return 'Casts upright';
   return null;
 });
+
+/**
+ * The spell the cast casts, if any (#271): the half picked of a split or
+ * adventure card, or a modal double-faced card's instant or sorcery back,
+ * which the note under the step button names.
+ */
+const half = computed(
+  () =>
+    card.value &&
+    spellHalf(
+      card.value.scryfallInfo,
+      castAspect(card.value.scryfallInfo, aspect.value),
+    ),
+);
+const halfNote = computed(() => half.value && `Casts ${half.value.name}`);
 
 /** The card as previewed. */
 const preview = computed(
@@ -474,8 +501,37 @@ const clear = () => {
   discordFetchStore.clearCard();
 };
 
+/**
+ * A split or adventure card's cast waiting on which half (#271): where it goes, asked in
+ * a window first, like a Room's doors.
+ */
+const halfCast = ref<
+  { to: 'board'; at?: Position } | { to: 'graveyard' } | null
+>(null);
+
+/** Asks a split or adventure card's half first; anything else casts straight away. */
+const askingHalf = (pending: NonNullable<typeof halfCast.value>) => {
+  if (!card.value || !asksHalf(card.value.scryfallInfo)) return false;
+  halfCast.value = pending;
+  return true;
+};
+
+/** Casts the card on the half picked, where it was going. */
+const castHalf = (half: CardAspect) => {
+  const pending = halfCast.value;
+  halfCast.value = null;
+  if (!pending) return;
+  aspect.value = half;
+  if (pending.to === 'board') castToBoard(pending.at);
+  else graveyardNow();
+};
+
 /** Casts the card: to a free spot in view, or centered on a board point. */
 const cast = (at?: Position) => {
+  if (!askingHalf({ to: 'board', at })) castToBoard(at);
+};
+
+const castToBoard = (at?: Position) => {
   // Copied before the next card shows; a drop has no flight (#124). A card
   // cast on another aspect than previewed lands as previewed, then flips
   // over (#266), dropped or not.
@@ -484,8 +540,18 @@ const cast = (at?: Position) => {
   const landAs = castNote.value ? shown : null;
 
   // A fresh copy, so casting the same card twice gives two cards (#23).
+  const castHalf = half.value;
   const result = discordFetchStore.castToBoard(at, aspect.value);
   if (!result) return;
+  // A copy, so a token: its spell half usually wouldn't stay (#271). Warn,
+  // don't block; Undo takes it back.
+  if (castHalf)
+    toast.add({
+      ...spellHalfWarning(castHalf),
+      color: 'warning',
+      icon: 'i-lucide-triangle-alert',
+      actions: [undoAction(battlefield)],
+    });
   void animateCast(result.stack.id, source, landAs);
   afterCast(result.next);
 };
@@ -494,9 +560,13 @@ const animateGraveyard = useGraveyardAnimation();
 
 /** Casts the card without a stack (#175): logged, then gone. */
 const castToGraveyard = () => {
+  if (!askingHalf({ to: 'graveyard' })) graveyardNow();
+};
+
+const graveyardNow = () => {
   if (!card.value) return;
   const source = castSource(face());
-  const nextCard = discordFetchStore.castToGraveyard();
+  const nextCard = discordFetchStore.castToGraveyard(aspect.value);
   void animateGraveyard(source);
   afterCast(nextCard);
 };

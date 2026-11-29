@@ -14,7 +14,11 @@ import {
   readSavedCard,
   useBattlefieldStore,
 } from '~/features/battlefield';
-import { castAspect, type CardAspect } from '~/features/battlefield/cardFaces';
+import {
+  castAspect,
+  spellHalf,
+  type CardAspect,
+} from '~/features/battlefield/cardFaces';
 import { useSettingsStore } from '~/stores/settings';
 import type { BoardCard } from '~/types/PlayArea';
 import type { Position } from '@vueuse/core';
@@ -325,9 +329,18 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
    * that doesn't stay, such as an instant or sorcery: logs it as cast to the
    * graveyard, then shows the next card.
    */
-  async function castToGraveyard(): Promise<FetchResult | undefined> {
+  async function castToGraveyard(
+    previewed?: CardAspect,
+  ): Promise<FetchResult | undefined> {
     if (!card.value) return;
-    log.record('cast', { card: card.value.scryfallInfo, toGraveyard: true });
+    const info = card.value.scryfallInfo;
+    // Which half, for a card with a spell half (#271).
+    const half = previewed && spellHalf(info, castAspect(info, previewed));
+    log.record('cast', {
+      card: info,
+      toGraveyard: true,
+      ...(half && { half: half.name }),
+    });
     return nextAfterCast();
   }
 
