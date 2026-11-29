@@ -8,6 +8,8 @@ import {
   useEventLogStore,
   type EventEntry,
 } from '~/features/eventLog';
+import { isLandscapeFace } from '~/features/battlefield/cardFaces';
+import type { ScryfallCard } from '~/types/Scryfall';
 import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 
 function sampleLog() {
@@ -130,6 +132,44 @@ describe('scryfallCardFromSnapshot', () => {
       scryfall_uri: original.scryfall_uri,
       image_uris: { border_crop: original.image_uris!.border_crop },
     });
+  });
+
+  it.each([
+    [
+      'a split card',
+      { layout: 'split', type_line: 'Instant // Sorcery' },
+      true,
+    ],
+    ['a plane', { layout: 'planar', type_line: 'Plane — Dominaria' }, true],
+    [
+      'an aftermath card',
+      {
+        layout: 'split',
+        type_line: 'Sorcery // Sorcery',
+        keywords: ['Aftermath'],
+      },
+      false,
+    ],
+  ] as const)('keeps %s on its orientation', (_, overrides, landscape) => {
+    const original = makeScryfallCard({
+      ...overrides,
+      keywords: 'keywords' in overrides ? [...overrides.keywords] : [],
+      card_faces: [
+        { name: 'Left', type_line: overrides.type_line.split(' // ')[0] },
+        { name: 'Right', type_line: overrides.type_line.split(' // ')[1] },
+      ],
+    } as Partial<ScryfallCard>);
+    const log = useEventLogStore();
+    const entry = log.record('fetched', { card: original });
+
+    const rebuilt = scryfallCardFromSnapshot(entry.card);
+
+    expect(isLandscapeFace(rebuilt)).toBe(landscape);
+    // Logged again from the rebuilt card, as a cast after Previous is.
+    const again = log.record('cast', {
+      card: { ...makeCard(), scryfallInfo: rebuilt },
+    });
+    expect(!!again.card.landscape).toBe(landscape);
   });
 });
 
