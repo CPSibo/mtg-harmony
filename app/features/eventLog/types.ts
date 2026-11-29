@@ -25,6 +25,8 @@ export type LoggedCardText = Pick<
   | 'power'
   | 'toughness'
   | 'card_faces'
+  | 'layout'
+  | 'keywords'
 >;
 
 /** Why a new game started. */

@@ -9,8 +9,16 @@ import type { ScryfallCard } from '~/types/Scryfall';
 import type { LoggedCard, LoggedCardText } from './types';
 
 function textOf(card: ScryfallCard): LoggedCardText {
-  const { mana_cost, type_line, oracle_text, power, toughness, card_faces } =
-    card;
+  const {
+    mana_cost,
+    type_line,
+    oracle_text,
+    power,
+    toughness,
+    card_faces,
+    layout,
+    keywords,
+  } = card;
   return {
     mana_cost,
     type_line,
@@ -19,6 +27,10 @@ function textOf(card: ScryfallCard): LoggedCardText {
     toughness,
     // Text only: the log keeps the shown image once, as `imageUri`.
     card_faces: card_faces?.map(({ image_uris: _, ...text }) => text),
+    // A card rebuilt from this (On-deck's Previous) needs them to lie the
+    // right way: split cards and planes are landscape by layout.
+    layout,
+    keywords: keywords?.length ? [...keywords] : undefined,
   };
 }
 
