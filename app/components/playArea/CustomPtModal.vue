@@ -144,7 +144,7 @@ const props = defineProps<{
   card: BoardCard | undefined;
 }>();
 
-const PARTS = ['power', 'toughness'] as const;
+const PARTS = ['Power', 'Toughness'] as const;
 type Part = (typeof PARTS)[number];
 
 /** Set with a tap: hard to type on a phone's keyboard. */
