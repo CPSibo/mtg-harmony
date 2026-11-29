@@ -4,10 +4,12 @@ import { useScryfall } from '~/composables/useScryfall';
 import type { ScryfallCard } from '~/types/Scryfall';
 import { makeScryfallCard } from '../fixtures/cards';
 
-vi.mock('~/composables/scryfallFetch', () => ({ scryfallFetch: vi.fn() }));
+vi.mock('~/composables/scryfallFetch', () => ({
+  scryfallFetch: vi.fn(),
+  RATE_LIMIT_COOLDOWN_MS: 30_000,
+}));
 
 const mockedFetch = vi.mocked(scryfallFetch);
-const COOLDOWN_MS = 30_000;
 const PAUSED = 'Rate limited by Scryfall; pausing 30s before retrying...';
 const STOPPED =
   'Rate limited again after cooldown; stopping to avoid a temporary ban.';
@@ -87,46 +89,64 @@ describe('useScryfall().fetchMany', () => {
     ]);
   });
 
-  it('waits out the cooldown after a 429, then retries the same slot', async () => {
-    vi.useFakeTimers();
+  // #289: scryfallFetch itself now holds every request for the cooldown.
+  it('retries the same slot after a 429, leaving the wait to scryfallFetch', async () => {
     replies(429, card('A'), card('B'));
-    const stream = useScryfall().fetchMany(2);
 
-    expect((await stream.next()).value).toBe(PAUSED);
-
-    const retried = stream.next();
-    await vi.advanceTimersByTimeAsync(COOLDOWN_MS - 1);
-    expect(mockedFetch).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-
-    expect((await retried).value).toMatchObject({ data: { name: 'A' } });
-    expect((await stream.next()).value).toMatchObject({ data: { name: 'B' } });
-    expect((await stream.next()).done).toBe(true);
+    expect(await collect(useScryfall().fetchMany(2))).toEqual([
+      PAUSED,
+      'A',
+      'B',
+    ]);
+    expect(mockedFetch).toHaveBeenCalledTimes(3);
   });
 
   it('stops when the retry after the cooldown is rate limited too', async () => {
-    vi.useFakeTimers();
     replies(429, 429, card('Never fetched'));
-    const stream = useScryfall().fetchMany(3);
 
-    expect((await stream.next()).value).toBe(PAUSED);
-    const next = stream.next();
-    await vi.advanceTimersByTimeAsync(COOLDOWN_MS);
-
-    expect((await next).value).toBe(STOPPED);
-    expect((await stream.next()).done).toBe(true);
+    expect(await collect(useScryfall().fetchMany(3))).toEqual([
+      PAUSED,
+      STOPPED,
+    ]);
     expect(mockedFetch).toHaveBeenCalledTimes(2);
   });
 
   it('pauses again, rather than stopping, for a 429 after a card got through', async () => {
-    vi.useFakeTimers();
     replies(429, card('A'), 429, card('B'));
-    const stream = useScryfall().fetchMany(2);
 
-    const seen = collect(stream);
-    await vi.advanceTimersByTimeAsync(2 * COOLDOWN_MS);
+    expect(await collect(useScryfall().fetchMany(2))).toEqual([
+      PAUSED,
+      'A',
+      PAUSED,
+      'B',
+    ]);
+  });
 
-    expect(await seen).toEqual([PAUSED, 'A', PAUSED, 'B']);
+  it('passes its abort signal to every request', async () => {
+    replies(card('A'));
+    const abort = new AbortController();
+
+    await collect(useScryfall().fetchMany(1, abort.signal));
+
+    expect(mockedFetch).toHaveBeenCalledWith(expect.anything(), {
+      signal: abort.signal,
+    });
+  });
+
+  // #162, #289: a New game during the cooldown left it waiting 30s.
+  it('ends quietly once aborted, sending nothing more', async () => {
+    const abort = new AbortController();
+    mockedFetch
+      .mockResolvedValueOnce(new Response(JSON.stringify(card('A'))))
+      .mockImplementationOnce(() => {
+        abort.abort();
+        return Promise.reject(abort.signal.reason);
+      });
+
+    expect(await collect(useScryfall().fetchMany(3, abort.signal))).toEqual([
+      'A',
+    ]);
+    expect(mockedFetch).toHaveBeenCalledTimes(2);
   });
 });
 

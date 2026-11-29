@@ -26,6 +26,7 @@ let produce: (n: number) => FetchManyResult[];
 
 const fetchMany = vi.fn(async function* (
   n: number,
+  _signal?: AbortSignal,
 ): AsyncGenerator<FetchManyResult, void, unknown> {
   for (const result of produce(n)) {
     await Promise.resolve(); // Arrive one at a time, like real requests.
@@ -81,7 +82,10 @@ describe('discord fetcher store', () => {
       await settle(store);
 
       expect(result).toEqual({ success: true });
-      expect(fetchMany).toHaveBeenCalledExactlyOnceWith(10);
+      expect(fetchMany).toHaveBeenCalledExactlyOnceWith(
+        10,
+        expect.any(AbortSignal),
+      );
       expect(store.card?.scryfallInfo.name).toBe('Card 1');
       expect(store.queue.map((c) => c.scryfallInfo.name)).toEqual(
         Array.from({ length: 9 }, (_, i) => `Card ${i + 2}`),
@@ -193,7 +197,10 @@ describe('discord fetcher store', () => {
         store.fetchCards(5),
       ]);
 
-      expect(fetchMany).toHaveBeenCalledExactlyOnceWith(2);
+      expect(fetchMany).toHaveBeenCalledExactlyOnceWith(
+        2,
+        expect.any(AbortSignal),
+      );
       expect(a).toEqual(b);
       expect(store.queue).toHaveLength(2);
     });
@@ -203,7 +210,10 @@ describe('discord fetcher store', () => {
 
       await store.fetchCards(undefined);
 
-      expect(fetchMany).toHaveBeenCalledExactlyOnceWith(10);
+      expect(fetchMany).toHaveBeenCalledExactlyOnceWith(
+        10,
+        expect.any(AbortSignal),
+      );
     });
 
     // #159: On-deck's settings live in the settings store.
@@ -215,7 +225,7 @@ describe('discord fetcher store', () => {
 
       await store.next(); // 3 queued.
       await settle(store);
-      expect(fetchMany).toHaveBeenLastCalledWith(4);
+      expect(fetchMany).toHaveBeenLastCalledWith(4, expect.any(AbortSignal));
       await store.next(); // 2 queued.
       expect(fetchMany).toHaveBeenCalledOnce();
       await store.next(); // 1 queued: top up.
@@ -563,6 +573,20 @@ describe('discord fetcher store', () => {
       expect(fetchMany).toHaveBeenCalledTimes(2);
       expect(store.queue).toHaveLength(2);
       expect(store.fetchingCards).toBe(false);
+    });
+
+    // #289: a request waiting out a 429 cooldown went out 30s later anyway.
+    it("aborts the old fetch's requests", async () => {
+      const store = useDiscordFetcherStore();
+      pauseAfterFirstCard();
+      void store.fetchCards(5);
+      await vi.waitFor(() => expect(store.queue).toHaveLength(1));
+      const signal = fetchMany.mock.calls[0]![1];
+
+      expect(signal?.aborted).toBe(false);
+      store.reset();
+
+      expect(signal?.aborted).toBe(true);
     });
 
     it('shows nothing from a next() that was waiting at the reset', async () => {

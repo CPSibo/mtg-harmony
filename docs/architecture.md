@@ -611,8 +611,9 @@ drops anything that isn't a `https://scryfall.com/` page.
 - **Rate limiting** (`composables/scryfallFetch.ts`): every API request goes through `scryfallFetch`, which
   queues them in one line spaced at least 600 ms apart, across On-deck, Add Card and Swap art (#158). A request
   aborted while queued gives up its slot. Scryfall allows about 2 per second. Card images come from
-  `*.scryfall.io`, which has no rate limit, so they don't queue. A 429 waits out Scryfall's 30-second cooldown once; a second 429 stops the
-  batch.
+  `*.scryfall.io`, which has no rate limit, so they don't queue. A 429 holds the whole line for Scryfall's
+  30-second cooldown, whoever sent it (#289), and still reaches its caller. On-deck retries that card once after
+  the cooldown; a second 429 stops the batch.
 - **Images**: a fetched card without a usable image is retried once, then skipped. `pickImageUri()` prefers
   `border_crop`, then `normal`, then `small`.
 - **Look-ahead**: the fetcher fetches in batches of 10 into a queue. `next()` resolves as soon as the first card
@@ -623,7 +624,8 @@ drops anything that isn't a `https://scryfall.com/` page.
   its snapshot (once per card, so it keeps its ID while shown). "Next" steps forward through them again before
   taking a new card from the queue.
 - **New game** (`reset()`) abandons a fetch under way: it stops at its next card and keeps none of them, and a
-  `next()` that was waiting for it shows nothing (#162). The next fetch starts its own request.
+  `next()` that was waiting for it shows nothing (#162). Its requests are aborted, so one waiting out a 429
+  cooldown never goes out (#289). The next fetch starts its own request.
 
 ## Version
 
