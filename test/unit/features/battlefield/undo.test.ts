@@ -158,8 +158,8 @@ describe('undo and redo (#215)', () => {
   it('undoes a meld and an unmeld', () => {
     const board = useBattlefieldStore();
     const { bruna, gisela, brisela } = makeMeldCards();
-    const first = board.castCard(bruna).primary;
-    board.castCard(gisela);
+    const first = board.castCard(bruna, 'added').primary;
+    board.castCard(gisela, 'added');
     board.clearHistory();
     const melded = board.meld(first, brisela)!;
     board.unmeld(melded);
@@ -183,7 +183,7 @@ describe('undo and redo (#215)', () => {
       'Bruna, the Fading Light',
       'Gisela, the Broken Blade',
     ]);
-    expect(types()).toEqual(['cast', 'cast', 'melded', 'unmelded']);
+    expect(types()).toEqual(['added', 'added', 'melded', 'unmelded']);
   });
 
   it('forgets what it could redo once something new happens', () => {

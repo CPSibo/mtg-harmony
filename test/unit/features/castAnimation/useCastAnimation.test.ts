@@ -38,8 +38,8 @@ beforeEach(() => {
 function boardWithMeldPair() {
   const board = useBattlefieldStore();
   const cards = makeMeldCards();
-  board.castCard(cards.bruna);
-  board.castCard(cards.gisela);
+  board.castCard(cards.bruna, 'added');
+  board.castCard(cards.gisela, 'added');
   const [bruna, gisela] = board.stacks.map((s) => s.primary) as [
     BoardCard,
     BoardCard,
