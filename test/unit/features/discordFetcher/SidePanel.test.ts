@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import type { ScryfallCardResponse } from '~/composables/useScryfall';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { useDiscordFetcherStore } from '~/features/discordFetcher';
+import { useEventLogStore } from '~/features/eventLog';
 import { useWidgetRegistry } from '~/features/widgets';
 import SidePanel from '~/features/discordFetcher/components/SidePanel.vue';
 import { makeScryfallCard } from '../../fixtures/cards';
@@ -477,23 +478,38 @@ describe('SidePanel spell halves (#271)', () => {
   });
 });
 
-// #271: a split card asks which half it casts.
+// #271: a split card asks which half it casts, in a window like a Room's.
 describe('SidePanel split cards (#271)', () => {
-  const fireIce = () => ({
+  const fireIce = (keywords: string[] = []) => ({
     data: makeScryfallCard({
       name: 'Fire // Ice',
       layout: 'split',
+      keywords,
       card_faces: [
-        { name: 'Fire', type_line: 'Instant' },
-        { name: 'Ice', type_line: 'Instant' },
+        { name: 'Fire', type_line: 'Instant', mana_cost: '{1}{R}' },
+        { name: 'Ice', type_line: 'Instant', mana_cost: '{1}{U}' },
       ],
     }),
     date: new Date(),
   });
-  const aspectButton = () =>
-    document.querySelector<HTMLButtonElement>('button[data-aspect-step]');
+
+  async function showSplit(keywords: string[] = []) {
+    const results = [fireIce(keywords), ...bears(2)];
+    produce = (n) => results.splice(0, n);
+    mountInApp(SidePanel);
+    buttonNamed('On-deck').click();
+    await flushPromises();
+    buttonNamed('Next card').click();
+    await flushPromises();
+  }
+
+  const halfButton = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim().startsWith(name),
+    );
 
   beforeEach(() => {
+    toasts.length = 0;
     vi.stubGlobal(
       'Image',
       class {
@@ -503,22 +519,55 @@ describe('SidePanel split cards (#271)', () => {
   });
   afterEach(unmountAll);
 
-  it('steps between halves, naming the one it casts', async () => {
-    const results = [fireIce(), ...bears(2)];
-    produce = (n) => results.splice(0, n);
-    mountInApp(SidePanel);
-    buttonNamed('On-deck').click();
+  it('has no step button', async () => {
+    await showSplit(['Fuse']);
+
+    expect(document.querySelector('button[data-aspect-step]')).toBeNull();
+  });
+
+  it('asks which half before casting to the graveyard, and logs it', async () => {
+    await showSplit();
+
+    buttonNamed('Cast to graveyard').click();
     await flushPromises();
-    buttonNamed('Next card').click();
+    expect(document.body.textContent).toContain('Which half is cast?');
+    expect(useEventLogStore().entries.some((e) => e.type === 'cast')).toBe(
+      false,
+    );
+
+    halfButton('Ice')!.click();
     await flushPromises();
 
-    expect(aspectButton()?.getAttribute('aria-label')).toBe('Show Ice');
-    expect(document.body.textContent).toContain('Casts Fire');
+    const cast = useEventLogStore().entries.find((e) => e.type === 'cast');
+    expect(cast && 'half' in cast ? cast.half : undefined).toBe('Ice');
+  });
 
-    aspectButton()!.click();
-    await nextTick();
+  it('asks before casting to the board, then warns', async () => {
+    await showSplit(['Fuse']);
 
-    expect(aspectButton()?.getAttribute('aria-label')).toBe('Show Fire');
-    expect(document.body.textContent).toContain('Casts Ice');
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+
+    halfButton('Both halves')!.click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks).toHaveLength(1);
+    expect(toasts.at(-1)?.title).toBe('Cast Fire and Ice to the board');
+  });
+
+  it('casts nothing when the window is cancelled', async () => {
+    await showSplit();
+
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    buttonNamed('Cancel').click();
+    await flushPromises();
+
+    expect(useBattlefieldStore().stacks).toHaveLength(0);
+    expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe(
+      'Fire // Ice',
+    );
+    expect(document.body.textContent).not.toContain('Which half is cast?');
   });
 });
