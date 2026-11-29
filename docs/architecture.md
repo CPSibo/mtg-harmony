@@ -583,7 +583,8 @@ The log is split in two (#81):
   (`cast` and `added`), **all cards fetched** or **all** events, for this game, today or everything
   (`selectForExport`). Plain text is one line per event with local times; CSV has
   `time,event,card,details,scryfall_url,game` with UTC ISO times (`exportEntries`). `details` (`entryDetails`)
-  covers what a card name doesn't: an attachment's target, a copy's mode, a new game's reason.
+  covers what a card name doesn't: an attachment's target, a copy's mode, a new game's reason. A CSV field
+  starting with `=`, `+`, `-` or `@` gets a leading `'` so spreadsheets keep it as text (**+2 Mace**).
 - **Limits.** The current game keeps at most 2,000 entries (`MAX_ENTRIES`); a realistic long game, six players
   over two sittings, logs about 1,000. Past that, it keeps whichever is smaller: the last 24 hours or the newest
   250 entries. The archive keeps a year and at most 100,000 entries (`ARCHIVE_MAX_AGE_MS`,
