@@ -139,6 +139,9 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
   // Bumped by reset(). A fetch started before then belongs to the old game:
   // it stops at its next card and keeps none of them (#162).
   let generation = 0;
+  // Aborted by reset() too, so a request waiting out a 429 cooldown never
+  // goes out for the old game (#289).
+  let fetchAbort = new AbortController();
 
   async function fetchCards(count: number | undefined): Promise<FetchResult> {
     if (activeFetch) return activeFetch;
@@ -162,6 +165,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
 
       for await (const result of scryfall.fetchMany(
         count || settings.fetchCardCount,
+        fetchAbort.signal,
       )) {
         // Leaving the loop stops the generator, so no further requests.
         if (generation !== startedIn) return CANCELED;
@@ -353,6 +357,8 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
    */
   function reset() {
     generation++;
+    fetchAbort.abort();
+    fetchAbort = new AbortController();
     activeFetch = null;
     fetchingCards.value = false;
     queue.value = [];

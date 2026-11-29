@@ -1,17 +1,8 @@
 import type { ScryfallCard } from '~/types/Scryfall';
-import { scryfallFetch } from './scryfallFetch';
+import { RATE_LIMIT_COOLDOWN_MS, scryfallFetch } from './scryfallFetch';
 
 const SCRYFALL_ENDPOINT =
   'https://api.scryfall.com/cards/random?q=-t:land+game:paper';
-
-// Per Scryfall's docs: the first 429 buys you a 30s window where nothing
-// will be answered. Wait it out once; a second 429 after that means
-// something's wrong and we should bail rather than risk a temp ban.
-const RATE_LIMIT_COOLDOWN_MS = 30_000;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 function isRateLimitError(err: unknown): boolean {
   if (typeof err !== 'object' || err === null) return false;
@@ -30,8 +21,8 @@ class HttpError extends Error {
  * Fetches one random card, throwing an `HttpError` for any non-2xx response.
  * Spaced from every other Scryfall request by `scryfallFetch`.
  */
-async function getRandomCard(): Promise<ScryfallCard> {
-  const response = await scryfallFetch(SCRYFALL_ENDPOINT);
+async function getRandomCard(signal?: AbortSignal): Promise<ScryfallCard> {
+  const response = await scryfallFetch(SCRYFALL_ENDPOINT, { signal });
   if (!response.ok) throw new HttpError(response.status);
   return (await response.json()) as ScryfallCard;
 }
@@ -50,12 +41,12 @@ export async function fetchCardById(id: string): Promise<ScryfallCard> {
 }
 
 export function useScryfall() {
-  async function fetchOne(): Promise<ScryfallCardResponse> {
-    let response = await getRandomCard();
+  async function fetchOne(signal?: AbortSignal): Promise<ScryfallCardResponse> {
+    let response = await getRandomCard(signal);
 
     // Retry once if the card has no usable image (e.g. image_status 'missing').
     if (!hasUsableImage(response)) {
-      response = await getRandomCard();
+      response = await getRandomCard(signal);
 
       if (!hasUsableImage(response)) {
         throw new Error('Fetched card has no image');
@@ -83,23 +74,28 @@ export function useScryfall() {
    * Fetches `n` cards, yielding each as soon as it's ready. Individual
    * errors are yielded as strings (matching `fetch`'s error shape) rather
    * than throwing, so one bad card doesn't kill the stream. A 429 is
-   * treated specially: wait out Scryfall's 30s cooldown once, and if it
-   * happens again immediately after, stop entirely rather than keep
-   * hammering an endpoint that's already flagged us.
+   * treated specially: retry its slot once, which `scryfallFetch` holds
+   * for Scryfall's cooldown, and if that's rate limited too, stop entirely
+   * rather than keep hammering an endpoint that's already flagged us.
+   * Aborting `signal` cancels the request under way or waiting, and ends
+   * the stream without an error.
    */
   async function* fetchMany(
     n: number,
+    signal?: AbortSignal,
   ): AsyncGenerator<ScryfallCardResponse | string, void, unknown> {
     let fetched = 0;
     let rateLimitedOnce = false;
 
     while (fetched < n) {
       try {
-        const result = await fetchOne();
+        const result = await fetchOne(signal);
         yield result;
         fetched++;
         rateLimitedOnce = false; // reset once we successfully get through
       } catch (err) {
+        if (signal?.aborted) return;
+
         if (isRateLimitError(err)) {
           if (rateLimitedOnce) {
             yield 'Rate limited again after cooldown; stopping to avoid a temporary ban.';
@@ -108,7 +104,6 @@ export function useScryfall() {
 
           rateLimitedOnce = true;
           yield `Rate limited by Scryfall; pausing ${RATE_LIMIT_COOLDOWN_MS / 1000}s before retrying...`;
-          await sleep(RATE_LIMIT_COOLDOWN_MS);
           continue; // retry this slot, don't count it against n
         }
 
