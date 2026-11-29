@@ -33,7 +33,7 @@ export function useResultAspects() {
   };
 
   const stepLabel = (card: ScryfallCard) =>
-    aspectStepLabel(aspectOf(card), nextAspect(card, aspectOf(card)));
+    aspectStepLabel(aspectOf(card), nextAspect(card, aspectOf(card)), card);
 
   // The result as a board card on its aspect, for the board's image rules.
   const preview = (card: ScryfallCard): BoardCard => ({
@@ -48,8 +48,13 @@ export function useResultAspects() {
   const imageOf = (card: ScryfallCard) => shownImageUri(preview(card));
   const landscapeOf = (card: ScryfallCard) => isLandscape(preview(card));
 
-  /** What adding the result on its spell half does, if it's on one. */
+  /**
+   * What adding the result on its spell half does, if it's been stepped to
+   * one. A split card's first half is a spell half too, but it's the card as
+   * it comes, so needs no note.
+   */
   const noteOf = (card: ScryfallCard) => {
+    if (!stepped.value[card.id]) return undefined;
     const half = spellHalf(card, aspectOf(card));
     if (!half) return undefined;
     return half.adventure ? 'Adds it on an adventure' : `Adds ${half.name}`;
