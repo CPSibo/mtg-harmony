@@ -747,7 +747,7 @@ describe('setQueue (#268)', () => {
   });
 });
 
-// #271: the spell half of an adventure, prepare or MDFC card.
+// #271: the Adventure of an adventure card.
 describe('casting a spell half', () => {
   const SPELL = { flipped: false, turned: false, spell: true };
 
