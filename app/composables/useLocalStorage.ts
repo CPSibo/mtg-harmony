@@ -8,6 +8,9 @@ const pending = new Map<
   { value: unknown; timer: ReturnType<typeof setTimeout> }
 >();
 
+/** Set once another tab owns the saved game (#285): writing would undo its saves. */
+let stopped = false;
+
 let saveErrorHandler: (() => void) | undefined;
 let saveErrorReported = false;
 
@@ -20,6 +23,7 @@ export function onSaveError(handler: () => void): void {
 }
 
 function write(key: string, value: unknown): void {
+  if (stopped) return;
   try {
     localStorage.setItem(key, stringify(value));
   } catch (ex) {
@@ -44,6 +48,16 @@ export function flushSaves(): void {
 }
 
 /**
+ * Drops pending saves and ignores every later save and remove, for a tab that
+ * has handed the game to another tab (#285). Flush first to keep what's pending.
+ */
+export function stopSaving(): void {
+  stopped = true;
+  for (const { timer } of pending.values()) clearTimeout(timer);
+  pending.clear();
+}
+
+/**
  * Every store saves an object stamped with its own `version` (#154). A
  * store bumps its version when its saved shape changes; `load` then ignores
  * older saves, or a store migrates them before calling it.
@@ -54,6 +68,7 @@ export function useLocalStorage() {
    * 200 ms. With a `version`, `value` is an object and is saved stamped with it.
    */
   function save(key: string, value: unknown, version?: number): void {
+    if (stopped) return;
     if (version !== undefined) value = { ...(value as object), version };
     clearTimeout(pending.get(key)?.timer);
     const timer = setTimeout(() => {
@@ -93,6 +108,7 @@ export function useLocalStorage() {
   }
 
   function remove(key: string): void {
+    if (stopped) return;
     try {
       localStorage.removeItem(key);
     } catch (ex) {

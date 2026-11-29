@@ -21,7 +21,12 @@ export async function resetAppStorage(): Promise<void> {
   });
 }
 
-function button(label: string, primary: boolean, onClick: () => void) {
+/** A button for the plain-DOM panels shown outside Vue. */
+export function panelButton(
+  label: string,
+  primary: boolean,
+  onClick: () => void,
+) {
   const el = document.createElement('button');
   el.type = 'button';
   el.textContent = label;
@@ -70,8 +75,8 @@ export function showStartupFailure(error: unknown): void {
   const actions = document.createElement('div');
   actions.className = 'flex gap-2';
   actions.append(
-    button('Reload', false, () => location.reload()),
-    button('Reset app data', true, () => {
+    panelButton('Reload', false, () => location.reload()),
+    panelButton('Reset app data', true, () => {
       void resetAppStorage().then(() => location.reload());
     }),
   );

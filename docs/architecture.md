@@ -240,6 +240,26 @@ Saves are debounced per key: a burst of changes writes once, 200 ms after the la
 last change isn't lost when a phone kills the tab. If a write fails, the error is logged and the first failure in
 a session shows a toast.
 
+### One tab at a time
+
+Each store saves its whole state, so two tabs saving would write over each other's game (#285). One tab owns the save
+(`app/tabOwnership.ts`), and the newest tab wins:
+
+1. `main.ts` mounts the app only once `claimSaves()` resolves. A lone tab gets the `mtg-harmony` Web Lock straight
+   away (`ifAvailable`).
+2. If another tab holds it, the new tab posts `take-over` on the `mtg-harmony` BroadcastChannel and waits for the
+   lock.
+3. The owner writes its pending saves (`flushSaves`), stops saving (`stopSaving`: later saves and removes are
+   dropped), covers itself with **MTG Harmony is open in another tab**, and lets the lock go. The new tab then loads
+   the game as the older tab left it.
+4. **Use here** on the cover reloads that tab, which takes the game back the same way.
+
+If the owner doesn't answer within 2 s (a frozen tab), the new tab steals the lock. The old tab then stops saving
+without flushing, since its pending saves would undo the new owner's. A background tab still gets the message (Chrome
+doesn't freeze a tab that holds a Web Lock), so it's already covered when it comes back into view. A tab the browser
+discarded reloads when it's shown again, and so takes the game over as the newest tab. Without Web Locks (an old
+browser, or off HTTPS away from `localhost`), tabs save as they did before.
+
 ## The board
 
 `components/playArea/Board.vue` renders a fixed 5000 × 5000 px canvas inside a full-screen wrapper. The canvas is
