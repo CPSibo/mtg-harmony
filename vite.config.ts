@@ -136,6 +136,9 @@ export default defineConfig({
       // Theme CSS only for the components the app imports, not all ~125:
       // about 100 kB less CSS.
       experimental: { componentDetection: true },
+      // Dark only (#303): no plugin following the OS, which would take the
+      // `dark` class off <html> under a light setting.
+      colorMode: false,
       ui: {
         colors: {
           primary: 'fuchsia',

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { BoardColor } from '~/features/boardBackground/colors';
 import {
   DARK_SPOTLIGHTS,
-  LIGHT_SPOTLIGHTS,
   SPOTLIGHT_SPACING,
   spotlightTile,
   type SpotlightTile,
@@ -95,11 +94,14 @@ describe('spotlightTile', () => {
         expect([...tile.pixels.slice(i, i + 3)]).toEqual(red);
   });
 
-  it('takes its colors and strength from the theme', () => {
-    const dark = spotlightTile(['W'], DARK_SPOTLIGHTS)!;
-    const light = spotlightTile(['W'], LIGHT_SPOTLIGHTS)!;
-    expect(pixel(dark, 0, 0).slice(0, 3)).toEqual(hex('#f3e9c6'));
-    expect(pixel(light, 0, 0).slice(0, 3)).toEqual(hex('#e0bf5c'));
-    expect(pixel(light, 0, 0)[3]).toBeGreaterThan(pixel(dark, 0, 0)[3]);
+  it('takes its colors and strength from the palette', () => {
+    const board = spotlightTile(['W'], DARK_SPOTLIGHTS)!;
+    const other = spotlightTile(['W'], {
+      colors: { ...DARK_SPOTLIGHTS.colors, W: '#e0bf5c' },
+      strength: 0.1,
+    })!;
+    expect(pixel(board, 0, 0).slice(0, 3)).toEqual(hex('#f3e9c6'));
+    expect(pixel(other, 0, 0).slice(0, 3)).toEqual(hex('#e0bf5c'));
+    expect(pixel(other, 0, 0)[3]).toBeGreaterThan(pixel(board, 0, 0)[3]);
   });
 });

@@ -87,6 +87,8 @@ const boardCard = (page: Page, name: string) =>
 test.beforeEach(async ({ page }) => {
   await mockScryfall(page);
   await page.goto('/');
+  // The app mounts after the page loads: keys sent before then are lost.
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
 });
 
 test('two meld halves meld into one card and unmeld again', async ({

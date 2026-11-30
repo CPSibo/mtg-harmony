@@ -8,7 +8,7 @@ export const SPOTLIGHT_RADIUS = 1.35;
 /** Rows are this much of the spacing apart, offset by half a step. */
 const ROW = 0.87;
 
-/** One theme's spotlight colors and strength at their centers. */
+/** The spotlight colors and their strength at their centers. */
 export interface SpotlightPalette {
   colors: Readonly<Record<BoardColor, string>>;
   strength: number;
@@ -25,12 +25,6 @@ export const DARK_SPOTLIGHTS: SpotlightPalette = Object.freeze({
     C: '#8f8b84',
   }),
   strength: 0.08,
-});
-
-/** The light board: a warmer white, which would vanish otherwise, a little stronger. */
-export const LIGHT_SPOTLIGHTS: SpotlightPalette = Object.freeze({
-  colors: Object.freeze({ ...DARK_SPOTLIGHTS.colors, W: '#e0bf5c' }),
-  strength: 0.1,
 });
 
 /** Board px per pixel of the spotlight bitmap. They're soft enough to scale up. */

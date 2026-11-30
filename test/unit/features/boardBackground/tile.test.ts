@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   DARK_PALETTE,
-  LIGHT_PALETTE,
   type BoardColor,
 } from '~/features/boardBackground/colors';
 import { emblemBody } from '~/features/boardBackground/emblems';
@@ -101,9 +100,9 @@ describe('buildTile emblem styles (#250)', () => {
 
 describe('emblemPreview', () => {
   it('draws one medallion in the theme ink for the color', () => {
-    const svg = emblemPreview('stars', 'G', LIGHT_PALETTE);
+    const svg = emblemPreview('stars', 'G', DARK_PALETTE);
     expect(svg).toContain(emblemBody('stars', 'G'));
-    expect(svg).toContain(`stop-color='${LIGHT_PALETTE.ink.G}'`);
+    expect(svg).toContain(`stop-color='${DARK_PALETTE.ink.G}'`);
     expect(svg.match(/<svg /g)).toHaveLength(1);
   });
 });

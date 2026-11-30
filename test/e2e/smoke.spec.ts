@@ -45,6 +45,8 @@ async function mockScryfall(page: Page) {
 test.beforeEach(async ({ page }) => {
   await mockScryfall(page);
   await page.goto('/');
+  // The app mounts after the page loads: keys sent before then are lost.
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
 });
 
 /**

@@ -32,6 +32,8 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
   await page.goto('/');
+  // The app mounts after the page loads: keys sent before then are lost.
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
 });
 
 test("shows a card whose image URL has a ' in it", async ({ page }) => {

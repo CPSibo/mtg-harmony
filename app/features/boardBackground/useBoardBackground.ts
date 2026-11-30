@@ -1,9 +1,9 @@
 import { refDebounced } from '@vueuse/core';
 import { computed, onScopeDispose, readonly, ref, watch, type Ref } from 'vue';
-import { DARK_PALETTE, LIGHT_PALETTE, type BoardColor } from './colors';
+import { DARK_PALETTE, type BoardColor } from './colors';
 import { DEFAULT_EMBLEM_STYLE, type EmblemStyle } from './emblems';
 import { bitmapUrl, preloadImages, rasterUrl } from './images';
-import { DARK_SPOTLIGHTS, LIGHT_SPOTLIGHTS, spotlightTile } from './spotlights';
+import { DARK_SPOTLIGHTS, spotlightTile } from './spotlights';
 import { buildTile, svgUrl } from './tile';
 
 /** How long the backdrop takes to fade out; `.board-layer--hidden` matches it. */
@@ -26,8 +26,6 @@ export interface BoardBackgroundOptions {
   settleMs?: number;
   /** How long to keep the old level of detail set while the new one fades in. */
   lodFadeMs?: () => number;
-  /** Whether the dark theme shows: only its images are built. */
-  dark?: () => boolean;
   /** How the emblems are drawn (#250). */
   emblems?: () => EmblemStyle;
 }
@@ -57,14 +55,12 @@ export function detailStep(resolution: number): number {
 
 /**
  * Sets the board background's CSS variables on `target` (#246): a lattice
- * tile and, unless `spotlights` is off, a spotlight bitmap, in the colors of
- * the theme that shows (`dark`). Sizes are in board px: the CSS scales them by
+ * tile and, unless `spotlights` is off, a spotlight bitmap. Sizes are in board px: the CSS scales them by
  * `--s` and moves them by `--x` and `--y`, which the backdrop sets, so make
  * `target` an element around it (these don't resolve `--s` themselves). None
  * while off.
  *
- * Rebuilt only when the settings or the theme change, and never shown
- * half-built: `shown`
+ * Rebuilt only when the settings change, and never shown half-built: `shown`
  * goes false, the backdrop fades out while the new images are built and
  * decoded, then they're swapped in and it fades back in. That covers the
  * build's time, and the first load too. The grid needs nothing built, so it
@@ -94,7 +90,6 @@ export function useBoardBackground(
     resolution = () => 1,
     settleMs = SETTLE_MS,
     lodFadeMs = defaultLodFade,
-    dark = () => false,
     emblems = () => DEFAULT_EMBLEM_STYLE,
   }: BoardBackgroundOptions = {},
 ): BoardBackground {
@@ -118,12 +113,7 @@ export function useBoardBackground(
   // off. See `build` for its parts.
   const key = computed(() =>
     enabled()
-      ? [
-          dark() ? 'D' : 'L',
-          emblems(),
-          colors().join(''),
-          spotlights() ? '+' : '',
-        ].join(' ')
+      ? [emblems(), colors().join(''), spotlights() ? '+' : ''].join(' ')
       : null,
   );
   const step = computed(() => detailStep(resolution()));
@@ -276,23 +266,16 @@ async function empty(): Promise<Built> {
 
 /**
  * Builds a selection with the lattice rendered at `detail`. The selection is
- * `D` or `L` for the theme, the emblem style, the colors, then `+` if they're
- * washed with spotlights, separated by spaces.
+ * the emblem style, the colors, then `+` if they're washed with spotlights,
+ * separated by spaces.
  */
 async function build(selection: string, detail: number): Promise<Built> {
-  const [theme, style, colors = '', wash] = selection.split(' ');
-  const dark = theme === 'D';
+  const [style, colors = '', wash] = selection.split(' ');
   const washed = wash === '+';
   const picked = [...colors] as BoardColor[];
-  const tile = buildTile(
-    picked,
-    dark ? DARK_PALETTE : LIGHT_PALETTE,
-    style as EmblemStyle,
-  );
+  const tile = buildTile(picked, DARK_PALETTE, style as EmblemStyle);
   const lattice: Lattice = { svg: svgUrl(tile.svg), size: tile.size, detail };
-  const s = washed
-    ? spotlightTile(picked, dark ? DARK_SPOTLIGHTS : LIGHT_SPOTLIGHTS)
-    : null;
+  const s = washed ? spotlightTile(picked, DARK_SPOTLIGHTS) : null;
   const spots = s && (await bitmapUrl(s.pixels, s.pixelWidth, s.pixelHeight));
   const tiles = await renderTile(lattice, detail);
   return {

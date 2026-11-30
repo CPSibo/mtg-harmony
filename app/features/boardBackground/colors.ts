@@ -49,7 +49,7 @@ export function colorsOfCards(
   return normalizeBoardColors([...found]);
 }
 
-/** The colors and strengths of one theme's background. */
+/** The colors and strengths of the board background. */
 export interface BoardPalette {
   /** The lattice lines and where each motif's ink fades to. */
   neutral: string;
@@ -61,7 +61,7 @@ export interface BoardPalette {
   motifs: number;
 }
 
-/** The dark board, as tuned in the prototypes (#246). */
+/** The board's colors, as tuned in the prototypes (#246). The app is dark only (#303). */
 export const DARK_PALETTE: BoardPalette = Object.freeze({
   neutral: '#cfc8bb',
   ink: Object.freeze({
@@ -76,21 +76,3 @@ export const DARK_PALETTE: BoardPalette = Object.freeze({
   lines: 0.1,
   motifs: 0.2,
 });
-
-/** The light board: dark ink on the light background, a little stronger. */
-export const LIGHT_PALETTE: BoardPalette = Object.freeze({
-  neutral: '#5c5548',
-  ink: Object.freeze({
-    W: '#a8862a',
-    U: '#2f6fae',
-    B: '#6a4592',
-    R: '#c0452f',
-    G: '#2f7d48',
-    C: '#6f6a62',
-    N: '#4a443a',
-  }),
-  lines: 0.14,
-  motifs: 0.35,
-});
-
-// The spotlight colors are CSS variables per theme, in Board.vue.
