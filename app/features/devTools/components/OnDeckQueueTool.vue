@@ -7,7 +7,7 @@
     </p>
 
     <div class="flex flex-wrap gap-1">
-      <UButton
+      <AppButton
         v-for="pick in QUICK_PICKS"
         :key="pick.label"
         size="xs"
@@ -25,14 +25,14 @@
       @keydown.enter="pickCard('query', text, 'query')"
     />
     <div class="flex gap-2">
-      <UButton
+      <AppButton
         size="sm"
         label="Random match"
         :loading="busy === 'query'"
         :disabled="!!busy || !text.trim()"
         @click="pickCard('query', text, 'query')"
       />
-      <UButton
+      <AppButton
         size="sm"
         variant="outline"
         label="Exact name"
@@ -64,7 +64,7 @@
           {{ i + 1 }}. {{ card.scryfallInfo.name }}
           <span class="text-xs text-muted">{{ card.scryfallInfo.layout }}</span>
         </span>
-        <UButton
+        <AppButton
           size="xs"
           variant="ghost"
           icon="i-lucide-arrow-up"
@@ -72,7 +72,7 @@
           :disabled="i === 0"
           @click="move(i)"
         />
-        <UButton
+        <AppButton
           size="xs"
           variant="ghost"
           color="error"
@@ -83,7 +83,7 @@
       </li>
     </ol>
 
-    <UButton
+    <AppButton
       class="self-start"
       size="sm"
       color="warning"
@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UInput from '@nuxt/ui/components/Input.vue';
 import USwitch from '@nuxt/ui/components/Switch.vue';
 import { ref } from 'vue';

@@ -22,7 +22,7 @@
       @click.stop="editPt?.(card)"
       @contextmenu.prevent.stop
     >
-      <UIcon name="i-lucide-pencil" />
+      <AppIcon name="i-lucide-pencil" />
     </button>
     <div class="custom-pt-pill">
       <button
@@ -73,7 +73,7 @@
 
 <script setup lang="ts">
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import { computed, inject } from 'vue';
 import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
 import { useBattlefieldStore } from '~/features/battlefield';

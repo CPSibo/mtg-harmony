@@ -15,8 +15,10 @@
       >
         <span class="text-sm font-medium">{{ group.legend }}</span>
         <div class="flex flex-wrap items-center gap-2">
-          <UFieldGroup>
-            <UButton
+          <div
+            class="relative inline-flex -space-x-px *:not-only:first:rounded-e-none *:not-only:last:rounded-s-none *:not-last:not-first:rounded-none *:focus-visible:z-[1]"
+          >
+            <AppButton
               v-for="option in group.options"
               :key="option.value"
               :label="option.label"
@@ -29,8 +31,8 @@
               "
               @click="group.model.value = option.value"
             />
-          </UFieldGroup>
-          <UButton
+          </div>
+          <AppButton
             v-if="group.legend === 'Format'"
             icon="i-lucide-clipboard-copy"
             label="Copy"
@@ -45,21 +47,20 @@
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         icon="i-lucide-download"
         :disabled="!!disabledReason"
         :title="disabledReason"
         @click="download"
       >
         Download
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
-import UFieldGroup from '@nuxt/ui/components/FieldGroup.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useToast } from '@nuxt/ui/composables';
 import { computed, ref, type Ref } from 'vue';

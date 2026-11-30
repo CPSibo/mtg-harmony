@@ -67,7 +67,7 @@ const style = computed(() => ({
 }));
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .drag-ghost {
   position: fixed;
   z-index: 100;

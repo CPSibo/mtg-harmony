@@ -9,7 +9,7 @@
     description="A table helper for Discord, Lord of Disharmony"
   >
     <template #title>
-      <UIcon
+      <AppIcon
         name="i-lucide-info"
         class="size-5"
       />
@@ -97,7 +97,7 @@
 
 <script setup lang="ts">
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { APP_VERSION } from '~/utils/appVersion';

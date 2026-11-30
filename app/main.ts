@@ -2,21 +2,18 @@ import '@fontsource-variable/public-sans';
 // A subset of mana-font: see scripts/fonts/mana.mjs (#101).
 import './assets/css/mana.css';
 import './assets/css/main.css';
+// The Lucide icons, as classes: see scripts/icons/lucide.mjs (#100, #304).
+import './assets/css/icons.css';
 import './assets/css/mana-overrides.css';
 
-import { addCollection } from '@iconify/vue';
 import ui from '@nuxt/ui/vue-plugin';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './App.vue';
 import { registerServiceWorker } from './pwa/register';
-import lucide from './assets/icons/lucide.json';
 import { showStartupFailure } from './startupRecovery';
 import { claimSaves, showOpenElsewhere, TAB_LOCK } from './tabOwnership';
 import { flushSaves, stopSaving } from './composables/useLocalStorage';
-
-// The icons ship in the bundle, so none is fetched from the Iconify API (#100).
-addCollection(lucide);
 
 const app = createApp(App).use(createPinia()).use(ui);
 

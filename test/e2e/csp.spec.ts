@@ -118,6 +118,10 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('button', { name: 'On-deck' })).toBeVisible();
 });
 
+// A short test can end while the app still loads a lazy chunk through
+// `enforcePolicy`'s route, which then fails outside any test.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
 // Proves the policy is in force and violations are seen, so the next test
 // can't pass by watching nothing.
 test('the policy is enforced and its violations are caught', async ({

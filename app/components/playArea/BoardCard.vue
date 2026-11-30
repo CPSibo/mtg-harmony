@@ -52,7 +52,7 @@
             :class="door === 0 ? 'bottom-0' : 'top-0'"
             aria-hidden="true"
           >
-            <UIcon
+            <AppIcon
               name="i-lucide-lock"
               class="door-lock-icon"
             />
@@ -66,7 +66,7 @@
           aria-hidden="true"
         >
           <div class="adventure-label">
-            <UIcon
+            <AppIcon
               name="i-lucide-map"
               class="adventure-icon"
             />
@@ -107,7 +107,7 @@
           "
           class="attach-overlay text-5xl"
         >
-          <UIcon
+          <AppIcon
             :name="
               battlefield.attachMode === 'under'
                 ? 'i-lucide-layers'
@@ -134,7 +134,7 @@
           class="modifier-icon gap-1 flex items-center bg-gray-950/90 px-1 py-0.5 rounded-sm"
           :title="`${name} is locked`"
         >
-          <UIcon name="i-lucide-lock" />
+          <AppIcon name="i-lucide-lock" />
           {{ name }}
         </span>
       </template>
@@ -200,7 +200,7 @@
 <script setup lang="ts">
 import { useMoveAnimation } from '~/features/castAnimation';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import { useElementHover, useFocus } from '@vueuse/core';
 import { useDoubleTap } from '~/composables/useDoubleTap';
 import SharedCardText from '~/components/shared/CardText.vue';

@@ -1,5 +1,5 @@
 <template>
-  <UButton
+  <AppButton
     color="neutral"
     variant="outline"
     trailing-icon="i-lucide-chevron-right"
@@ -33,7 +33,7 @@
         >
           <span class="flex items-center gap-2 font-semibold text-highlighted">
             {{ style.name }}
-            <UIcon
+            <AppIcon
               v-if="style.id === settings.boardEmblemStyle"
               name="i-lucide-check"
               class="size-4 text-primary"
@@ -55,9 +55,9 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { computed, ref } from 'vue';

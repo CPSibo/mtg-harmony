@@ -36,7 +36,7 @@
             >
             <span class="max-md:sr-only">{{ LABELS[part] }}</span>
           </label>
-          <UButton
+          <AppButton
             icon="i-lucide-minus"
             color="neutral"
             variant="soft"
@@ -61,7 +61,7 @@
             @blur="texts[part] = undefined"
             @keydown.enter="($event.target as HTMLInputElement).blur()"
           />
-          <UButton
+          <AppButton
             icon="i-lucide-plus"
             color="neutral"
             variant="soft"
@@ -70,7 +70,7 @@
             :disabled="typeof card.customPt[part] !== 'number'"
             @click="battlefield.stepCustomPt(card, part, 1)"
           />
-          <UButton
+          <AppButton
             v-for="letter in LETTERS"
             :key="letter"
             :color="card.customPt[part] === letter ? 'primary' : 'neutral'"
@@ -82,11 +82,11 @@
             @click="toggleLetter(card, part, letter)"
           >
             {{ letter }}
-          </UButton>
+          </AppButton>
         </div>
 
         <div class="flex gap-2">
-          <UButton
+          <AppButton
             color="neutral"
             variant="soft"
             size="xl"
@@ -94,8 +94,8 @@
             @click="battlefield.stepCustomPt(card, 'both', -1)"
           >
             −1/−1
-          </UButton>
-          <UButton
+          </AppButton>
+          <AppButton
             color="neutral"
             variant="soft"
             size="xl"
@@ -103,13 +103,13 @@
             @click="battlefield.stepCustomPt(card, 'both', 1)"
           >
             +1/+1
-          </UButton>
+          </AppButton>
         </div>
       </template>
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
@@ -117,20 +117,20 @@
         @click="turnOff"
       >
         Turn off
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         color="primary"
         size="xl"
         @click="open = false"
       >
         Done
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UInput from '@nuxt/ui/components/Input.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { reactive } from 'vue';

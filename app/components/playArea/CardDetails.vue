@@ -55,7 +55,7 @@
       </div>
 
       <div class="flex flex-col gap-3">
-        <UButton
+        <AppButton
           color="neutral"
           variant="soft"
           size="xl"
@@ -67,11 +67,11 @@
             :class="['ms', `ms-${card.tapped ? 'untap' : 'tap'}`, 'ms-2x']"
           />
           {{ card.tapped ? 'Untap' : 'Tap' }}
-        </UButton>
+        </AppButton>
 
         <!-- An adventure card goes on its adventure, off the battlefield, and
              comes back as its creature (#270). -->
-        <UButton
+        <AppButton
           v-if="card.presence === 'adventure'"
           icon="i-lucide-swords"
           color="primary"
@@ -80,8 +80,8 @@
           @click="castCreature"
         >
           Cast creature
-        </UButton>
-        <UButton
+        </AppButton>
+        <AppButton
           v-else-if="hasAdventure(card.scryfallInfo)"
           icon="i-lucide-map"
           color="neutral"
@@ -90,9 +90,9 @@
           @click="sendOnAdventure"
         >
           Go on an adventure
-        </UButton>
+        </AppButton>
 
-        <UButton
+        <AppButton
           icon="i-lucide-flip-horizontal-2"
           color="neutral"
           variant="soft"
@@ -100,10 +100,10 @@
           @click="flipOver"
         >
           Flip over
-        </UButton>
+        </AppButton>
 
         <!-- A Room's doors lock and unlock one at a time (#145). -->
-        <UButton
+        <AppButton
           v-for="(door, i) in doorNames(card)"
           :key="door"
           :icon="isLocked(i) ? 'i-lucide-lock-open' : 'i-lucide-lock'"
@@ -113,9 +113,9 @@
           @click="toggleDoor(i)"
         >
           {{ isLocked(i) ? 'Unlock' : 'Lock' }} {{ door }}
-        </UButton>
+        </AppButton>
 
-        <UButton
+        <AppButton
           :icon="showImage ? 'i-lucide-text' : 'i-lucide-image'"
           color="neutral"
           variant="soft"
@@ -123,9 +123,9 @@
           @click="toggleShownAs"
         >
           {{ showImage ? 'Show text' : 'Show art' }}
-        </UButton>
+        </AppButton>
 
-        <UButton
+        <AppButton
           v-if="canTurn(card)"
           icon="i-lucide-rotate-cw"
           color="neutral"
@@ -134,11 +134,11 @@
           @click="turn"
         >
           Flip 180°
-        </UButton>
+        </AppButton>
 
         <!-- Only with both halves on the board (#143). The melded card comes
              from Scryfall, so it needs a connection. -->
-        <UButton
+        <AppButton
           v-if="canMeld"
           icon="i-lucide-merge"
           color="neutral"
@@ -156,9 +156,9 @@
           @click="meld"
         >
           Meld
-        </UButton>
+        </AppButton>
 
-        <UButton
+        <AppButton
           v-if="card.meldedFrom"
           icon="i-lucide-split"
           color="neutral"
@@ -167,11 +167,11 @@
           @click="unmeld"
         >
           Unmeld
-        </UButton>
+        </AppButton>
 
         <!-- Tokens the card makes, from Scryfall (#203): one is created at
              once, several open a picker. -->
-        <UButton
+        <AppButton
           v-if="tokens.length"
           icon="i-lucide-circle-plus"
           color="neutral"
@@ -185,9 +185,9 @@
           {{
             tokens.length === 1 ? `Create ${tokens[0]!.name}` : 'Create token…'
           }}
-        </UButton>
+        </AppButton>
 
-        <UButton
+        <AppButton
           color="primary"
           variant="soft"
           size="xl"
@@ -197,12 +197,16 @@
         >
           <span class="ms ms-ability-first-strike ms-2x" />
           Counters
-        </UButton>
+        </AppButton>
 
         <!-- Power and toughness set by hand, over the card's own. Clicks on
              the card's box change them; the pencil sets them in a window. -->
-        <UFieldGroup class="w-full">
-          <UButton
+        <!-- One bar: the buttons share their inner edges. -->
+        <div
+          role="group"
+          class="w-full relative inline-flex -space-x-px *:not-only:first:rounded-e-none *:not-only:last:rounded-s-none *:not-last:not-first:rounded-none *:focus-visible:z-[1]"
+        >
+          <AppButton
             icon="i-lucide-swords"
             :color="card.customPt ? 'secondary' : 'neutral'"
             variant="soft"
@@ -214,8 +218,8 @@
             @click="toggleCustomPt"
           >
             {{ card.customPt ? 'Turn off P/T' : 'Custom P/T' }}
-          </UButton>
-          <UButton
+          </AppButton>
+          <AppButton
             v-if="card.customPt"
             icon="i-lucide-pencil"
             color="primary"
@@ -225,7 +229,7 @@
             title="Set power and toughness"
             @click="editCustomPt"
           />
-        </UFieldGroup>
+        </div>
 
         <UInputNumber
           :model-value="card.faceNumber"
@@ -238,7 +242,7 @@
 
         <!-- A token stops existing when it leaves the battlefield and can't
              meld (#269). Cards the app made are tokens for good. -->
-        <UButton
+        <AppButton
           icon="i-lucide-circle-dashed"
           :color="cardIsToken ? 'secondary' : 'neutral'"
           variant="soft"
@@ -249,11 +253,11 @@
           @click="toggleToken"
         >
           Token
-        </UButton>
+        </AppButton>
 
         <USeparator />
 
-        <UButton
+        <AppButton
           v-if="hasAttachments"
           icon="i-lucide-unlink"
           color="neutral"
@@ -262,8 +266,8 @@
           @click="explodeStack"
         >
           Detach all
-        </UButton>
-        <UButton
+        </AppButton>
+        <AppButton
           v-else-if="!isAttached && !isUnder"
           icon="i-lucide-link"
           color="neutral"
@@ -274,8 +278,8 @@
           @click="startAttaching"
         >
           Attach to...
-        </UButton>
-        <UButton
+        </AppButton>
+        <AppButton
           v-else-if="isAttached"
           icon="i-lucide-unlink"
           color="neutral"
@@ -284,8 +288,8 @@
           @click="tryDetach"
         >
           Detach
-        </UButton>
-        <UButton
+        </AppButton>
+        <AppButton
           v-if="isUnder"
           icon="i-lucide-arrow-up-from-line"
           color="neutral"
@@ -294,8 +298,8 @@
           @click="tryDetach"
         >
           Take out
-        </UButton>
-        <UButton
+        </AppButton>
+        <AppButton
           v-else
           icon="i-lucide-layers"
           color="neutral"
@@ -306,7 +310,7 @@
           @click="startPuttingUnder"
         >
           Put under...
-        </UButton>
+        </AppButton>
 
         <UDropdownMenu
           :items="[
@@ -333,7 +337,7 @@
           }"
           size="xl"
         >
-          <UButton
+          <AppButton
             icon="i-lucide-copy"
             trailing-icon="i-lucide-chevron-down"
             color="neutral"
@@ -341,10 +345,10 @@
             size="xl"
           >
             Copy
-          </UButton>
+          </AppButton>
         </UDropdownMenu>
 
-        <UButton
+        <AppButton
           icon="i-lucide-images"
           color="neutral"
           variant="ghost"
@@ -354,9 +358,9 @@
           @click="openSwapArt"
         >
           Swap art
-        </UButton>
+        </AppButton>
 
-        <UButton
+        <AppButton
           icon="i-lucide-trash"
           color="neutral"
           variant="ghost"
@@ -364,21 +368,20 @@
           @click="confirmRemoval"
         >
           Remove
-        </UButton>
+        </AppButton>
 
         <USeparator />
 
-        <UButton
+        <AppButton
           v-if="scryfallUrl"
           icon="i-lucide-external-link"
           color="info"
           variant="ghost"
           size="xl"
           :to="scryfallUrl"
-          target="_blank"
         >
           Scryfall
-        </UButton>
+        </AppButton>
       </div>
     </template>
   </UModal>
@@ -403,9 +406,8 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
-import UFieldGroup from '@nuxt/ui/components/FieldGroup.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';

@@ -144,8 +144,10 @@ build before and after a reactivity change, and put the numbers in the PR.
 There are no auto-imports. Import every component, composable and Vue API explicitly; `~` points to `app/`.
 
 - Nuxt UI components come from `@nuxt/ui/components/<Name>.vue` and composables from `@nuxt/ui/composables`.
-- `UIcon` is the exception: import it from `@nuxt/ui/runtime/vue/components/Icon.vue`. The `components/` copy is
-  the Nuxt variant and breaks the build. The same applies to `ULink` (`runtime/vue/overrides/none/Link.vue`).
+- Buttons and icons are the app's own (#304): `AppButton` (`~/components/shared/AppButton.vue`) and `AppIcon`
+  (`~/components/shared/AppIcon`, or a `<span class="i-lucide-…">`). Don't import `UButton` or `UIcon`.
+- `ULink` is the exception to the import path: import it from `runtime/vue/overrides/none/Link.vue`. The
+  `components/` copy is the Nuxt variant and breaks the build.
 - Nuxt UI's types declare a global `$fetch` that doesn't exist at runtime, so typecheck accepts it. ESLint rejects
   it; use `fetch()`.
 
@@ -168,8 +170,9 @@ There are no auto-imports. Import every component, composable and Vue API explic
 
 ## Generated assets
 
-- Icons are bundled, not fetched from Iconify: after using a new `i-lucide-*` icon (or upgrading Nuxt UI), run
-  `npm run icons:lucide`. A unit test fails until you do.
+- Icons are CSS classes in `app/assets/css/icons.css`, one per Lucide icon used, drawn as a mask in the text
+  color. After using a new `i-lucide-*` icon (or upgrading Nuxt UI or Lucide), run `npm run icons:lucide`. A unit
+  test fails until you do. Don't edit the file by hand.
 - `app/assets/css/mana.css` and `app/assets/fonts/mana.woff2` are a mana-font subset. Run `npm run fonts:mana`
   after upgrading mana-font or naming a new `ms-ability-*`/`ms-counter-*` class. Of the loyalty and defense
   families it keeps only the frames the board draws (`ms-loyalty-start`, `ms-defense`, `ms-defense-border`). Don't edit them by hand.

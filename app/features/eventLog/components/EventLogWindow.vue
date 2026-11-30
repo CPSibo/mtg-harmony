@@ -24,14 +24,14 @@
           aria-label="Filter by event"
           class="min-w-44"
         />
-        <UButton
+        <AppButton
           icon="i-lucide-share"
           color="neutral"
           variant="outline"
           @click="exportOpen = true"
         >
           Export
-        </UButton>
+        </AppButton>
       </div>
 
       <ExportLogModal v-model:open="exportOpen" />
@@ -66,7 +66,7 @@
           >
             <details>
               <summary class="flex items-center gap-3 cursor-pointer list-none">
-                <UIcon
+                <AppIcon
                   :name="EVENT_LABELS[row.entries[0]!.type].icon"
                   class="size-8 p-1.5 text-muted shrink-0"
                 />
@@ -79,7 +79,7 @@
                     {{ formatTime(row.entries[0]!.at) }}
                   </time>
                 </div>
-                <UIcon
+                <AppIcon
                   name="i-lucide-chevron-down"
                   class="size-4 text-muted shrink-0"
                 />
@@ -112,7 +112,7 @@
               alt=""
               class="w-8 rounded-sm mtg-card-display"
             />
-            <UIcon
+            <AppIcon
               v-else
               :name="EVENT_LABELS[row.entry.type].icon"
               class="size-8 p-1.5 text-muted"
@@ -128,7 +128,7 @@
               </time>
             </div>
 
-            <UButton
+            <AppButton
               v-if="row.entry.type === 'fetched'"
               icon="i-lucide-sparkles"
               size="sm"
@@ -137,7 +137,7 @@
               @click="castAgain(row.entry.card)"
             >
               Cast
-            </UButton>
+            </AppButton>
           </li>
         </template>
       </ul>
@@ -155,7 +155,7 @@
       v-if="log.archiveAvailable !== false"
       #footer
     >
-      <UButton
+      <AppButton
         icon="i-lucide-trash"
         :color="confirmingClear ? 'error' : 'neutral'"
         :variant="confirmingClear ? 'solid' : 'ghost'"
@@ -167,19 +167,19 @@
             ? 'Click again to clear past games'
             : 'Clear past games'
         }}
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UInput from '@nuxt/ui/components/Input.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import USelectMenu from '@nuxt/ui/components/SelectMenu.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import { useToast } from '@nuxt/ui/composables';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';

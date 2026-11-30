@@ -25,34 +25,34 @@
     >
       {{ status }}
     </span>
-    <UButton
+    <AppButton
       icon="i-lucide-chevron-up"
       color="neutral"
       variant="ghost"
       size="sm"
-      class="rounded-full"
+      round
       title="Previous match (Shift+Enter)"
       aria-label="Previous match"
       :disabled="!find.matches.length"
       @click="find.previous()"
     />
-    <UButton
+    <AppButton
       icon="i-lucide-chevron-down"
       color="neutral"
       variant="ghost"
       size="sm"
-      class="rounded-full"
+      round
       title="Next match (Enter)"
       aria-label="Next match"
       :disabled="!find.matches.length"
       @click="find.next()"
     />
-    <UButton
+    <AppButton
       icon="i-lucide-x"
       color="neutral"
       variant="ghost"
       size="sm"
-      class="rounded-full"
+      round
       title="Close (Esc)"
       aria-label="Close find"
       @click="find.close()"
@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UInput from '@nuxt/ui/components/Input.vue';
 import { computed } from 'vue';
 import { useBoardFind } from '~/features/battlefield';

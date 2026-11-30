@@ -70,7 +70,7 @@
           }}
         </span>
         <div class="flex gap-1">
-          <UButton
+          <AppButton
             icon="i-lucide-minus"
             color="neutral"
             variant="outline"
@@ -79,7 +79,7 @@
             :disabled="!holders(modifier.key)"
             @click="battlefield.changeModifier(cards, modifier.key, -1)"
           />
-          <UButton
+          <AppButton
             icon="i-lucide-plus"
             color="neutral"
             variant="outline"
@@ -91,7 +91,7 @@
       </div>
     </template>
     <template #footer="{ close }">
-      <UButton
+      <AppButton
         icon="i-lucide-trash"
         color="error"
         variant="ghost"
@@ -99,22 +99,22 @@
         @click="battlefield.clearModifiersOf(cards)"
       >
         Clear all
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         icon="i-lucide-check"
         color="primary"
         size="lg"
         @click="close"
       >
         Done
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
 import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';

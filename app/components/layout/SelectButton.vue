@@ -1,5 +1,5 @@
 <template>
-  <UButton
+  <AppButton
     :variant="selection.mode ? 'solid' : 'subtle'"
     :color="selection.mode ? 'warning' : 'primary'"
     size="xl"
@@ -25,11 +25,11 @@
       </span>
       <span v-if="selection.size">({{ selection.size }})</span>
     </template>
-  </UButton>
+  </AppButton>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import { computed } from 'vue';
 import { useSelectionStore } from '~/features/battlefield';
 import { useInputModeStore } from '~/stores/inputMode';

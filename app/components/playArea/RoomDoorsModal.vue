@@ -9,7 +9,7 @@
     @update:open="(open) => !open && battlefield.chooseDoors()"
   >
     <template #body>
-      <UButton
+      <AppButton
         v-for="(door, i) in doors"
         :key="door.name"
         icon="i-lucide-door-open"
@@ -37,8 +37,8 @@
             <span v-else>{{ part.text }}</span>
           </template>
         </span>
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         icon="i-lucide-door-open"
         color="neutral"
         variant="soft"
@@ -48,24 +48,24 @@
         @click="battlefield.chooseDoors([0, 1])"
       >
         Both doors
-      </UButton>
+      </AppButton>
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         icon="i-lucide-lock"
         color="neutral"
         variant="ghost"
         @click="battlefield.chooseDoors()"
       >
         Keep both locked
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { computed } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';

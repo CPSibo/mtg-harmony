@@ -16,7 +16,7 @@
       }
     "
   >
-    <UButton
+    <AppButton
       icon="i-lucide-search"
       aria-label="Search commands"
       title="Search commands"
@@ -37,7 +37,7 @@
           class="max-sm:hidden"
         />
       </template>
-    </UButton>
+    </AppButton>
 
     <template #content>
       <div
@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UKbd from '@nuxt/ui/components/Kbd.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { defineShortcuts } from '@nuxt/ui/composables';

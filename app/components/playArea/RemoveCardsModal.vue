@@ -11,7 +11,7 @@
     :description="`Confirm removing ${what} from the battlefield`"
   >
     <template #title>
-      <UIcon
+      <AppIcon
         name="i-lucide-circle-alert"
         class="size-6"
       />
@@ -27,7 +27,7 @@
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
@@ -35,24 +35,24 @@
         @click="cancel"
       >
         Cancel
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         icon="i-lucide-trash"
         color="error"
         size="xl"
         @click="remove"
       >
         Remove {{ what }}
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { computed } from 'vue';
 import { useRemoveAllAnimation } from '~/features/castAnimation';

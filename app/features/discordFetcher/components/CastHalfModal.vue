@@ -9,7 +9,7 @@
     @update:open="(open) => !open && emit('cancel')"
   >
     <template #body>
-      <UButton
+      <AppButton
         v-for="half in halves"
         :key="half.name"
         icon="i-lucide-wand-sparkles"
@@ -37,24 +37,24 @@
             <span v-else>{{ part.text }}</span>
           </template>
         </span>
-      </UButton>
+      </AppButton>
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
         @click="emit('cancel')"
       >
         Cancel
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { computed } from 'vue';
 import { castChoices, type CardAspect } from '~/features/battlefield/cardFaces';
