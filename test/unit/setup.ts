@@ -15,3 +15,25 @@ beforeEach(() => {
   vi.useRealTimers();
   setActivePinia(createPinia());
 });
+
+// happy-dom has no Popover API (AppMenu, #306). Enough of it to show, hide
+// and announce both, as `beforetoggle` does. Light dismiss is the e2e tests'.
+if (!('showPopover' in HTMLElement.prototype)) {
+  const toggle = (el: HTMLElement, open: boolean) => {
+    if (el.hasAttribute('data-popover-open') === open) return;
+    const event = Object.assign(new Event('beforetoggle'), {
+      oldState: open ? 'closed' : 'open',
+      newState: open ? 'open' : 'closed',
+    });
+    el.toggleAttribute('data-popover-open', open);
+    el.dispatchEvent(event);
+  };
+  Object.assign(HTMLElement.prototype, {
+    showPopover(this: HTMLElement) {
+      toggle(this, true);
+    },
+    hidePopover(this: HTMLElement) {
+      toggle(this, false);
+    },
+  });
+}

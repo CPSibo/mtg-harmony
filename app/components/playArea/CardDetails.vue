@@ -312,29 +312,8 @@
           Put under...
         </AppButton>
 
-        <UDropdownMenu
-          :items="[
-            {
-              label: 'Copy card',
-              icon: 'i-lucide-copy',
-              onSelect: () => copy('card'),
-              color: 'primary',
-            },
-            {
-              label: 'Copy card + counters',
-              icon: 'i-lucide-copy-plus',
-              onSelect: () => copy('counters'),
-            },
-            {
-              label: 'Copy everything',
-              icon: 'i-lucide-square-stack',
-              onSelect: () => copy('stack'),
-            },
-          ]"
-          :content="{
-            align: 'start',
-            side: 'bottom',
-          }"
+        <AppMenu
+          :groups="[copyItems]"
           size="xl"
         >
           <AppButton
@@ -346,7 +325,7 @@
           >
             Copy
           </AppButton>
-        </UDropdownMenu>
+        </AppMenu>
 
         <AppButton
           icon="i-lucide-images"
@@ -407,7 +386,7 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
+import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
@@ -585,6 +564,26 @@ const copy = (mode: CopyMode) => {
     true,
   );
 };
+
+// The same for every card, so built once.
+const copyItems: AppMenuItem[] = [
+  {
+    label: 'Copy card',
+    icon: 'i-lucide-copy',
+    onSelect: () => copy('card'),
+    color: 'primary',
+  },
+  {
+    label: 'Copy card + counters',
+    icon: 'i-lucide-copy-plus',
+    onSelect: () => copy('counters'),
+  },
+  {
+    label: 'Copy everything',
+    icon: 'i-lucide-square-stack',
+    onSelect: () => copy('stack'),
+  },
+];
 
 // Like tapping, locking a door is done with the card, so the window closes
 // (#205).

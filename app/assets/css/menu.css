@@ -1,0 +1,147 @@
+/*
+ * AppMenu's look (#306): Nuxt UI's dropdown menu, less the light theme. In
+ * the components layer, as dialog.css, so utilities on a menu win.
+ */
+@layer components {
+  .app-menu {
+    /* A popover's own UA styles: centered, with a border and padding. */
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ui-text);
+    @apply min-w-32 bg-default shadow-lg rounded-md ring ring-default divide-y divide-default overflow-y-auto overscroll-contain scroll-py-1 focus:outline-none;
+    animation: scale-in 100ms var(--ease-out);
+
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &[data-side='bottom'] {
+      transform-origin: top left;
+    }
+    &[data-side='top'] {
+      transform-origin: bottom left;
+    }
+    &[data-side='right'] {
+      transform-origin: top left;
+    }
+    &[data-side='left'] {
+      transform-origin: top right;
+    }
+  }
+
+  /* Raised a step off the board, which is the menu's own `bg-default`. */
+  .app-menu-raised {
+    @apply bg-elevated ring-accented shadow-xl shadow-black/50;
+    --app-menu-highlight: var(--ui-bg-accented);
+  }
+
+  .app-menu-group {
+    @apply p-1 isolate;
+  }
+
+  .app-menu-label {
+    @apply w-full flex items-center font-semibold text-highlighted;
+  }
+
+  .app-menu-item {
+    --app-menu-color: var(--ui-text);
+    @apply relative w-full flex items-center text-start select-none outline-none text-default transition-colors;
+
+    &::before {
+      content: '';
+      @apply absolute -z-1 inset-px rounded-md transition-colors;
+    }
+
+    &:focus {
+      @apply text-highlighted;
+    }
+    &:focus::before {
+      background: var(
+        --app-menu-highlight,
+        color-mix(in oklab, var(--ui-bg-elevated) 50%, transparent)
+      );
+    }
+
+    & > .app-menu-icon {
+      @apply shrink-0 text-dimmed transition-colors;
+    }
+    &:focus > .app-menu-icon {
+      @apply text-default;
+    }
+
+    /* A color of its own: text, icon and highlight in it. */
+    &[data-color] {
+      color: var(--app-menu-color);
+      & > .app-menu-icon {
+        color: color-mix(in oklab, var(--app-menu-color) 75%, transparent);
+      }
+      &:focus > .app-menu-icon {
+        color: var(--app-menu-color);
+      }
+      &:focus::before {
+        background: color-mix(in oklab, var(--app-menu-color) 10%, transparent);
+      }
+    }
+  }
+
+  /* The colors an item or the heading can have. */
+  .app-menu [data-color='primary'] {
+    --app-menu-color: var(--ui-primary);
+  }
+  .app-menu [data-color='secondary'] {
+    --app-menu-color: var(--ui-secondary);
+  }
+  .app-menu [data-color='success'] {
+    --app-menu-color: var(--ui-success);
+  }
+  .app-menu [data-color='info'] {
+    --app-menu-color: var(--ui-info);
+  }
+  .app-menu [data-color='warning'] {
+    --app-menu-color: var(--ui-warning);
+  }
+  .app-menu [data-color='error'] {
+    --app-menu-color: var(--ui-error);
+  }
+
+  .app-menu-label[data-color] > .app-menu-icon {
+    color: color-mix(in oklab, var(--app-menu-color) 75%, transparent);
+  }
+
+  .app-menu-kbds {
+    @apply ms-auto hidden lg:inline-flex items-center shrink-0;
+  }
+
+  .app-menu-md {
+    & :is(.app-menu-label, .app-menu-item) {
+      @apply p-1.5 text-sm gap-1.5;
+    }
+    & .app-menu-icon {
+      @apply size-5;
+    }
+    & .app-menu-kbds {
+      @apply gap-0.5;
+    }
+  }
+
+  .app-menu-xl {
+    & :is(.app-menu-label, .app-menu-item) {
+      @apply p-2 text-base gap-2;
+    }
+    & .app-menu-icon {
+      @apply size-6;
+    }
+    & .app-menu-kbds {
+      @apply gap-1;
+    }
+  }
+
+  /* About 48px tall, for a finger (#237). */
+  .app-menu-roomy .app-menu-item {
+    @apply py-3;
+  }
+}

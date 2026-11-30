@@ -1,37 +1,35 @@
 <template>
   <!-- No trigger of its own: `open` anchors it to the stack's Copy button. -->
-  <UDropdownMenu
-    :open="isOpen"
-    :items="items"
-    :content="content"
+  <AppMenu
+    ref="menu"
+    :groups="[items]"
+    label="Copy"
     size="xl"
     @update:open="setOpen"
   />
 </template>
 
 <script setup lang="ts">
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
-import type { DropdownMenuItem } from '@nuxt/ui';
-import { ref } from 'vue';
+import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
+import { useTemplateRef } from 'vue';
 import type { CopyMode } from '~/features/battlefield';
 import { useCopyAnimation } from '~/features/castAnimation';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import type { BoardCard } from '~/types/PlayArea';
 
 /**
- * The board's one copy menu (#302). A closed `UDropdownMenu` is about twenty
- * component instances, so the stacks share this one instead of each mounting
- * its own: a stack's Copy button asks the board to `open` it there.
+ * The board's one copy menu (#302). The stacks share this one instead of each
+ * mounting its own: a stack's Copy button asks the board to `open` it there.
  */
 
 const copyCard = useCopyAnimation();
 const actionToast = useActionToast();
+const menu = useTemplateRef('menu');
 
 /** The card the menu copies. Only read on select, so not reactive. */
 let card: BoardCard | undefined;
 /** The Copy button the menu hangs from, and gives focus back to. */
 let button: HTMLElement | undefined;
-const isOpen = ref(false);
 
 function copy(mode: CopyMode) {
   if (!card) return;
@@ -45,7 +43,7 @@ function copy(mode: CopyMode) {
 }
 
 // The same for every card, so built once.
-const items: DropdownMenuItem[] = [
+const items: AppMenuItem[] = [
   {
     label: 'Copy card',
     icon: 'i-lucide-copy',
@@ -65,33 +63,10 @@ const items: DropdownMenuItem[] = [
 ];
 
 /**
- * Where the menu hangs: whichever Copy button opened it. One object from the
- * start, since Reka forwards only the props it was first given, so a
- * `reference` that starts out undefined is dropped for good.
- */
-const reference = {
-  getBoundingClientRect: () => button?.getBoundingClientRect() ?? new DOMRect(),
-  get contextElement() {
-    return button;
-  },
-};
-
-const content = {
-  align: 'start' as const,
-  side: 'bottom' as const,
-  reference,
-  // With no trigger, Reka has nothing to give focus back to.
-  onCloseAutoFocus: (event: Event) => {
-    event.preventDefault();
-    button?.focus();
-  },
-};
-
-/**
- * Marks the button as a trigger would be marked. The menu renders in a portal, so
- * opening it ends the stack's hover; `data-menu-open` keeps the stack's actions
- * showing, or the menu's anchor would be hidden under it (#130). Set on the
- * element rather than through each stack's props, so stacks don't re-render.
+ * Marks the button as a trigger would be marked. `data-menu-open` keeps the
+ * stack's actions showing while the pointer is on the menu, or the menu's
+ * anchor would be hidden under it (#130). Set on the element rather than
+ * through each stack's props, so stacks don't re-render.
  */
 function mark(el: HTMLElement | undefined, open: boolean) {
   el?.setAttribute('aria-expanded', String(open));
@@ -99,7 +74,6 @@ function mark(el: HTMLElement | undefined, open: boolean) {
 }
 
 function setOpen(open: boolean) {
-  isOpen.value = open;
   if (!open) mark(button, false);
 }
 
@@ -109,7 +83,7 @@ function open(target: BoardCard, el: HTMLElement) {
   card = target;
   button = el;
   mark(el, true);
-  isOpen.value = true;
+  void menu.value?.open(el);
 }
 
 defineExpose({ open });

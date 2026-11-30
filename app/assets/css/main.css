@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 @import './dialog.css';
+@import './menu.css';
 
 @theme static {
   --font-sans: 'Public Sans Variable', sans-serif;

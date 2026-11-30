@@ -661,8 +661,8 @@ const isMac = /mac/i.test(
  * cancels its own. It's canceled here instead, wherever it lands.
  */
 let swallowContextMenu: ReturnType<typeof setTimeout> | undefined;
-function openBoardMenu(at: { x: number; y: number }) {
-  boardMenuEl.value?.open(at);
+function openBoardMenu(at: { x: number; y: number }, fromKeyboard = false) {
+  boardMenuEl.value?.open(at, fromKeyboard);
   clearTimeout(swallowContextMenu);
   swallowContextMenu = setTimeout(() => (swallowContextMenu = undefined), 1000);
 }
@@ -706,10 +706,13 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
       !focused.closest('[data-stack-id]'));
   if (!onBoard) return;
   e.preventDefault();
-  openBoardMenu({
-    x: windowWidth.value / 2,
-    y: (windowHeight.value + VIEW_INSET.top) / 2,
-  });
+  openBoardMenu(
+    {
+      x: windowWidth.value / 2,
+      y: (windowHeight.value + VIEW_INSET.top) / 2,
+    },
+    true,
+  );
 });
 
 // Tab to a card off screen makes the browser scroll the wrapper to it, which
