@@ -56,7 +56,6 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';

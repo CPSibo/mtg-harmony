@@ -2,7 +2,7 @@
 
 A static web app for playing [Discord, Lord of Disharmony](https://scryfall.com/card/sld/798/discord-lord-of-disharmony)
 at the table: fetch random cards from Scryfall, cast them as tokens onto a pan-and-zoom board, and track them there.
-Client-only (Vite + Vue 3 + Nuxt UI + Pinia + VueUse), state saved to `localStorage`.
+Client-only (Vite + Vue 3 + Tailwind + Pinia + VueUse), state saved to `localStorage`.
 
 These instructions add to the shared `AGENTS.md` one folder up and win where they disagree.
 
@@ -78,8 +78,8 @@ a PR's branch from `dev` before merging it if another bump has landed since.
 - Build cards with `test/unit/fixtures/cards.ts` and put them on the board with `putOnBoard` from
   `test/unit/fixtures/board.ts`. To watch or break storage writes, use `stubStorage()` from
   `test/unit/fixtures/storage.ts`; spying on `Storage.prototype` leaks between tests under happy-dom.
-- Component tests mount with `mountInApp` from `test/unit/fixtures/mount.ts` (`@vue/test-utils`, the test's
-  Pinia, Nuxt UI and the bundled icons, attached to the document). Modals and slideovers teleport to
+- Component tests mount with `mountInApp` from `test/unit/fixtures/mount.ts` (`@vue/test-utils` and the test's
+  Pinia, attached to the document). Modals and slideovers teleport to
   `document.body`, so query the document (`buttonNamed`), not the wrapper, and call `unmountAll` in `afterEach`.
   Test a component where its logic lives in it; gestures and layout stay with the end-to-end tests.
 - A test for a known, unfixed bug asserts the correct behavior and is marked `it.fails`, with the issue number
@@ -121,7 +121,7 @@ major moves `.node-version`, `engines` and `@types/node` together. Lockfile main
 lockfile with npm 10, as Cloudflare does, which avoids npm 12's `EALLOWREMOTE`.
 
 Treat a Renovate PR like any other: run the [Definition of Done](#definition-of-done) on its branch. Some updates
-need a generated file refreshed, and their PR says which: `npm run icons:lucide` for Nuxt UI or Lucide,
+need a generated file refreshed, and their PR says which: `npm run icons:lucide` for Lucide,
 `npm run fonts:mana` for mana-font.
 
 ## Reactivity
@@ -143,17 +143,17 @@ build before and after a reactivity change, and put the numbers in the PR.
 
 There are no auto-imports. Import every component, composable and Vue API explicitly; `~` points to `app/`.
 
-- Nuxt UI components come from `@nuxt/ui/components/<Name>.vue` and composables from `@nuxt/ui/composables`.
 - Buttons and icons are the app's own (#304): `AppButton` (`~/components/shared/AppButton.vue`) and `AppIcon`
-  (`~/components/shared/AppIcon`, or a `<span class="i-lucide-…">`). Don't import `UButton` or `UIcon`.
+  (`~/components/shared/AppIcon`, or a `<span class="i-lucide-…">`).
+- So are dialogs (`AppDialog`, on `<dialog>`), menus (`AppMenu`, on the Popover API), the palette's combobox
+  (`AppCombobox`), toasts (`useToast`) and shortcuts (`useShortcuts`), all in `~/components/shared/` or
+  `~/composables/` (#305–#308).
 - Form controls are the app's own too (#309), in `~/components/shared/`: `AppInput`, `AppInputNumber`,
   `AppSwitch`, `AppSlider`, `AppSelect` (a native `<select>`), `AppTabs`, `AppPagination` and `AppKbd`. Wrap a
   setting in `AppFormField`, which labels and describes the control inside it. A multiple choice is an `AppMenu`
   with `checked` items.
-- `ULink` is the exception to the import path: import it from `runtime/vue/overrides/none/Link.vue`. The
-  `components/` copy is the Nuxt variant and breaks the build.
-- Nuxt UI's types declare a global `$fetch` that doesn't exist at runtime, so typecheck accepts it. ESLint rejects
-  it; use `fetch()`.
+- There is no UI kit (#310). Style with Tailwind and the semantic colors in `app/assets/css/main.css`
+  (`text-muted`, `bg-elevated`, `ring-accented`, `primary` and so on).
 
 ## Branches and deploys
 
@@ -175,7 +175,7 @@ There are no auto-imports. Import every component, composable and Vue API explic
 ## Generated assets
 
 - Icons are CSS classes in `app/assets/css/icons.css`, one per Lucide icon used, drawn as a mask in the text
-  color. After using a new `i-lucide-*` icon (or upgrading Nuxt UI or Lucide), run `npm run icons:lucide`. A unit
+  color. After using a new `i-lucide-*` icon (or upgrading Lucide), run `npm run icons:lucide`. A unit
   test fails until you do. Don't edit the file by hand.
 - `app/assets/css/mana.css` and `app/assets/fonts/mana.woff2` are a mana-font subset. Run `npm run fonts:mana`
   after upgrading mana-font or naming a new `ms-ability-*`/`ms-counter-*` class. Of the loyalty and defense

@@ -199,7 +199,6 @@
 
 <script setup lang="ts">
 import { useMoveAnimation } from '~/features/castAnimation';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import { useElementHover, useFocus } from '@vueuse/core';
 import { useDoubleTap } from '~/composables/useDoubleTap';
@@ -645,7 +644,7 @@ function modifierLabel(modifier: Modifier, count: number) {
   transform: translate(-50%, -50%);
   font-size: 60px;
   line-height: 1;
-  background: color-mix(in oklab, var(--fill-bg) 80%, transparent);
+  background: color-mix(in oklab, var(--ui-bg) 80%, transparent);
   border-radius: var(--radius-xl);
   padding: var(--spacing);
 }
@@ -659,6 +658,6 @@ function modifierLabel(modifier: Modifier, count: number) {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: color-mix(in oklab, var(--fill-bg) 50%, transparent);
+  background: color-mix(in oklab, var(--ui-bg) 50%, transparent);
 }
 </style>

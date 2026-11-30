@@ -259,7 +259,6 @@ import {
 } from '~/features/battlefield/cardFaces';
 import { undoAction } from '~/composables/useActionToast';
 import AppButton from '~/components/shared/AppButton.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';

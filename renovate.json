@@ -57,8 +57,8 @@
       "groupName": "Vite and Vitest"
     },
     {
-      "description": "The bundled icons are generated from Nuxt UI's and Lucide's.",
-      "matchPackageNames": ["@nuxt/ui", "@iconify-json/lucide"],
+      "description": "The bundled icons are generated from Lucide's.",
+      "matchPackageNames": ["@iconify-json/lucide"],
       "prBodyNotes": [
         "Run `npm run icons:lucide` on this branch and commit the result; a unit test fails until the bundled icons match."
       ]

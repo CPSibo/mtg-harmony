@@ -16,7 +16,6 @@ test('the app is dark under a light OS setting', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
 
   const html = page.locator('html');
-  await expect(html).toHaveClass('dark');
   await expect(html).toHaveCSS('color-scheme', 'dark');
   // zinc-900, the dark `--ui-bg` (and the manifest's #18181b).
   await expect(page.locator('body')).toHaveCSS(

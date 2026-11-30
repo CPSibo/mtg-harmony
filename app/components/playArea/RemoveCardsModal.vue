@@ -52,7 +52,6 @@
 <script setup lang="ts">
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import AppButton from '~/components/shared/AppButton.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { computed } from 'vue';

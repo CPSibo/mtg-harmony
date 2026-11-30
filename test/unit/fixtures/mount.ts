@@ -1,12 +1,11 @@
-import ui from '@nuxt/ui/vue-plugin';
 import { mount, type ComponentMountingOptions } from '@vue/test-utils';
 import { getActivePinia } from 'pinia';
 import type { Component } from 'vue';
 
 /**
- * Mounts a component as the app does: with the test's Pinia (from setup.ts)
- * and Nuxt UI, attached to the document so teleported overlays (modals,
- * slideovers) can be found with `document.body`. Unmount it at the end with
+ * Mounts a component as the app does: with the test's Pinia (from setup.ts),
+ * attached to the document so teleported overlays (modals, slideovers) can
+ * be found with `document.body`. Unmount it at the end with
  * `wrapper.unmount()`; `mounted` tracks every wrapper for `unmountAll`.
  */
 export function mountInApp<C extends Component>(
@@ -18,7 +17,7 @@ export function mountInApp<C extends Component>(
     ...options,
     global: {
       ...options.global,
-      plugins: [getActivePinia()!, ui, ...(options.global?.plugins ?? [])],
+      plugins: [getActivePinia()!, ...(options.global?.plugins ?? [])],
     },
   } as ComponentMountingOptions<C>);
   mounted.push(wrapper);

@@ -14,7 +14,7 @@ const defined = new Set(
 
 // #100, #304: icons ship in the bundle, as CSS classes.
 describe('Lucide icon classes', () => {
-  it('cover every icon the app and Nuxt UI use', () => {
+  it('cover every icon the app uses', () => {
     const missing = [...(neededIcons() as Set<string>)]
       .map((name) => `i-lucide-${name}`)
       .filter((name) => !defined.has(name));

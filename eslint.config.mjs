@@ -28,12 +28,6 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-dynamic-delete': 'error',
       'vue/multi-word-component-names': 'off',
-      // Nuxt UI's types pull in @nuxt/schema, which declares a global $fetch,
-      // so vue-tsc accepts it even though nothing defines it at runtime.
-      'no-restricted-globals': [
-        'error',
-        { name: '$fetch', message: 'Nuxt-only. Use fetch().' },
-      ],
     },
   },
   {

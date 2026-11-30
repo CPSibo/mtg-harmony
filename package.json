@@ -1,6 +1,6 @@
 {
   "name": "mtg-harmony",
-  "version": "0.10.26",
+  "version": "0.10.27",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.test.json && vue-tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest run --coverage",
@@ -24,19 +24,18 @@
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.0",
-    "@nuxt/ui": "^4.5.1",
     "@vueuse/core": "^15.0.0",
     "devalue": "^6.0.3",
     "idb": "^8.0.4",
     "mana-font": "^1.18.0",
     "pinia": "^4.1.0",
-    "tailwindcss": "^4.2.1",
     "vue": "^3.5.45"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@iconify-json/lucide": "^1.2.98",
     "@playwright/test": "^1.58.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/coverage-v8": "^5.1.0",
@@ -51,6 +50,7 @@
     "postcss": "^8.5.32",
     "prettier": "^3.9.10",
     "subset-font": "^2.9.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.6",

@@ -1,4 +1,3 @@
-import UButton from '@nuxt/ui/components/Button.vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { h } from 'vue';
 import AppIcon from '~/components/shared/AppIcon';
@@ -26,13 +25,5 @@ describe('AppIcon', () => {
     });
 
     expect(wrapper.html()).toBe('<b>custom</b>');
-  });
-
-  it("stands in for Nuxt UI's own icons", () => {
-    mountInApp(UButton, { props: { icon: 'i-lucide-copy', label: 'Copy' } });
-
-    const button = document.querySelector('button')!;
-    expect(button.querySelector('svg')).toBeNull();
-    expect(button.querySelector('span.i-lucide-copy')).not.toBeNull();
   });
 });

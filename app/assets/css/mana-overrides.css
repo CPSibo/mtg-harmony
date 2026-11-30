@@ -27,7 +27,7 @@
 }
 
 /*
- * Fix mana font to match nuxt ui icon sizes.
+ * Fix mana font to match the Lucide icons' sizes.
  */
 
 .ms.ms-2x {
@@ -44,8 +44,8 @@ button.text-xs:has(.ms:not(.mana-icon):only-child) {
 }
 
 /*
- * A mana symbol standing in for an icon (manaIcon.ts, #237): Nuxt UI sizes
- * the box, and the glyph fills it, about as big as a Lucide icon looks.
+ * A mana symbol standing in for an icon (manaIcon.ts, #237): the icon's
+ * classes size the box, and the glyph fills it, about as big as a Lucide icon looks.
  */
 .ms.mana-icon {
   display: inline-flex;

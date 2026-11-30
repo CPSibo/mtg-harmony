@@ -72,7 +72,6 @@
 </template>
 
 <script setup lang="ts">
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import { computed, inject } from 'vue';
 import { EDIT_CUSTOM_PT } from '~/components/playArea/customPtEditor';
