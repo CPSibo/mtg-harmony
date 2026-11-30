@@ -140,6 +140,22 @@ test('the policy is enforced and its violations are caught', async ({
     .toContainEqual(expect.stringMatching(/^script-src-elem blocked inline/));
 });
 
+// The app adds no inline styles, so the policy allows none (#311). Vue's
+// :style bindings go through the CSSOM, which CSP doesn't block.
+test('inline styles are blocked', async ({ page }) => {
+  const applied = await page.evaluate<boolean>(`
+    const style = document.createElement('style');
+    style.textContent = 'body { outline: 7px solid red; }';
+    document.head.append(style);
+    getComputedStyle(document.body).outlineWidth === '7px';
+  `);
+
+  expect(applied).toBe(false);
+  await expect
+    .poll(() => violations(page))
+    .toContainEqual(expect.stringMatching(/^style-src-elem blocked inline/));
+});
+
 test.describe('the main flows', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 

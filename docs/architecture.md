@@ -606,9 +606,10 @@ All calls go straight from the browser to `api.scryfall.com`. There is no proxy 
 
 The site's security headers live in `public/_headers` (#157): a Content Security Policy that allows only the site's
 own scripts, styles and fonts, images from `*.scryfall.io` (and `blob:`, for the board background tile the app draws
-itself) and API calls to `api.scryfall.com` (inline styles stay allowed for style bindings), plus `nosniff`, a
+itself) and API calls to `api.scryfall.com`, plus `nosniff`, a
 referrer policy and a Permissions-Policy that allows only the screen wake lock. A new host or source the app uses has
-to be added there. `vite preview` ignores `_headers`, so `test/e2e/csp.spec.ts` reads the policy from it, enforces it
+to be added there. No inline styles are allowed (#311): don't write static `style="…"` attributes or create
+`<style>` elements; use classes or `:style` bindings, which go through the CSSOM. `vite preview` ignores `_headers`, so `test/e2e/csp.spec.ts` reads the policy from it, enforces it
 on the app's responses and fails on any violation while going through the main flows (#291). Links to Scryfall go through `scryfallLink()`, which
 drops anything that isn't a `https://scryfall.com/` page.
 
