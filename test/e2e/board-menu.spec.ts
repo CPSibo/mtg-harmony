@@ -131,7 +131,7 @@ test('Add card here puts the card found where the menu opened', async ({
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await item(page, 'Add card here…').click();
   const addCard = page.getByRole('dialog', { name: 'Add card' });
-  await addCard.getByRole('textbox').fill('ooze');
+  await addCard.getByRole('combobox').fill('ooze');
   await addCard.getByRole('option').first().click();
   await expect(addCard).toBeHidden();
 

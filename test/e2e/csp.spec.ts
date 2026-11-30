@@ -158,7 +158,7 @@ test.describe('the main flows', () => {
     await page.keyboard.press('/');
     await page.getByRole('option', { name: /Add card/i }).click();
     const addCard = page.getByRole('dialog', { name: 'Add card' });
-    await addCard.getByRole('textbox').fill('ooze');
+    await addCard.getByRole('combobox').fill('ooze');
     await addCard.getByRole('img', { name: card.name }).first().click();
     await expect(boardCard).toHaveCount(2);
     await page.keyboard.press('Escape');

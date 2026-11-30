@@ -12,8 +12,10 @@
     "
   >
     <template #content>
-      <UCommandPalette
+      <AppCombobox
         v-model:search-term="searchTerm"
+        label="Search cards"
+        list-label="Cards found"
         :loading="status === 'pending'"
         :groups="groups"
         class="flex-1 h-80"
@@ -21,10 +23,9 @@
         :ui="{
           group: 'flex flex-row flex-wrap',
           item: 'inline-block w-auto',
-          itemLabel: 'hidden',
-          itemTrailingHighlightedIcon: 'hidden',
+          label: 'hidden',
         }"
-        @update:model-value="onSelect"
+        @select="onSelect"
       >
         <!-- Tap a result to cast it to a free spot, or drag it onto the
              board to cast it there, like On-deck (#113). -->
@@ -119,7 +120,7 @@
             {{ emptyMessage }}
           </p>
         </template>
-      </UCommandPalette>
+      </AppCombobox>
     </template>
   </AppDialog>
 
@@ -139,13 +140,12 @@ import { isTokenPrinting } from '~/features/battlefield';
 import { undoAction } from '~/composables/useActionToast';
 import { useResultAspects } from '../resultAspects';
 import { useToast } from '@nuxt/ui/composables';
-import UCommandPalette from '@nuxt/ui/components/CommandPalette.vue';
+import AppCombobox from '~/components/shared/AppCombobox.vue';
 import AppButton from '~/components/shared/AppButton.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { refDebounced, useOnline } from '@vueuse/core';
 import type { Position } from '@vueuse/core';
 import { computed, ref, shallowRef, watch } from 'vue';
-import type { CommandPaletteItem } from '@nuxt/ui';
 import { useAddCard } from '..';
 import { pickImageUri } from '~/composables/useScryfall';
 import SharedCastDragGhost from '~/components/shared/CastDragGhost.vue';
@@ -234,13 +234,13 @@ const toast = useToast();
 /** The result last pressed, to fly from when it's tapped (#124). */
 let pressed: Element | null = null;
 
-function onSelect(item: CommandPaletteItem) {
+function onSelect(item: { id: string }) {
   const card = cards.value?.find((f) => f.id === item.id);
   if (!card) return;
-  // A tap presses the result first; keyboard picks the highlighted one.
+  // A tap presses the result first; keyboard picks the active one.
   const from =
     pressed ??
-    document.querySelector('[data-highlighted] .add-card-image') ??
+    document.querySelector('[role=option][data-active] .add-card-image') ??
     null;
   // Where the board menu opened, if it opened the window (#244).
   cast(card, addCardStore.target ?? undefined, castSource(from));

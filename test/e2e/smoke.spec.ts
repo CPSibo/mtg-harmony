@@ -154,7 +154,7 @@ test.describe('on a touch screen', () => {
     await page.keyboard.press('/');
     await page.getByRole('option', { name: /Add card/i }).click();
     const addCard = page.getByRole('dialog', { name: 'Add card' });
-    await addCard.getByRole('textbox').fill('ooze');
+    await addCard.getByRole('combobox').fill('ooze');
     await addCard.getByRole('img', { name: card.name }).first().click();
     const stack = page.locator('.board-card-stack .primary-card');
     await expect(stack).toHaveCount(1);
@@ -847,7 +847,7 @@ test('a card found through Add Card goes on the board', async ({ page }) => {
   await page.keyboard.press('/');
   await page.getByRole('option', { name: /Add card/i }).click();
   const addCard = page.getByRole('dialog', { name: 'Add card' });
-  await addCard.getByRole('textbox').fill('ooze');
+  await addCard.getByRole('combobox').fill('ooze');
   await addCard.getByRole('option').first().click();
 
   const boardCard = page.locator('.board-card').getByRole('img', {
@@ -863,7 +863,7 @@ test.describe('dragging an Add Card result', () => {
     await page.keyboard.press('/');
     await page.getByRole('option', { name: /Add card/i }).click();
     const addCard = page.getByRole('dialog', { name: 'Add card' });
-    await addCard.getByRole('textbox').fill('ooze');
+    await addCard.getByRole('combobox').fill('ooze');
     const result = addCard.getByRole('img', { name: card.name }).first();
     const box = (await result.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -914,7 +914,7 @@ test('Add Card prompts before searching and says when nothing matches', async ({
 
   await expect(addCard.getByText('Type a card name')).toBeVisible();
 
-  await addCard.getByRole('textbox').fill('nonexistent');
+  await addCard.getByRole('combobox').fill('nonexistent');
   await expect(addCard.getByText('No cards found.')).toBeVisible();
   expect(searches).toEqual(['(nonexistent) not:extras']);
 });
@@ -939,7 +939,7 @@ test('Add Card filters by regular cards, tokens and extras', async ({
   await expect(regular).toHaveAttribute('aria-pressed', 'true');
   await expect(tokens).toHaveAttribute('aria-pressed', 'false');
 
-  await addCard.getByRole('textbox').fill('goblin');
+  await addCard.getByRole('combobox').fill('goblin');
   await expect.poll(() => searches.at(-1)).toBe('(goblin) not:extras');
 
   await tokens.click();

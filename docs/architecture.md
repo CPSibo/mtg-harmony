@@ -89,8 +89,17 @@ The flow:
    unregisters it on unmount.
 3. `register()` binds each command's `kbds` with Nuxt UI's `defineShortcuts`. Chords use a dash: `b-a` means "b,
    then a".
-4. The registry's `paletteGroups` turns every widget into a group of `UCommandPalette` items. The palette
+4. The registry's `paletteGroups` turns every widget into a group of `AppCombobox` items. The palette
    (`features/palette/components/FloatingBar.vue`) opens with `/` or the search button at the top of the screen.
+
+`AppCombobox` (`components/shared/AppCombobox.vue`, #307) is the palette's search, and Add Card's. It follows the
+ARIA combobox-with-listbox pattern. Focus stays in the text box, and `aria-activedescendant` names the active option.
+The arrow keys move it, Enter runs it, and Escape clears the box, then backs out of a page of choices, then closes the
+window. Its matcher (`comboboxMatch.ts`) is case-insensitive and ranks an exact label first, then a label prefix, then
+a word prefix, then any substring, then matches in the description. A query of several words matches when each word
+does. The best match comes first, and so does its group. Every match is listed: the palette is a few dozen commands,
+so there's no limit and no virtualizing. A command's `choices` open as a page of their own. Add Card's group is marked
+`ignoreFilter`, as Scryfall has already searched it.
 
 A command that needs a component (its window, its confirm modal, its pan and zoom) registers from that component
 with `useWidget(definition)`, which does steps 2 and the unregister for it. The board (`Board.vue`), On-deck

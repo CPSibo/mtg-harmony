@@ -75,7 +75,7 @@ async function addCard(page: Page, search: string) {
   await page.keyboard.press('/');
   await page.getByRole('option', { name: /Add card/i }).click();
   const window = page.getByRole('dialog', { name: 'Add card' });
-  await window.getByRole('textbox').fill(search);
+  await window.getByRole('combobox').fill(search);
   await window.getByRole('option').first().click();
   await expect(window).toBeHidden();
 }
