@@ -93,7 +93,7 @@ describe('OnDeckQueueTool (#268)', () => {
 
   it('shows the picked card straight away when asked to', async () => {
     mountInApp(OnDeckQueueTool);
-    document.querySelector<HTMLButtonElement>('button[role="switch"]')!.click();
+    document.querySelector<HTMLInputElement>('[role="switch"]')!.click();
     await flushPromises();
 
     buttonNamed('Saga').click();

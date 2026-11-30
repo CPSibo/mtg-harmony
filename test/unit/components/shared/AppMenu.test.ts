@@ -176,4 +176,58 @@ describe('AppMenu (#306)', () => {
     await flushPromises();
     expect(items()).toHaveLength(0);
   });
+
+  describe('checkbox items (#309)', () => {
+    const checkboxes = () => [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]'),
+    ];
+
+    async function mountChecklist() {
+      const checked = new Set(['Cast']);
+      const groups = () => [
+        ['Fetched', 'Cast', 'Removed'].map((label): AppMenuItem => ({
+          label,
+          checked: checked.has(label),
+          onSelect: () => {
+            if (!checked.delete(label)) checked.add(label);
+            void wrapper.setProps({ groups: groups() });
+          },
+        })),
+      ];
+      const wrapper = mountInApp(AppMenu, {
+        props: { groups: groups() },
+        slots: { default: () => h('button', { id: 'trigger' }, 'Filter') },
+      });
+      await afterMount();
+      return checked;
+    }
+
+    it('are checkboxes, marked checked or not', async () => {
+      await mountChecklist();
+      await openFromKeyboard();
+      expect(items()).toHaveLength(0);
+      expect(checkboxes().map((c) => c.getAttribute('aria-checked'))).toEqual([
+        'false',
+        'true',
+        'false',
+      ]);
+    });
+
+    it('stay open when toggled, with focus where it was', async () => {
+      const checked = await mountChecklist();
+      await openFromKeyboard();
+      press('ArrowDown');
+      press('Enter');
+      await flushPromises();
+      expect(checked).toEqual(new Set([]));
+      expect(checkboxes()).toHaveLength(3);
+      expect(checkboxes()[1]!.getAttribute('aria-checked')).toBe('false');
+      expect(focusedLabel()).toBe('Cast');
+
+      checkboxes()[0]!.click();
+      await flushPromises();
+      expect(checked).toEqual(new Set(['Fetched']));
+      expect(checkboxes()[0]!.getAttribute('aria-checked')).toBe('true');
+    });
+  });
 });

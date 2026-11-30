@@ -8,22 +8,30 @@
   >
     <template #body>
       <div class="flex flex-wrap gap-2">
-        <UInput
+        <AppInput
           v-model="name"
           icon="i-lucide-search"
           placeholder="Card name"
           aria-label="Filter by card name"
           class="grow"
         />
-        <USelectMenu
-          v-model="types"
-          :items="typeItems"
-          value-key="value"
-          multiple
-          placeholder="All events"
-          aria-label="Filter by event"
-          class="min-w-44"
-        />
+        <!-- A checklist in a menu (#309), in place of a multiple select. -->
+        <AppMenu :groups="typeGroups">
+          <AppButton
+            color="neutral"
+            variant="outline"
+            trailing-icon="i-lucide-chevron-down"
+            aria-label="Filter by event"
+            class="min-w-44 max-w-full"
+          >
+            <span
+              class="me-auto truncate"
+              :class="{ 'text-dimmed': !types.length }"
+            >
+              {{ typesLabel }}
+            </span>
+          </AppButton>
+        </AppMenu>
         <AppButton
           icon="i-lucide-share"
           color="neutral"
@@ -175,9 +183,9 @@
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import AppButton from '~/components/shared/AppButton.vue';
-import UInput from '@nuxt/ui/components/Input.vue';
+import AppInput from '~/components/shared/AppInput.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
-import USelectMenu from '@nuxt/ui/components/SelectMenu.vue';
+import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import { useToast } from '~/composables/useToast';
@@ -215,11 +223,28 @@ const name = ref('');
 const nameDebounced = refDebounced(name, 200);
 const types = ref<EventType[]>([]);
 
-const typeItems = EVENT_TYPES.map((value) => ({
-  value,
-  label: EVENT_LABELS[value].label,
-  icon: EVENT_LABELS[value].icon,
-}));
+function toggleType(type: EventType) {
+  types.value = types.value.includes(type)
+    ? types.value.filter((t) => t !== type)
+    : [...types.value, type];
+}
+
+/** The event filter's checklist: every type, checked when it's shown. */
+const typeGroups = computed((): AppMenuItem[][] => [
+  EVENT_TYPES.map((type) => ({
+    label: EVENT_LABELS[type].label,
+    icon: EVENT_LABELS[type].icon,
+    checked: types.value.includes(type),
+    onSelect: () => toggleType(type),
+  })),
+]);
+
+/** The picked types, in the order they were picked, as the select showed. */
+const typesLabel = computed(
+  () =>
+    types.value.map((type) => EVENT_LABELS[type].label).join(', ') ||
+    'All events',
+);
 
 // Past games live in IndexedDB; read them when the window opens.
 watch(

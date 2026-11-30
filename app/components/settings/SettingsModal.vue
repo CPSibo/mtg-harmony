@@ -19,86 +19,86 @@
 
     <template #body>
       <DefineGeneral>
-        <UFormField
+        <AppFormField
           label="Keep screen awake"
           :description="wakeLockDescription"
         >
-          <USwitch
+          <AppSwitch
             v-model="wakeLockEnabled"
             :disabled="!wakeLockSupported"
           />
-        </UFormField>
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Show card images"
           description="Turn off to save mobile data"
         >
-          <USwitch v-model="imagesEnabled" />
-        </UFormField>
+          <AppSwitch v-model="imagesEnabled" />
+        </AppFormField>
       </DefineGeneral>
 
       <DefineOnDeck>
-        <UFormField
+        <AppFormField
           label="Prefetch card count"
           description="How many cards to queue up in advance. Higher values feel more responsive but use more data"
         >
-          <UInputNumber
+          <AppInputNumber
             v-model="fetchCardCount"
             :min="minQueuedCardCount"
             :max="MAX_QUEUE_SIZE"
           />
-        </UFormField>
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Minimum queued cards"
           description="Automatically fetches more card data once the queue drops below this number"
         >
-          <UInputNumber
+          <AppInputNumber
             v-model="minQueuedCardCount"
             :min="1"
             :max="fetchCardCount"
           />
-        </UFormField>
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Preload card image"
           description="Fetches next card's image early. Uses more data but makes app feel snappier"
         >
-          <USwitch v-model="preloadImagesEnabled" />
-        </UFormField>
+          <AppSwitch v-model="preloadImagesEnabled" />
+        </AppFormField>
       </DefineOnDeck>
 
       <DefineField>
-        <UFormField
+        <AppFormField
           label="Grid snapping"
           description="Snap cards to a grid of the given size. 0 to disable"
         >
-          <UInputNumber
+          <AppInputNumber
             v-model="snapScale"
             :min="0"
           />
-        </UFormField>
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Arrange new cards"
           description="Put cards cast or added in their row of the view: creatures at the top, lands at the bottom, everything else between"
         >
-          <USwitch v-model="arrangeNewCards" />
-        </UFormField>
+          <AppSwitch v-model="arrangeNewCards" />
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Space, Space to arrange"
           description="Press Space twice to Smart arrange every card and zoom to fit"
         >
-          <USwitch v-model="arrangeShortcutEnabled" />
-        </UFormField>
+          <AppSwitch v-model="arrangeShortcutEnabled" />
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Pointer smoothing"
           description="Eases dragging and panning. May make the app feel better if you have a high refresh rate screen. Probably feels worse for touch devices. 0 to disable."
         >
           <div class="flex items-center gap-3">
-            <USlider
+            <AppSlider
               v-model="pointerSmoothing"
               :min="0"
               :max="MAX_POINTER_EASE_MS"
@@ -109,14 +109,14 @@
               {{ pointerSmoothing ? `${pointerSmoothing} ms` : 'Off' }}
             </span>
           </div>
-        </UFormField>
+        </AppFormField>
 
-        <UFormField
+        <AppFormField
           label="Attach menu delay"
           description="How long to hold a dragged card over another before the attach and put-under menu opens."
         >
           <div class="flex items-center gap-3">
-            <USlider
+            <AppSlider
               v-model="dragMenuDelay"
               :min="MIN_DRAG_MENU_DELAY_MS"
               :max="MAX_DRAG_MENU_DELAY_MS"
@@ -127,7 +127,7 @@
               {{ (dragMenuDelay / 1000).toFixed(2).replace(/0$/, '') }} s
             </span>
           </div>
-        </UFormField>
+        </AppFormField>
       </DefineField>
 
       <DefineStyle>
@@ -135,87 +135,87 @@
           title="Board"
           :level="sectionLevel"
         >
-          <UFormField
+          <AppFormField
             label="Board background"
             description="A lattice of medallions in your colors, in place of the grid lines. Snapping still works"
           >
-            <USwitch v-model="boardBackgroundEnabled" />
-          </UFormField>
+            <AppSwitch v-model="boardBackgroundEnabled" />
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Background colors"
             description="Pick any colors, or none for a neutral board"
           >
             <SettingsBoardColorPicker />
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Match the board"
             description="Show the colors of the cards on the board, changing as cards enter and leave"
           >
-            <USwitch
+            <AppSwitch
               v-model="boardColorsAuto"
               :disabled="!boardBackgroundEnabled"
             />
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Emblem style"
             description="How each color's emblem is drawn"
           >
             <SettingsEmblemStylePicker />
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Color wash"
             description="Soft glows of your colors across the board"
           >
-            <USwitch
+            <AppSwitch
               v-model="boardSpotlightsEnabled"
               :disabled="!boardBackgroundEnabled || !shownBoardColors.length"
             />
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Card outline"
             description="Show an outline around cards on the board, which lights up on hover"
           >
-            <USwitch v-model="cardOutlineEnabled" />
-          </UFormField>
+            <AppSwitch v-model="cardOutlineEnabled" />
+          </AppFormField>
         </SettingsSection>
 
         <SettingsSection
           title="Animation"
           :level="sectionLevel"
         >
-          <UFormField
+          <AppFormField
             label="Cast flight"
             description="How a cast card flies from On-deck or Add Card onto the board"
           >
-            <USelect
+            <AppSelect
               v-model="castFlight"
               :items="flightItems"
               class="w-48"
             />
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Landing effect"
             description="Marks where a cast card lands"
           >
-            <USelect
+            <AppSelect
               v-model="castLanding"
               :items="landingItems"
               class="w-48"
             />
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Flight time"
             description="How long the flight takes"
           >
             <div class="flex items-center gap-3">
-              <USlider
+              <AppSlider
                 v-model="castDuration"
                 :min="MIN_CAST_DURATION_MS"
                 :max="MAX_CAST_DURATION_MS"
@@ -226,14 +226,14 @@
                 {{ castDuration }} ms
               </span>
             </div>
-          </UFormField>
+          </AppFormField>
 
-          <UFormField
+          <AppFormField
             label="Card action flourish"
             description="A small effect when you attach, copy, meld, remove or lock a card, add a counter or create a token"
           >
-            <USwitch v-model="attachFlareEnabled" />
-          </UFormField>
+            <AppSwitch v-model="attachFlareEnabled" />
+          </AppFormField>
         </SettingsSection>
       </DefineStyle>
 
@@ -262,13 +262,11 @@
           <component :is="item.reuse" />
         </section>
       </div>
-      <UTabs
+      <AppTabs
         v-else
         :items="items"
-        variant="pill"
-        size="xl"
         class="w-full"
-        :ui="{ content: 'mt-4 flex flex-col gap-6 self-center max-w-[25em]' }"
+        content-class="mt-4 flex flex-col gap-6 self-center max-w-[25em]"
       >
         <template
           v-for="item in items"
@@ -277,7 +275,7 @@
         >
           <component :is="item.reuse" />
         </template>
-      </UTabs>
+      </AppTabs>
     </template>
 
     <template #footer>
@@ -290,20 +288,20 @@
 </template>
 
 <script setup lang="ts">
-import UFormField from '@nuxt/ui/components/FormField.vue';
+import AppFormField from '~/components/shared/AppFormField.vue';
 import SettingsBoardColorPicker from '~/components/settings/BoardColorPicker.vue';
 import { useBoardColors } from '~/features/boardBackground/useBoardColors';
 import SettingsEmblemStylePicker from '~/components/settings/EmblemStylePicker.vue';
 import SettingsSection from '~/components/settings/SettingsSection.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
+import AppInputNumber from '~/components/shared/AppInputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
-import USelect from '@nuxt/ui/components/Select.vue';
-import USlider from '@nuxt/ui/components/Slider.vue';
+import AppSelect from '~/components/shared/AppSelect.vue';
+import AppSlider from '~/components/shared/AppSlider.vue';
 import { MAX_POINTER_EASE_MS } from '~/composables/pointerSmoothing';
-import USwitch from '@nuxt/ui/components/Switch.vue';
-import UTabs from '@nuxt/ui/components/Tabs.vue';
+import AppSwitch from '~/components/shared/AppSwitch.vue';
+import AppTabs from '~/components/shared/AppTabs.vue';
 import { MAX_QUEUE_SIZE, useSettingsStore } from '~/stores/settings';
 import { APP_VERSION } from '~/utils/appVersion';
 import { wakeLockStatus } from '~/composables/useKeepScreenAwake';

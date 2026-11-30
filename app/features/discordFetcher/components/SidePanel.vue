@@ -38,9 +38,9 @@
           ref="display"
           class="on-deck-display"
         >
-          <USkeleton
+          <div
             v-if="loading"
-            class="mtg-card-display fit"
+            class="mtg-card-display fit animate-pulse rounded-md bg-elevated"
           />
           <SharedCardImage
             v-else-if="!!imageUri && settings.imagesEnabled"
@@ -261,7 +261,6 @@ import { undoAction } from '~/composables/useActionToast';
 import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import USkeleton from '@nuxt/ui/components/Skeleton.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';
 import SharedCardText from '~/components/shared/CardText.vue';

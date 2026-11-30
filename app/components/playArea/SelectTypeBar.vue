@@ -4,7 +4,7 @@
     role="search"
     aria-label="Select by type"
   >
-    <UInput
+    <AppInput
       :model-value="select.query"
       icon="i-lucide-square-dashed-mouse-pointer"
       placeholder="Select by type, e.g. Goblin"
@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UInput from '@nuxt/ui/components/Input.vue';
+import AppInput from '~/components/shared/AppInput.vue';
 import { computed } from 'vue';
 import { useSelectByType } from '~/features/battlefield';
 

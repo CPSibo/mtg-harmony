@@ -33,7 +33,7 @@ describe('SettingsModal', () => {
     ]);
 
     const style = [...document.querySelectorAll('[role="tab"]')].at(-1)!;
-    style.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    (style as HTMLElement).click();
     await flushPromises();
 
     expect(

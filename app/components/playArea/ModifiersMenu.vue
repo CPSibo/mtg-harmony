@@ -49,16 +49,14 @@
             <span class="ms ms-counter-minus ms-2x" />
             -1/-1
           </span>
-          <UInputNumber
+          <AppInputNumber
             color="secondary"
             :model-value="ptCounters"
-            :format-options="{ signDisplay: 'exceptZero' }"
-            :ui="{ base: 'w-28' }"
+            class="w-28"
             aria-label="+1/+1 and -1/-1 counters"
             @update:model-value="
               (value) =>
-                card &&
-                battlefield.setModifierCount(card, PT_COUNTERS, value ?? 0)
+                card && battlefield.setModifierCount(card, PT_COUNTERS, value)
             "
           />
           <span class="flex items-center gap-1 text-neutral-300">
@@ -90,14 +88,13 @@
           {{ modifier.name }}
         </span>
 
-        <UInputNumber
+        <AppInputNumber
           color="secondary"
-          :value="getModCount(modifier.key)"
+          :model-value="getModCount(modifier.key)"
           :min="0"
           @update:model-value="
             (value) =>
-              card &&
-              battlefield.setModifierCount(card, modifier.key, value ?? 0)
+              card && battlefield.setModifierCount(card, modifier.key, value)
           "
         />
       </div>
@@ -134,7 +131,7 @@ import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
 import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
+import AppInputNumber from '~/components/shared/AppInputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { computed } from 'vue';

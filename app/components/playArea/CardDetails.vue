@@ -231,12 +231,12 @@
           />
         </div>
 
-        <UInputNumber
+        <AppInputNumber
           :model-value="card.faceNumber"
           :min="0"
           title="Number"
           @update:model-value="
-            (value) => battlefield.setFaceNumber(card!, value ?? 0)
+            (value) => battlefield.setFaceNumber(card!, value)
           "
         />
 
@@ -255,7 +255,7 @@
           Token
         </AppButton>
 
-        <USeparator />
+        <hr class="w-full border-default" />
 
         <AppButton
           v-if="hasAttachments"
@@ -349,7 +349,7 @@
           Remove
         </AppButton>
 
-        <USeparator />
+        <hr class="w-full border-default" />
 
         <AppButton
           v-if="scryfallUrl"
@@ -387,10 +387,9 @@
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
 import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
-import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
+import AppInputNumber from '~/components/shared/AppInputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
-import USeparator from '@nuxt/ui/components/Separator.vue';
 import { useToast } from '~/composables/useToast';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import { fetchCardById } from '~/composables/useScryfall';
