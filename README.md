@@ -8,7 +8,7 @@ Dev: [dev.mtg-harmony.com](https://dev.mtg-harmony.com)
 
 ## ℹ️ Usage
 
-**It's highly recommended to use a tablet or convertable laptop for this site.**
+**It's highly recommended to use a tablet or convertible laptop for this site.**
 
 In our playtesting, it's best to have ~12"+ touch screen that can lie flat on your normal playmat. Play your normal paper cards around the device or add each one to the digital play area manually.
 
@@ -28,7 +28,7 @@ Dedicated "On-Deck" feature that lets you instantly get a random Discord card:
   - The next card image is pre-loaded as well, so you aren't waiting for it to download, even on slow mobile connections.
   - All pre-fetching/pre-loading features can be toggled off to save data, if you prefer.
 - Full history is kept, so you can easily go back to previous cards Discord pulled for you.
-- Cast to the digitial board or straight to the graveyard.
+- Cast to the digital board or straight to the graveyard.
 
 ### 🕹️ Interactive digital board
 
@@ -125,6 +125,6 @@ The first version was a simple prototype where cards lived in a grid. It didn't 
 
 The second version was the drag+pan style play area we have now. It trialed features like equipment and touch controls. It was a big improvement but had some architectural difficulties as the scope grew. Broad touch device support proved especially troublesome.
 
-This modern version is mostly the skeleton of the second, hand-written version. The design and principals are all human driven. AI agents have written much of the code to flesh out the increased scope over version 2.
+This modern version is mostly the skeleton of the second, hand-written version. The design and principles are all human driven. AI agents have written much of the code to flesh out the increased scope over version 2.
 
-The app has a full test suite (red-green development), strict SDLC, fleshed out linting/type checking, and routinely undergoes security, performance, corectness, and accessibility reviews.
+The app has a full test suite (red-green development), strict SDLC, fleshed out linting/type checking, and routinely undergoes security, performance, correctness, and accessibility reviews.
