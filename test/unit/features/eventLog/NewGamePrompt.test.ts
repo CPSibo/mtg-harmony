@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { useEventLogStore } from '~/features/eventLog';
 import NewGamePrompt from '~/features/eventLog/components/NewGamePrompt.vue';
+import { useTourStore } from '~/features/tour';
 import { makeScryfallCard } from '../../fixtures/cards';
 import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
 
@@ -31,6 +32,8 @@ describe('NewGamePrompt (#171)', () => {
     // Only the clock: Vue keeps its real timers.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 7, 20, 0) });
     visibility = 'visible';
+    // A returning visitor: no intro in the way.
+    useTourStore().markSeen();
     vi.spyOn(document, 'visibilityState', 'get').mockImplementation(
       () => visibility,
     );
@@ -86,5 +89,21 @@ describe('NewGamePrompt (#171)', () => {
       type: 'gameMarker',
       reason: 'idlePrompt',
     });
+  });
+
+  it('waits for the intro and the tour to end (#110)', async () => {
+    castHoursAgo(3);
+    const tour = useTourStore();
+    tour.introOpen = true;
+    await mountPrompt();
+    expect(promptShown()).toBe(false);
+
+    tour.start();
+    await flushPromises();
+    expect(promptShown()).toBe(false);
+
+    tour.markSeen();
+    await flushPromises();
+    expect(promptShown()).toBe(true);
   });
 });

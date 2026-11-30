@@ -23,6 +23,23 @@ export default defineConfig({
     // and flake under load (#212). A test of an animation itself opts back in
     // with test.use({ reducedMotion: 'no-preference' }).
     reducedMotion: 'reduce',
+    // Every test starts as a returning visitor, so the first-visit intro
+    // (#110) doesn't cover the app. The tour's own tests start without it.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [
+            {
+              name: 'mtg-harmony_tour',
+              // devalue's format for { seen: true, version: 1 } (#154)
+              value: JSON.stringify([{ seen: 1, version: 2 }, true, 1]),
+            },
+          ],
+        },
+      ],
+    },
   },
   projects: [
     {

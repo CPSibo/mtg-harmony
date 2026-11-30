@@ -230,4 +230,45 @@ describe('AppMenu (#306)', () => {
       expect(checkboxes()[0]!.getAttribute('aria-checked')).toBe('true');
     });
   });
+
+  describe('disabled items (#110)', () => {
+    async function mountWithDisabled(onSelect = vi.fn()) {
+      mountInApp(AppMenu, {
+        props: {
+          groups: [
+            [
+              { label: 'Settings', onSelect: () => onSelect('Settings') },
+              {
+                label: 'Tour',
+                disabled: true,
+                title: 'The tour needs a connection',
+                onSelect: () => onSelect('Tour'),
+              },
+            ],
+          ],
+        },
+        slots: { default: () => h('button', { id: 'trigger' }, 'Open menu') },
+      });
+      await afterMount();
+      return onSelect;
+    }
+
+    it('stay listed, marked disabled, saying why', async () => {
+      await mountWithDisabled();
+      await openFromKeyboard();
+      const tour = items()[1]!;
+      expect(tour.textContent?.trim()).toBe('Tour');
+      expect(tour.getAttribute('aria-disabled')).toBe('true');
+      expect(tour.title).toBe('The tour needs a connection');
+    });
+
+    it('do nothing when chosen, and keep the menu open', async () => {
+      const onSelect = await mountWithDisabled();
+      await openFromKeyboard();
+      items()[1]!.click();
+      await flushPromises();
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(items()).toHaveLength(2);
+    });
+  });
 });

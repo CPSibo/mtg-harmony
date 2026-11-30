@@ -51,6 +51,7 @@ app/
     discordFetcher/ Random-card fetching and the On-deck panel
     eventLog/      The event log: entry types, card snapshots, the store
     palette/       The command palette
+    tour/          The first-visit intro and the tour
     widgets/       The widget registry that feeds the palette and keyboard shortcuts
   components/      Shared and layout components: the board, cards, corner buttons, dialogs
   composables/     useScryfall, useLocalStorage, usePanAndZoom, useScaledDraggable, useReset
@@ -227,7 +228,7 @@ value, version)`), and `load(key, version)` ignores, with a warning, a save of a
   two store instances share them.
 - `reset()` returns a store to its defaults. `useReset()` builds the menu's three levels from these: **Clear
   board** (battlefield, for board wipes), **New game** (plus On-deck's queue and shown card, and a new game in the
-  event log) and **Reset app** (plus settings, the input mode and the whole event log). Each shows one toast. Every setting,
+  event log) and **Reset app** (plus settings, the input mode, the tour's seen flag and the whole event log). Each shows one toast. Every setting,
   On-deck's batch size, minimum queue and image preload included, lives in `useSettingsStore`, so Reset app
   restores them all (#159); the input mode goes back to its guess from the device.
 
@@ -238,6 +239,7 @@ value, version)`), and `load(key, version)` ignores, with a warning, a save of a
 | `mtg-harmony_settings`       | `useSettingsStore`       | App settings, On-deck's included                                             |
 | `mtg-harmony_inputMode`      | `useInputModeStore`      | Last input mode (touch or cursor)                                            |
 | `mtg-harmony_eventLog`       | `useEventLogStore`       | The current game's log entries, finished games not yet archived, the game ID |
+| `mtg-harmony_tour`           | `useTourStore`           | Whether the intro and tour have been seen                                    |
 
 `useLocalStorage` serializes with **devalue**, not JSON, because the board model has `Set`s and cycles: a card
 points to its stack (`BoardCard.stack`), and the stack points back to the card. devalue keeps both, so a loaded
@@ -622,6 +624,7 @@ drops anything that isn't a `https://scryfall.com/` page.
 | Swap art         | `GET /cards/search?q=!"name" [e:set]&unique=prints`  | `usePrintings` → `SwapArtModal.vue`                        |
 | Meld             | `GET /cards/:id` (the meld result from `all_parts`)  | `fetchCardById` → `CardDetails.vue`                        |
 | Create token     | `GET /cards/:id` (each token from `all_parts`)       | `fetchCardById` → `useCreateToken`, `TokenPickerModal.vue` |
+| Tour demo card   | `GET /cards/ktk/14` (Jeskai Student)                 | `fetchDemoCard` → `features/tour/session.ts`               |
 
 - **Rate limiting** (`composables/scryfallFetch.ts`): every API request goes through `scryfallFetch`, which
   queues them in one line spaced at least 600 ms apart, across On-deck, Add Card and Swap art (#158). A request
@@ -658,6 +661,34 @@ by the PRs' labels (`.github/release.yml`). An unlabeled PR lands under "Other c
 to `main`, then create a GitHub release with a new tag `v<version>` on `main` and **Generate release notes**. Or
 from the CLI: `gh release create v<version> --target main --generate-notes`. The first release has no earlier tag
 to start from, so its notes list every PR since the start.
+
+## Intro and tour
+
+A first visit opens an intro (#110, `features/tour`): one line on what the app is, **Take the tour** and **Skip**.
+`useTourStore` keeps one saved flag, `seen`, set by Skip, by closing the intro any other way, and by finishing or
+skipping the tour. The intro opens on every visit until then. **Tour** in the menu and **Take the tour** in the
+palette start it again. All three are disabled offline, with a tooltip, since the demo card comes from Scryfall.
+The idle New game prompt waits until the intro and tour are gone.
+
+The tour is four steps, each one short line: On-deck, the board, a card, and the menu. `IntroModal.vue` and
+`TourOverlay.vue` load on first use. The overlay is a `popover="manual"` covering the page, in the top layer above
+On-deck and the menu, shown again after a step opens one of those. It dims the page with an SVG mask, cut out
+around each step's targets, which it measures every frame and sets only when they move. Escape skips. The rest of
+the app's keys are held back while it's up, as its shortcuts listen on the window.
+
+`session.ts` runs it, leaving no trace:
+
+- **On-deck** shows the demo card through `showDemo()`: not logged, the queue untouched, and never saved (`save()`
+  writes what showed before). On-deck's open state is shared (`onDeckOpen`) so the tour can open the panel.
+- **Next** casts it with On-deck's own Cast command (flight included) inside `board.offTheRecord()`, which drops
+  the log entries the cast makes and keeps undo and redo as they were. Casting the demo card puts back what On-deck
+  showed before (usually the placeholder) instead of showing the next card, so no random card is seen. The demo
+  stack is left out of the board's saves (`setSaved(id, false)`), so a reload mid-tour doesn't keep it.
+- **The menu** step opens the app menu through `appMenu` (`components/layout/appMenu.ts`) and outlines Settings,
+  New game and Tour. A press on the overlay light-dismisses the menu, so the overlay opens it again while the step
+  shows.
+- **Finishing or skipping** removes the demo card (off the record), restores On-deck and whether its panel was
+  open, and marks the tour seen.
 
 ## Dev tools
 

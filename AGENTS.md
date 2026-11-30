@@ -95,6 +95,9 @@ a PR's branch from `dev` before merging it if another bump has landed since.
   Tests never hit the network.
 - Service workers are blocked (`serviceWorkers: 'block'`), since requests they make skip `page.route`. A test of
   offline behavior allows them with `test.use({ serviceWorkers: 'allow' })`.
+- Every test starts as a returning visitor: `playwright.config.ts` seeds the tour's seen flag, so the first-visit
+  intro (#110) stays closed. A test of the intro or tour clears it with `test.use({ storageState: { cookies: [],
+origins: [] } })`.
 - Prefer role-based locators (`getByRole`). Board cards expose `role="img"` named after the card.
 - Tests run with `prefers-reduced-motion: reduce`, so the app skips its animations (#212). Measuring or focusing a
   card mid-animation flakes: a cast card is hidden while its copy flies in, and boxes move while attaching or
@@ -180,6 +183,6 @@ There are no auto-imports. Import every component, composable and Vue API explic
 - `app/assets/css/mana.css` and `app/assets/fonts/mana.woff2` are a mana-font subset. Run `npm run fonts:mana`
   after upgrading mana-font or naming a new `ms-ability-*`/`ms-counter-*` class. Of the loyalty and defense
   families it keeps only the frames the board draws (`ms-loyalty-start`, `ms-defense`, `ms-defense-border`). Don't edit them by hand.
-- The Add Card and Event log windows and the IndexedDB archive load on first use. Import them with a dynamic
+- The Add Card and Event log windows, the intro and tour, and the IndexedDB archive load on first use. Import them with a dynamic
   `import()` of the component file itself (e.g. `~/features/addCard/components/AddCardWindow.vue`), not through
   the feature's `index.ts`, or they land back in the startup bundle.

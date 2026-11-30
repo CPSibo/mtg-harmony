@@ -3,12 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import type { ScryfallCardResponse } from '~/composables/useScryfall';
 import { useBattlefieldStore } from '~/features/battlefield';
-import { useDiscordFetcherStore } from '~/features/discordFetcher';
+import { onDeckOpen, useDiscordFetcherStore } from '~/features/discordFetcher';
 import { useEventLogStore } from '~/features/eventLog';
 import { useWidgetRegistry } from '~/features/widgets';
 import SidePanel from '~/features/discordFetcher/components/SidePanel.vue';
 import { makeScryfallCard } from '../../fixtures/cards';
 import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
+
+// The panel's open state is shared (#110): each test starts it closed.
+beforeEach(() => {
+  onDeckOpen.value = false;
+});
 
 let produce: (n: number) => (ScryfallCardResponse | string)[];
 

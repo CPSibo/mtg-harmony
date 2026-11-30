@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useReset } from '~/composables/useReset';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { useEventLogStore } from '~/features/eventLog';
+import { useTourStore } from '~/features/tour';
 import { useInputModeStore } from '~/stores/inputMode';
 import { useSettingsStore } from '~/stores/settings';
 import { makeScryfallCard } from '../fixtures/cards';
@@ -62,6 +63,15 @@ describe('useReset', () => {
     expect(log.entries).toEqual([]);
     expect(log.gameId).not.toBe(before);
     expect(toastAdd).toHaveBeenCalledOnce();
+  });
+
+  it('reset app forgets the tour was seen (#110)', () => {
+    const tour = useTourStore();
+    tour.markSeen();
+
+    useReset().resetAppData();
+
+    expect(tour.seen).toBe(false);
   });
 
   // #159: back to a fresh install, so the input mode is guessed again.

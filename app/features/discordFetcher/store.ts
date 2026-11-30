@@ -313,6 +313,11 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
    * nothing is shown.
    */
   function nextAfterCast(): Promise<FetchResult> {
+    // The tour's demo card: back to what showed before, nothing new seen.
+    if (beforeDemo) {
+      endDemo();
+      return Promise.resolve({ success: true });
+    }
     clearCard();
     return next();
   }
@@ -356,6 +361,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
    * The log keeps what was shown.
    */
   function reset() {
+    beforeDemo = null;
     generation++;
     fetchAbort.abort();
     fetchAbort = new AbortController();
@@ -376,16 +382,53 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     queue.value = cards;
   }
 
+  /**
+   * What showed before the tour's demo card (#110), while it shows. Not
+   * reactive: only `endDemo` and `save` read it.
+   */
+  let beforeDemo: Pick<
+    DiscordFetcherStore,
+    'current' | 'stepsBack' | 'cardCleared'
+  > | null = null;
+
+  /**
+   * Shows the tour's demo card (#110) without logging it or touching the
+   * queue, until `endDemo` or a cast of it puts back what showed before.
+   * Never saved: a reload mid-tour finds On-deck as it was.
+   */
+  function showDemo(demo: BoardCard) {
+    beforeDemo ??= {
+      current: current.value,
+      stepsBack: stepsBack.value,
+      cardCleared: cardCleared.value,
+    };
+    current.value = demo;
+    stepsBack.value = 0;
+    cardCleared.value = false;
+  }
+
+  /** Puts back what showed before the demo card, if it still shows. */
+  function endDemo() {
+    if (!beforeDemo) return;
+    current.value = beforeDemo.current;
+    stepsBack.value = beforeDemo.stepsBack;
+    cardCleared.value = beforeDemo.cardCleared;
+    beforeDemo = null;
+  }
+
   function save() {
     const { save: persist } = useLocalStorage();
+    const shown = beforeDemo ?? {
+      current: current.value,
+      stepsBack: stepsBack.value,
+      cardCleared: cardCleared.value,
+    };
     persist(
       STORAGE_KEY,
       {
         queue: queue.value,
-        current: current.value,
-        stepsBack: stepsBack.value,
         historyStart: historyStart.value,
-        cardCleared: cardCleared.value,
+        ...shown,
       },
       SAVE_VERSION,
     );
@@ -445,5 +488,7 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     clearCard,
     castToBoard,
     castToGraveyard,
+    showDemo,
+    endDemo,
   };
 });

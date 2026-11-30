@@ -61,6 +61,8 @@
           :key="item.label"
           :role="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
           :aria-checked="item.checked"
+          :aria-disabled="item.disabled || undefined"
+          :title="item.title"
           tabindex="-1"
           class="app-menu-item"
           :data-color="item.color === 'neutral' ? undefined : item.color"
@@ -144,6 +146,13 @@ export interface AppMenuItem {
    * menu stays open when it's toggled.
    */
   checked?: boolean;
+  /**
+   * Listed but does nothing (#110): still focusable, so its `title` can say
+   * why, as the app's disabled controls do.
+   */
+  disabled?: boolean;
+  /** A tooltip, such as why it's disabled. */
+  title?: string;
   onSelect?: () => void;
 }
 
@@ -351,7 +360,8 @@ function focusItem(e: PointerEvent) {
 
 function select(item: AppMenuItem, e: MouseEvent) {
   // A link opens itself, in a new tab.
-  if (!item.href) e.preventDefault();
+  if (!item.href || item.disabled) e.preventDefault();
+  if (item.disabled) return;
   if (item.checked !== undefined) {
     item.onSelect?.();
     return;

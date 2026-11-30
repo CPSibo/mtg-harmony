@@ -22,6 +22,7 @@
     description="Fetch random non-land, paper cards"
     :modal="false"
     :dismissible="false"
+    data-tour="on-deck"
     :ui="{
       content: 'border-primary-900! border-r-3',
       body: 'flex flex-col',
@@ -281,12 +282,14 @@ import {
 import { useDragToCast } from '~/composables/useDragToCast';
 import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { OFFLINE_MESSAGE, useDiscordFetcherStore } from '..';
+import { onDeckOpen } from '../state';
 import { useWidget } from '~/features/widgets';
 
 const toast = useToast();
 const battlefield = useBattlefieldStore();
 
-const drawerIsOpen = ref(false);
+// Shared, so the tour can open it (#110).
+const drawerIsOpen = onDeckOpen;
 
 const discordFetchStore = useDiscordFetcherStore();
 const { card, canGoPrevious, nextNeedsNetwork } =

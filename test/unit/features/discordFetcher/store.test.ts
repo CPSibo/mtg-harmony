@@ -837,3 +837,93 @@ describe('casting a spell half', () => {
     expect(cast).toMatchObject({ half: 'Stomp' });
   });
 });
+
+describe('the tour demo card (#110)', () => {
+  beforeEach(() => {
+    fetchedSoFar = 0;
+    produce = namedCards;
+    fetchMany.mockClear();
+  });
+
+  it('shows the demo card without logging or fetching it', () => {
+    const store = useDiscordFetcherStore();
+
+    store.showDemo(makeCard({ name: 'Demo' }));
+
+    expect(store.card?.scryfallInfo.name).toBe('Demo');
+    expect(shownNames()).toEqual([]);
+    expect(fetchMany).not.toHaveBeenCalled();
+  });
+
+  it('puts back what it showed before: nothing', () => {
+    const store = useDiscordFetcherStore();
+    store.showDemo(makeCard({ name: 'Demo' }));
+
+    store.endDemo();
+
+    expect(store.card).toBeNull();
+  });
+
+  it('puts back what it showed before: a card stepped back to', async () => {
+    const store = useDiscordFetcherStore();
+    await store.next();
+    await store.next();
+    await settle(store);
+    store.prev();
+    expect(store.card?.scryfallInfo.name).toBe('Card 1');
+
+    store.showDemo(makeCard({ name: 'Demo' }));
+    store.endDemo();
+
+    expect(store.card?.scryfallInfo.name).toBe('Card 1');
+    expect(store.canGoPrevious).toBe(false);
+  });
+
+  it('puts back a cleared card, still cleared', async () => {
+    const store = useDiscordFetcherStore();
+    await store.next();
+    await settle(store);
+    store.clearCard();
+
+    store.showDemo(makeCard({ name: 'Demo' }));
+    store.endDemo();
+
+    expect(store.card).toBeNull();
+    await store.next();
+    expect(store.card?.scryfallInfo.name).toBe('Card 2');
+  });
+
+  it('casting it puts back what was shown instead of showing the next card', async () => {
+    const store = useDiscordFetcherStore();
+    store.showDemo(makeCard({ name: 'Demo' }));
+
+    const result = store.castToBoard();
+
+    expect(result?.stack.primary.scryfallInfo.name).toBe('Demo');
+    expect(await result?.next).toEqual({ success: true });
+    expect(store.card).toBeNull();
+    expect(fetchMany).not.toHaveBeenCalled();
+    expect(shownNames()).toEqual([]);
+  });
+
+  it('saves what was shown before, not the demo card', async () => {
+    const store = useDiscordFetcherStore();
+    store.showDemo(makeCard({ name: 'Demo' }));
+    await nextTick();
+    flushSaves();
+
+    expect(localStorage.getItem(STORAGE_KEY) ?? '').not.toContain('Demo');
+  });
+
+  it('a reset forgets the demo, so ending it later changes nothing', () => {
+    const store = useDiscordFetcherStore();
+    store.showDemo(makeCard({ name: 'Demo' }));
+    store.reset();
+    store.setQueue([makeCard({ name: 'After' })]);
+
+    store.endDemo();
+
+    expect(store.card).toBeNull();
+    expect(store.queue.map((c) => c.scryfallInfo.name)).toEqual(['After']);
+  });
+});
