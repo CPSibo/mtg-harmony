@@ -2,6 +2,7 @@
 @import '@nuxt/ui';
 @import './dialog.css';
 @import './menu.css';
+@import './combobox.css';
 
 @theme static {
   --font-sans: 'Public Sans Variable', sans-serif;

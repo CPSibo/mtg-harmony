@@ -25,4 +25,32 @@ describe('FloatingBar', () => {
 
     expect(document.activeElement).not.toBe(input);
   });
+
+  // #307: a command picked after a search closed it with the search still
+  // typed, and the next "/" opened it filtered by that.
+  it('opens with an empty search, however it closed', async () => {
+    const wrapper = mountInApp(FloatingBar, { props: { open: true } });
+    const box = () =>
+      document.querySelector<HTMLInputElement>('[role=combobox]');
+    const input = await vi.waitFor(() => {
+      const el = box();
+      if (!el) throw new Error('No search box yet');
+      return el;
+    });
+    input.value = 'select all';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await nextTick();
+
+    // As a picked command closes it: the parent, not the window.
+    await wrapper.setProps({ open: false });
+    await nextTick();
+    await wrapper.setProps({ open: true });
+    const reopened = await vi.waitFor(() => {
+      const el = box();
+      if (!el) throw new Error('No search box yet');
+      return el;
+    });
+
+    expect(reopened.value).toBe('');
+  });
 });

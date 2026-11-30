@@ -33,11 +33,6 @@
     :modal="false"
     :return-focus="false"
     :ui="{ content: 'top-2 bottom-auto' }"
-    @update:open="
-      () => {
-        searchTerm = '';
-      }
-    "
   >
     <template #content>
       <div
@@ -45,11 +40,12 @@
         class="contents"
       >
         <!-- A shorter list, so the board shows below it (#235). -->
-        <UCommandPalette
+        <AppCombobox
           v-model:search-term="searchTerm"
+          label="Search commands"
           :groups="groups"
-          :ui="{ viewport: 'max-h-[min(22rem,50svh)]' }"
-          @update:model-value="open = false"
+          :ui="{ list: 'max-h-[min(22rem,50svh)]' }"
+          @select="open = false"
         />
       </div>
       <!-- A picked command runs and the palette gets out of its way, so a
@@ -73,10 +69,10 @@ import {
 import { useWidgetRegistry } from '~/features/widgets';
 import { whenIdle } from '~/utils/whenIdle';
 
-// The palette (with fuse.js and a virtualizer) loads when the browser is
-// idle or on first open, so it stays out of the startup bundle.
-const loadPalette = () => import('@nuxt/ui/components/CommandPalette.vue');
-const UCommandPalette = defineAsyncComponent(loadPalette);
+// The palette loads when the browser is idle or on first open, so it stays
+// out of the startup bundle.
+const loadPalette = () => import('~/components/shared/AppCombobox.vue');
+const AppCombobox = defineAsyncComponent(loadPalette);
 whenIdle(() => void loadPalette());
 
 const open = defineModel<boolean>('open');
@@ -92,8 +88,9 @@ const groups = computed(() => registry.paletteGroups);
 
 const searchTerm = ref('');
 
-// The palette's own `$el` can be a text node, so the focus check tests
-// against this wrapper (`display: contents`, so layout is unchanged).
+// An async component's `$el` can be a comment until it loads, so the focus
+// check tests against this wrapper (`display: contents`, so layout is
+// unchanged).
 const content = useTemplateRef('content');
 
 // Let go of focus as soon as the palette starts closing (#230). Its search box
@@ -101,6 +98,10 @@ const content = useTemplateRef('content');
 // focus, so the next "/" went into the box (shortcuts ignore inputs) instead
 // of opening the palette again.
 watch(open, (isOpen) => {
+  // A fresh search each time (#307), however it closed: the window's own
+  // `update:open` only comes when it closes itself, not after a command.
+  // On opening, so the list doesn't refill while it fades out.
+  if (isOpen) searchTerm.value = '';
   const active = document.activeElement;
   if (
     !isOpen &&
