@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { useTourStore } from '~/features/tour';
+import { useSettingsStore } from '~/stores/settings';
 import IntroModal from '~/features/tour/components/IntroModal.vue';
 import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
 
@@ -78,5 +79,62 @@ describe('IntroModal (#110)', () => {
     const button = buttonNamed('Take the tour');
     expect(button.disabled).toBe(true);
     expect(button.title).toMatch(/offline/i);
+  });
+
+  // #111
+  describe('on first use, sets the easing from the first input', () => {
+    it.each([
+      ['mouse', 10],
+      ['touch', 0],
+      ['pen', 0],
+    ])('a %s press: %i ms', async (pointerType, ms) => {
+      await mountIntro();
+      const settings = useSettingsStore();
+
+      document
+        .querySelector('dialog')!
+        .dispatchEvent(
+          new PointerEvent('pointerdown', { pointerType, bubbles: true }),
+        );
+
+      expect(settings.pointerSmoothing).toBe(ms);
+      // Chosen: the store takes no other.
+      settings.chooseEasingFor(ms ? 'touch' : 'mouse');
+      expect(settings.pointerSmoothing).toBe(ms);
+    });
+
+    it('a key: 10 ms', async () => {
+      await mountIntro();
+      const settings = useSettingsStore();
+
+      document
+        .querySelector('dialog')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }),
+        );
+
+      expect(settings.pointerSmoothing).toBe(10);
+    });
+
+    it('only the first input counts', async () => {
+      await mountIntro();
+      const settings = useSettingsStore();
+      const dialog = document.querySelector('dialog')!;
+
+      dialog.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerType: 'mouse',
+          bubbles: true,
+        }),
+      );
+      dialog.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerType: 'touch',
+          bubbles: true,
+        }),
+      );
+
+      expect(settings.pointerSmoothing).toBe(10);
+    });
   });
 });

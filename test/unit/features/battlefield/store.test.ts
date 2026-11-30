@@ -602,7 +602,7 @@ describe('battlefield store', () => {
 
       expect(board.stacks).toEqual([]);
       expect(board.center).toEqual({ x: 0, y: 0 });
-      expect(board.snapScale).toBe(10);
+      expect(board.snapScale).toBe(0);
       expect(board.isAttaching).toBe(false);
     });
   });
