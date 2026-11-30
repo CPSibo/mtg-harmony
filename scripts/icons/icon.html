@@ -1,8 +1,10 @@
 <!doctype html>
 <!--
-  Source of the app icons in public/icons/. render.mjs sets the viewport size
-  and adds ?maskable for the maskable icon, which keeps the symbol inside the
-  central safe zone. Re-render after editing: npm run icons
+  Source of the app icons in public/icons/ and of public/favicon.ico.
+  render.mjs sets the viewport size and adds ?maskable for the maskable icon,
+  which keeps the symbol inside the central safe zone, or ?favicon for the
+  favicon, which fills more of its few pixels. Re-render after editing:
+  npm run icons
 -->
 <html lang="en">
   <head>
@@ -38,6 +40,14 @@
         font-size: 44vmin;
       }
 
+      body.favicon {
+        font-size: 84vmin;
+      }
+
+      body.favicon i {
+        filter: none;
+      }
+
       i {
         filter: drop-shadow(0 2vmin 3vmin rgb(0 0 0 / 0.45));
       }
@@ -46,8 +56,8 @@
   <body>
     <i class="ms ms-chaos"></i>
     <script>
-      if (location.search.includes('maskable'))
-        document.body.classList.add('maskable');
+      const mode = location.search.slice(1);
+      if (mode) document.body.classList.add(mode);
     </script>
   </body>
 </html>

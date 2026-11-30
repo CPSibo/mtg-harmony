@@ -59,7 +59,7 @@ app/
   types/           PlayArea (the board model), Scryfall, MtgConcepts (the modifier list)
 public/            Served as-is: favicon, og-image.png (the social preview), manifest.webmanifest, icons/
 scripts/og-image/  Source of og-image.png. Edit og-image.html, then `npm run og-image`
-scripts/icons/     Source of public/icons/ (`npm run icons`) and the Lucide icon classes (`npm run icons:lucide`)
+scripts/icons/     Source of public/icons/ and favicon.ico (`npm run icons`), and the Lucide icon classes (`npm run icons:lucide`)
 scripts/fonts/     Builds the mana-font subset in app/assets/ (`npm run fonts:mana`)
 ```
 

@@ -981,6 +981,13 @@ test('the app is installable with its icons', async ({ page, request }) => {
     expect(response.ok(), src).toBe(true);
     expect(response.headers()['content-type']).toBe('image/png');
   }
+
+  // #330: the tab icon is rendered from the app icon's source, not Nuxt's.
+  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
+  const ico = await (await request.get(favicon!)).body();
+  expect([...ico.subarray(0, 6)], 'an ICO of three images').toEqual([
+    0, 0, 1, 0, 3, 0,
+  ]);
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
     'content',
     /viewport-fit=cover/,
