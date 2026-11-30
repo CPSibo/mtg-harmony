@@ -3,6 +3,7 @@
 @import './dialog.css';
 @import './menu.css';
 @import './combobox.css';
+@import './toast.css';
 
 @theme static {
   --font-sans: 'Public Sans Variable', sans-serif;

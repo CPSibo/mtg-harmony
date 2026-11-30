@@ -10,8 +10,7 @@ import { putOnBoard } from '../../fixtures/board';
 import { makeCard } from '../../fixtures/cards';
 
 const toasts: { id?: string; title?: string; actions?: unknown[] }[] = [];
-vi.mock('@nuxt/ui/composables', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@nuxt/ui/composables')>()),
+vi.mock('~/composables/useToast', () => ({
   useToast: () => ({
     add: (toast: (typeof toasts)[number]) => toasts.push(toast),
   }),

@@ -1,7 +1,6 @@
 <template>
-  <!-- While a modal dialog is open the rest of the page is inert and under
-       it, so the toasts move into it (#305). -->
-  <UApp :toaster="{ portal: topModalLayer ?? true }">
+  <!-- The app's own toaster (#308), in place of UApp's. -->
+  <UApp :toaster="null">
     <UMain class="w-svw h-svh min-h-0">
       <div class="h-full w-full">
         <PlayAreaBoard />
@@ -39,17 +38,18 @@
 
       <DevToolbox v-if="DevToolbox && devToolsLoaded" />
     </UMain>
+    <AppToaster />
   </UApp>
 </template>
 
 <script setup lang="ts">
 import UApp from '@nuxt/ui/components/App.vue';
 import UMain from '@nuxt/ui/components/Main.vue';
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { useEventListener, useFullscreen } from '@vueuse/core';
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import GlobalButtons from '~/components/layout/GlobalButtons.vue';
-import { topModalLayer } from '~/components/shared/dialogLayers';
+import AppToaster from '~/components/shared/AppToaster.vue';
 import PlayAreaBoard from '~/components/playArea/Board.vue';
 import {
   flushSaves,

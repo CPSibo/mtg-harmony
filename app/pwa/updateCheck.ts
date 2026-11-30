@@ -1,4 +1,4 @@
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { useEventListener, useIntervalFn } from '@vueuse/core';
 import { flushSaves } from '~/composables/useLocalStorage';
 import { whenIdle } from '~/utils/whenIdle';

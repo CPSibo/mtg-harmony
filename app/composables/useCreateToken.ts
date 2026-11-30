@@ -1,4 +1,4 @@
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { ref } from 'vue';
 import { useActionToast } from '~/composables/useActionToast';
 import { fetchCardById } from '~/composables/useScryfall';

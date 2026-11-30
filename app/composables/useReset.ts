@@ -1,4 +1,4 @@
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { undoAction } from '~/composables/useActionToast';
 import { useInputModeStore } from '~/stores/inputMode';
 import { useSettingsStore } from '~/stores/settings';

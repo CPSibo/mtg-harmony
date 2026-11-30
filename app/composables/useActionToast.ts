@@ -1,4 +1,4 @@
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import type { Component } from 'vue';
 import type { BoardCard } from '~/types/PlayArea';
 import { useBattlefieldStore } from '~/features/battlefield/store';

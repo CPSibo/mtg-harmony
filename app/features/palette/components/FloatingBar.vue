@@ -58,7 +58,6 @@
 import AppButton from '~/components/shared/AppButton.vue';
 import UKbd from '@nuxt/ui/components/Kbd.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
-import { defineShortcuts } from '@nuxt/ui/composables';
 import {
   computed,
   defineAsyncComponent,
@@ -66,6 +65,7 @@ import {
   useTemplateRef,
   watch,
 } from 'vue';
+import { useShortcuts } from '~/composables/useShortcuts';
 import { useWidgetRegistry } from '~/features/widgets';
 import { whenIdle } from '~/utils/whenIdle';
 
@@ -77,7 +77,7 @@ whenIdle(() => void loadPalette());
 
 const open = defineModel<boolean>('open');
 
-defineShortcuts({
+useShortcuts({
   '/': () => {
     open.value = true;
   },

@@ -4,7 +4,7 @@
 </template>
 
 <script setup lang="ts">
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { watch } from 'vue';
 import { isToken, useBattlefieldStore } from '~/features/battlefield';
 

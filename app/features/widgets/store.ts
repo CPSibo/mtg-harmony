@@ -1,8 +1,8 @@
-import { defineShortcuts } from '@nuxt/ui/composables';
 import { defineStore } from 'pinia';
 import { computed, shallowRef, triggerRef } from 'vue';
 import type { Fn } from '@vueuse/core';
 import { useActionToast } from '~/composables/useActionToast';
+import { useShortcuts } from '~/composables/useShortcuts';
 import { useSelectionStore } from '~/features/battlefield/selection';
 import type {
   WidgetCommand,
@@ -24,16 +24,6 @@ export const commandLabel = (cmd: WidgetCommand) =>
  * chords like 'b-a' or combinations like 'meta_z'.
  */
 export const commandKbds = (cmd: WidgetCommand) => cmd.kbds?.split(/[-_]/);
-
-/**
- * Nuxt UI matches a chord by the keys' values joined with '-', and Space's
- * value is ' ', so 'space-space' is registered as ' - '.
- */
-const shortcutKey = (kbds: string) =>
-  kbds
-    .split('-')
-    .map((k) => (k === 'space' ? ' ' : k))
-    .join('-');
 
 export const useWidgetRegistry = defineStore('widgetRegistry', () => {
   // Definitions are fixed once registered: shallow, triggered on register and
@@ -72,10 +62,10 @@ export const useWidgetRegistry = defineStore('widgetRegistry', () => {
     const shortcuts: Record<string, () => void> = {};
     for (const cmd of widget.commands)
       if (cmd.kbds)
-        shortcuts[shortcutKey(cmd.kbds)] = () => {
+        shortcuts[cmd.kbds] = () => {
           if (applies(cmd) && (cmd.shortcutGuard?.() ?? true)) run(cmd);
         };
-    widgetShortcuts.set(widget.id, defineShortcuts(shortcuts));
+    widgetShortcuts.set(widget.id, useShortcuts(shortcuts));
   }
 
   function unregister(id: string) {

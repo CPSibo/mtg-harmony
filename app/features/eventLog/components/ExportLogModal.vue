@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { computed, ref, type Ref } from 'vue';
 import {
   exportEntries,
