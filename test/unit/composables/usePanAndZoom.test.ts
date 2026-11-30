@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 import { usePanAndZoom } from '~/composables/usePanAndZoom';
 
@@ -45,6 +45,28 @@ describe('usePanAndZoom', () => {
     }
   });
 
+  // #170: Tab to a card off screen scrolls the board's wrapper; Board.vue
+  // undoes the scroll and pans by it instead.
+  it('pans by an offset, within the board, and reports the end', () => {
+    const ends: unknown[] = [];
+    const scope = effectScope();
+    const pz = scope.run(() =>
+      usePanAndZoom({
+        size: { width: 5000, height: 5000 },
+        onEnd: (p) => ends.push(p),
+      }),
+    )!;
+    const start = { ...pz.position.value };
+
+    pz.panBy(-200, 120);
+
+    expect(pz.position.value).toEqual({ x: start.x - 200, y: start.y + 120 });
+    expect(ends).toHaveLength(1);
+
+    pz.panBy(1e6, 1e6);
+    expect(pz.position.value).toEqual({ x: 0, y: 0 });
+  });
+
   describe('touch', () => {
     const touch = (id: number, x: number, y: number) =>
       ({ identifier: id, clientX: x, clientY: y }) as Touch;
@@ -60,7 +82,7 @@ describe('usePanAndZoom', () => {
     };
 
     // The board listens to touchend passively, so the browser can still
-    // synthesise clicks; preventDefault there only logs an error.
+    // synthesize clicks; preventDefault there only logs an error.
     it('does not cancel touchend', () => {
       const pz = setup();
       pz.onTouchStart(touchEvent(touch(1, 0, 0)).e);
@@ -69,7 +91,7 @@ describe('usePanAndZoom', () => {
       expect(end.prevented()).toBe(false);
     });
 
-    it('forgets a cancelled touch, so the next one pans', () => {
+    it('forgets a canceled touch, so the next one pans', () => {
       const pz = setup();
       pz.onTouchStart(touchEvent(touch(1, 0, 0)).e);
       pz.onTouchCancel(touchEvent(touch(1, 0, 0)).e);
@@ -81,6 +103,114 @@ describe('usePanAndZoom', () => {
       pz.onTouchEnd(touchEvent(touch(2, 150, 120)).e);
       expect(pz.scale.value).toBe(scale);
       expect(pz.position.value.x).not.toBe(start.x);
+    });
+  });
+});
+
+describe('usePanAndZoom centerOn (#219)', () => {
+  it('puts a board point mid-screen, zooming in to at least the minimum', () => {
+    const pz = setup();
+    pz.scale.value = 0.5;
+    pz.centerOn(1200, 3000, 1);
+    expect(pz.scale.value).toBe(1);
+    const center = boardPoint(
+      pz,
+      window.innerWidth / 2,
+      window.innerHeight / 2,
+    );
+    expect(center.x).toBeCloseTo(1200);
+    expect(center.y).toBeCloseTo(3000);
+  });
+
+  it('keeps a closer zoom', () => {
+    const pz = setup();
+    pz.centerOn(2500, 2500, 1);
+    expect(pz.scale.value).toBe(1.5);
+  });
+});
+
+describe('usePanAndZoom views (#218)', () => {
+  const screenCenter = () => ({
+    x: window.innerWidth / 2,
+    y: window.innerHeight / 2,
+  });
+
+  it('fits a rect: centered on screen, as big as fits', () => {
+    const pz = setup();
+    const rect = { x: 1000, y: 2000, width: 800, height: 400 };
+    pz.fitRect(rect);
+
+    const center = boardPoint(pz, screenCenter().x, screenCenter().y);
+    expect(center.x).toBeCloseTo(1400);
+    expect(center.y).toBeCloseTo(2200);
+    // The rect fits inside the window with room to spare.
+    expect(rect.width * pz.scale.value).toBeLessThan(window.innerWidth);
+    expect(rect.height * pz.scale.value).toBeLessThan(window.innerHeight);
+  });
+
+  it("doesn't zoom in past the default scale on a small rect", () => {
+    const pz = setup();
+    pz.fitRect({ x: 2500, y: 2500, width: 10, height: 10 });
+    expect(pz.scale.value).toBe(1.5);
+  });
+
+  it('reports the new view when done', () => {
+    const ends: unknown[] = [];
+    const pz = effectScope().run(() =>
+      usePanAndZoom({
+        size: { width: 5000, height: 5000 },
+        onEnd: (p) => ends.push(p),
+      }),
+    )!;
+    pz.fitRect({ x: 1000, y: 1000, width: 500, height: 500 });
+    expect(ends).toHaveLength(1);
+  });
+
+  it('resets to the middle of the board at the default scale', () => {
+    const pz = setup();
+    pz.fitRect({ x: 0, y: 0, width: 4000, height: 4000 });
+    pz.resetView();
+
+    expect(pz.scale.value).toBe(1.5);
+    const center = boardPoint(pz, screenCenter().x, screenCenter().y);
+    expect(center.x).toBeCloseTo(2500);
+    expect(center.y).toBeCloseTo(2500);
+  });
+
+  describe('gliding to a view (#110)', () => {
+    it('slides there over time, reporting the end once', async () => {
+      const ends: unknown[] = [];
+      const pz = effectScope().run(() =>
+        usePanAndZoom({
+          size: { width: 5000, height: 5000 },
+          onEnd: (p) => ends.push(p),
+        }),
+      )!;
+      const target = {
+        x: pz.position.value.x - 200,
+        y: pz.position.value.y - 100,
+        scale: 1,
+      };
+
+      pz.glideTo(target, 100);
+      // Not there at once: it slides.
+      expect(pz.scale.value).not.toBe(1);
+
+      await vi.waitFor(() => expect(pz.scale.value).toBe(1));
+      expect(pz.position.value).toEqual({ x: target.x, y: target.y });
+      expect(ends).toHaveLength(1);
+    });
+
+    it('jumps there with no duration, as under reduced motion', () => {
+      const pz = setup();
+      const target = {
+        x: pz.position.value.x + 50,
+        y: pz.position.value.y,
+        scale: 2,
+      };
+      pz.glideTo(target, 0);
+      expect(pz.scale.value).toBe(2);
+      expect(pz.position.value).toEqual({ x: target.x, y: target.y });
     });
   });
 });

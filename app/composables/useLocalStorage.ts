@@ -8,6 +8,9 @@ const pending = new Map<
   { value: unknown; timer: ReturnType<typeof setTimeout> }
 >();
 
+/** Set once another tab owns the saved game (#285): writing would undo its saves. */
+let stopped = false;
+
 let saveErrorHandler: (() => void) | undefined;
 let saveErrorReported = false;
 
@@ -20,6 +23,7 @@ export function onSaveError(handler: () => void): void {
 }
 
 function write(key: string, value: unknown): void {
+  if (stopped) return;
   try {
     localStorage.setItem(key, stringify(value));
   } catch (ex) {
@@ -43,9 +47,29 @@ export function flushSaves(): void {
   }
 }
 
+/**
+ * Drops pending saves and ignores every later save and remove, for a tab that
+ * has handed the game to another tab (#285). Flush first to keep what's pending.
+ */
+export function stopSaving(): void {
+  stopped = true;
+  for (const { timer } of pending.values()) clearTimeout(timer);
+  pending.clear();
+}
+
+/**
+ * Every store saves an object stamped with its own `version` (#154). A
+ * store bumps its version when its saved shape changes; `load` then ignores
+ * older saves, or a store migrates them before calling it.
+ */
 export function useLocalStorage() {
-  /** Saves `value` under `key` once no newer save for that key arrives for 200 ms. */
-  function save(key: string, value: unknown): void {
+  /**
+   * Saves `value` under `key` once no newer save for that key arrives for
+   * 200 ms. With a `version`, `value` is an object and is saved stamped with it.
+   */
+  function save(key: string, value: unknown, version?: number): void {
+    if (stopped) return;
+    if (version !== undefined) value = { ...(value as object), version };
     clearTimeout(pending.get(key)?.timer);
     const timer = setTimeout(() => {
       pending.delete(key);
@@ -54,18 +78,37 @@ export function useLocalStorage() {
     pending.set(key, { value, timer });
   }
 
-  function load<T>(key: string): T | null {
+  /**
+   * The value saved under `key`, or null if there's none or it can't be read.
+   * With a `version`, also null (and logged) unless it was saved with it.
+   */
+  function load<T>(key: string, version?: number): T | null {
+    let data: unknown;
     try {
       const raw = localStorage.getItem(key);
       if (raw === null) return null;
-      return parse(raw) as T;
+      data = parse(raw);
     } catch (ex) {
       console.error(`Could not load saved data for "${key}".`, ex);
       return null;
     }
+    if (version !== undefined) {
+      const saved =
+        data && typeof data === 'object'
+          ? (data as { version?: unknown }).version
+          : undefined;
+      if (saved !== version) {
+        console.warn(
+          `Ignoring saved data for "${key}": version ${String(saved)}, expected ${version}.`,
+        );
+        return null;
+      }
+    }
+    return data as T;
   }
 
   function remove(key: string): void {
+    if (stopped) return;
     try {
       localStorage.removeItem(key);
     } catch (ex) {

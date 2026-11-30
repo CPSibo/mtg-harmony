@@ -2,3 +2,26 @@
 # file gets a new URL: cache them for good instead of revalidating each visit.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Security headers for every response (#157).
+# - CSP: only this site's own scripts, styles and fonts; card images from
+#   Scryfall's image hosts, plus blob: for the board background tile the app
+#   draws itself; API calls to Scryfall only. No inline styles (#311): the
+#   app's stylesheets are files, and Vue's :style bindings set styles through
+#   the CSSOM, which CSP doesn't block. test/e2e/csp.spec.ts enforces this
+#   policy while running the main flows and fails on any violation (#291).
+# - Permissions-Policy: the app only uses the screen wake lock.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://*.scryfall.io; font-src 'self'; connect-src 'self' https://api.scryfall.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: screen-wake-lock=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+
+# The service worker (#169). Browsers check it for updates on each visit; never
+# let a cache hold an old one.
+/sw.js
+  Cache-Control: no-cache
+
+# Open tabs poll it for a new build (#206); always answer with the latest.
+/version.json
+  Cache-Control: no-cache

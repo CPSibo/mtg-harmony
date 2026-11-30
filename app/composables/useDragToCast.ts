@@ -6,16 +6,16 @@ import { useBattlefieldStore } from '~/features/battlefield';
 const DRAG_THRESHOLD = 6;
 
 /** A card's width on the board, in board px (BoardCard at the stack's scale). */
-export const BOARD_CARD_WIDTH = 172;
+const BOARD_CARD_WIDTH = 172;
 
-export interface DragToCastOptions {
+interface DragToCastOptions {
   /** Called with the board point the card was dropped on. */
   onDrop: (at: Position) => void;
 }
 
 /**
  * Drags a card from outside the board onto it (#79, #113). Bind the handlers
- * to the card, and show a ghost at `ghost` (its centre, in screen px) and
+ * to the card, and show a ghost at `ghost` (its center, in screen px) and
  * `ghostWidth` while one is set. A press that doesn't move is a tap and is
  * left alone; the click that follows a drag is swallowed, so a drag never
  * also counts as a tap.
@@ -27,7 +27,7 @@ export function useDragToCast({ onDrop }: DragToCastOptions) {
   // The element the press captured the pointer to, while one is under way.
   let captor: HTMLElement | null = null;
 
-  /** Where the ghost's centre is, in screen px, while dragging. */
+  /** Where the ghost's center is, in screen px, while dragging. */
   const ghost = ref<Position | null>(null);
 
   // The size the card will land at, so the drop matches what's shown. Set as

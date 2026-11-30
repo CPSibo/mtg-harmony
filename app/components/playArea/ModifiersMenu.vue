@@ -1,27 +1,28 @@
 <template>
-  <UModal
+  <AppDialog
     v-if="!!card"
     v-model:open="open"
     :ui="{
-      //content: 'min-h-svh',
       body: 'modifiers-menu grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2',
       header: 'flex justify-between',
       footer: 'flex justify-between',
     }"
     class="min-w-[60svw]"
-    scrollable
+    :fullscreen="smallScreen"
+    :scrollable="!smallScreen"
+    @after:leave="emit('after:leave')"
   >
     <template #title>
       <div
         class="flex items-center gap-3 text-sm md:text-lg lg:text-xl xl:text-2xl"
       >
-        <UIcon name="i-lucide-wrench" />
+        <AppIcon name="i-lucide-wrench" />
         Modifiers
       </div>
     </template>
 
     <template #close>
-      <UButton
+      <AppButton
         icon="i-lucide-check"
         color="primary"
         variant="solid"
@@ -29,63 +30,78 @@
         tabindex="0"
       >
         Save & close
-      </UButton>
+      </AppButton>
     </template>
 
     <template #body>
+      <!-- +1/+1 and -1/-1 counters cancel out, so one signed number holds
+           both (#263): -1/-1 sits by minus, +1/+1 by plus. -->
       <div
-        v-for="modifier in MODIFIERS"
-        :key="modifier.name"
         :class="[
-          'modifier-card flex flex-col items-center gap-1 rounded-md border p-4 text-center transition-colors',
-          getModCount(modifier.name) > 0
-            ? 'border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/20'
-            : 'border-neutral-200 dark:border-neutral-700',
+          'pt-counters col-span-full flex flex-col items-center gap-2 rounded-md border p-4 transition-colors',
+          ptCounters !== 0
+            ? 'border-primary-400 bg-primary-900/20'
+            : 'border-neutral-700',
         ]"
       >
-        <span
-          :class="modifier.symbol"
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1 text-neutral-300">
+            <span class="ms ms-counter-minus ms-2x" />
+            -1/-1
+          </span>
+          <AppInputNumber
+            color="secondary"
+            :model-value="ptCounters"
+            class="w-28"
+            aria-label="+1/+1 and -1/-1 counters"
+            @update:model-value="
+              (value) =>
+                card && battlefield.setModifierCount(card, PT_COUNTERS, value)
+            "
+          />
+          <span class="flex items-center gap-1 text-neutral-300">
+            +1/+1
+            <span class="ms ms-counter-plus ms-2x" />
+          </span>
+        </div>
+        <span class="text-xs text-muted">
+          +1/+1 and -1/-1 counters cancel each other out.
+        </span>
+      </div>
+
+      <div
+        v-for="modifier in OTHER_MODIFIERS"
+        :key="modifier.key"
+        :class="[
+          'modifier-card flex flex-col items-center gap-1 rounded-md border p-4 text-center transition-colors',
+          getModCount(modifier.key) > 0
+            ? 'border-primary-400 bg-primary-900/20'
+            : 'border-neutral-700',
+        ]"
+      >
+        <SharedModifierSymbol
+          :symbol="modifier.symbol"
           class="ms-2x"
         />
 
-        <span class="truncate text-neutral-700 dark:text-neutral-300">
+        <span class="truncate text-neutral-300">
           {{ modifier.name }}
         </span>
 
-        <UInputNumber
+        <AppInputNumber
           color="secondary"
-          :value="getModCount(modifier.name)"
+          :model-value="getModCount(modifier.key)"
           :min="0"
           @update:model-value="
-            (value) => {
-              if (!card) return;
-
-              const newValue = value ?? 0;
-
-              let mod = findMod(modifier.name);
-
-              if (!mod) {
-                mod = {
-                  modifier,
-                  count: 0,
-                };
-
-                card.modifiers.add(mod);
-              }
-
-              if (newValue === 0) {
-                card.modifiers.delete(mod);
-              } else {
-                mod.count = newValue;
-              }
-            }
+            (value) =>
+              card && battlefield.setModifierCount(card, modifier.key, value)
           "
         />
       </div>
     </template>
 
     <template #footer="{ close }">
-      <UButton
+      <AppButton
         icon="i-lucide-trash"
         color="error"
         variant="ghost"
@@ -94,9 +110,9 @@
         @click="removeAllCounters"
       >
         Remove all
-      </UButton>
+      </AppButton>
 
-      <UButton
+      <AppButton
         icon="i-lucide-check"
         color="primary"
         variant="solid"
@@ -105,22 +121,32 @@
         @click="close"
       >
         Save & close
-      </UButton>
+      </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
-import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
+import AppButton from '~/components/shared/AppButton.vue';
+import AppIcon from '~/components/shared/AppIcon';
+import AppInputNumber from '~/components/shared/AppInputNumber.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
+import { computed } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';
-import { MODIFIERS } from '~/types/MtgConcepts';
+import {
+  OTHER_MODIFIERS,
+  PT_COUNTERS,
+  type ModifierKey,
+} from '~/types/MtgConcepts';
 import type { BoardCard } from '~/types/PlayArea';
 
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
+
+/** Once the window has finished closing. */
+const emit = defineEmits<{ 'after:leave': [] }>();
 
 const props = defineProps<{
   card: BoardCard | undefined;
@@ -128,19 +154,12 @@ const props = defineProps<{
 
 const battlefield = useBattlefieldStore();
 
-function findMod(name: string) {
-  if (!props.card) return undefined;
-
-  for (const mod of props.card.modifiers) {
-    if (mod.modifier.name === name) return mod;
-  }
-
-  return undefined;
+function getModCount(key: ModifierKey) {
+  return props.card?.modifiers.get(key) ?? 0;
 }
 
-function getModCount(name: string) {
-  return findMod(name)?.count ?? 0;
-}
+/** Signed: positive for +1/+1 counters, negative for -1/-1 (#263). */
+const ptCounters = computed(() => getModCount(PT_COUNTERS));
 
 const removeAllCounters = () => {
   if (!props.card) return;

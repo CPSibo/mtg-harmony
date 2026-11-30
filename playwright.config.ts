@@ -14,6 +14,32 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'on-first-retry',
+    // The production build registers a service worker (#169). Requests it
+    // makes skip page.route, so tests block it unless they test it.
+    serviceWorkers: 'block',
+    // Tests check where things end up, not how they get there. Cast flights,
+    // move animations and tap easing are decoration the app skips under
+    // reduced motion; left on, tests that measure or focus a card race them
+    // and flake under load (#212). A test of an animation itself opts back in
+    // with test.use({ reducedMotion: 'no-preference' }).
+    reducedMotion: 'reduce',
+    // Every test starts as a returning visitor, so the first-visit intro
+    // (#110) doesn't cover the app. The tour's own tests start without it.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [
+            {
+              name: 'mtg-harmony_tour',
+              // devalue's format for { seen: true, version: 1 } (#154)
+              value: JSON.stringify([{ seen: 1, version: 2 }, true, 1]),
+            },
+          ],
+        },
+      ],
+    },
   },
   projects: [
     {

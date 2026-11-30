@@ -1,18 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  IDLE_PROMPT_AFTER_MS,
-  shouldOfferNewGame,
-  useEventLogStore,
-} from '~/features/eventLog';
+import { shouldOfferNewGame, useEventLogStore } from '~/features/eventLog';
 import { makeCard } from '../../fixtures/cards';
 
 const HOUR = 60 * 60 * 1000;
 
 describe('shouldOfferNewGame', () => {
-  it('is 2 hours', () => {
-    expect(IDLE_PROMPT_AFTER_MS).toBe(2 * HOUR);
-  });
-
   it('offers a new game after 2 hours without events', () => {
     vi.useFakeTimers({ now: 0 });
     const log = useEventLogStore();

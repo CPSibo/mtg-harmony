@@ -1,12 +1,16 @@
 <template>
   <div
     class="stack-actions flex-col gap-4 flex"
-    :class="{ 'is-touch': isTouch, 'is-menu-open': copyMenuOpen }"
+    :class="{ 'is-touch': isTouch }"
+    :data-forced-hover="
+      (forcedHover === stack.primary.id && !battlefield.isAttaching) ||
+      undefined
+    "
+    @click.capture="selection.setMode(false)"
   >
-    <UButton
-      :ui="{ base: 'bg-primary/80 text-black' }"
-      size="xs"
-      variant="solid"
+    <StackActionButton
+      class="bg-primary/80"
+      :label="stack.primary.tapped ? 'Untap' : 'Tap'"
       :disabled="battlefield.isAttaching"
       @click="battlefield.toggleTapped(stack.primary)"
     >
@@ -17,118 +21,90 @@
           'ms-tap': !stack.primary.tapped,
         }"
       />
-    </UButton>
+    </StackActionButton>
 
-    <UButton
-      icon="i-lucide-ellipsis"
-      :ui="{ base: 'bg-slate-300/85 text-black' }"
-      size="xs"
-      variant="solid"
+    <StackActionButton
+      class="bg-slate-300/85"
+      label="Card details"
+      icon="ellipsis"
       :disabled="battlefield.isAttaching"
       @click="emits('showCardDetails', stack.primary)"
     />
 
-    <UDropdownMenu
-      v-model:open="copyMenuOpen"
-      :items="[
-        {
-          label: 'Copy card',
-          icon: 'i-lucide-copy',
-          onSelect: () => copyCard(stack.primary, 'card'),
-          color: 'primary',
-        },
-        {
-          label: 'Copy card + counters',
-          icon: 'i-lucide-copy-plus',
-          onSelect: () => copyCard(stack.primary, 'counters'),
-        },
-        {
-          label: 'Copy everything',
-          icon: 'i-lucide-square-stack',
-          onSelect: () => copyCard(stack.primary, 'stack'),
-        },
-      ]"
-      :content="{
-        align: 'start',
-        side: 'bottom',
-      }"
-      size="xl"
-    >
-      <UButton
-        icon="i-lucide-copy"
-        aria-label="Copy"
-        :ui="{ base: 'bg-slate-300/85 text-black' }"
-        size="xs"
-        variant="solid"
-        :disabled="battlefield.isAttaching"
-      />
-    </UDropdownMenu>
-
-    <UButton
-      icon="i-lucide-trash"
-      aria-label="Remove card"
-      :ui="{ base: 'bg-error/80 text-black' }"
-      size="xs"
-      variant="solid"
+    <!-- The board holds the one copy menu and opens it here (#302). -->
+    <StackActionButton
+      class="bg-slate-300/85"
+      label="Copy"
+      icon="copy"
+      aria-haspopup="menu"
+      aria-expanded="false"
       :disabled="battlefield.isAttaching"
-      @click="showConfirmRemove = true"
+      @click="emits('copy', stack.primary, $event.currentTarget as HTMLElement)"
     />
 
-    <PlayAreaRemoveCardModal
-      v-model="showConfirmRemove"
-      :card="props.stack.primary"
+    <StackActionButton
+      class="bg-error/80"
+      label="Remove card"
+      icon="trash"
+      :disabled="battlefield.isAttaching"
+      @click="emits('removeCard', stack.primary)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
-import PlayAreaRemoveCardModal from '~/components/playArea/RemoveCardModal.vue';
+import StackActionButton from '~/components/playArea/StackActionButton.vue';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { useInputModeStore } from '~/stores/inputMode';
 import { storeToRefs } from 'pinia';
-import { ref } from 'vue';
-import { useBattlefieldStore } from '~/features/battlefield';
-import { useCopyAnimation } from '~/features/castAnimation';
+import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import type { BoardCard, BoardCardStack } from '~/types/PlayArea';
 
-const props = defineProps<{
+defineProps<{
   stack: BoardCardStack;
 }>();
 
 const emits = defineEmits<{
   showCardDetails: [BoardCard];
+  // The board confirms it, with the one dialog it shares (#290).
+  removeCard: [BoardCard];
+  // The board opens its one copy menu at the button (#302).
+  copy: [BoardCard, HTMLElement];
 }>();
 
 const inputModeStore = useInputModeStore();
 const { isTouch } = storeToRefs(inputModeStore);
 
 const battlefield = useBattlefieldStore();
-const copyCard = useCopyAnimation();
-
-const showConfirmRemove = ref(false);
-// The menu renders in a portal, so opening it ends the stack's hover. Without this the
-// buttons hide, the menu's anchor collapses to 0×0 and the menu jumps to the top-left.
-const copyMenuOpen = ref(false);
+// A stack's own buttons are outside selection mode (#235).
+const selection = useSelectionStore();
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .stack-actions {
   width: var(--actions-total-width);
   padding-right: var(--actions-padding-right);
   z-index: 1;
   position: relative;
 
-  &:not(.is-touch):not(.is-menu-open) * {
-    display: none;
+  /* Hidden but still in the tab order, so Tab can reach a card's actions
+     (#170). The container keeps its pointer events, so hovering where the
+     actions sit shows them. The tour shows them too, pointing at them
+     (#110). One :not() list, so the rule stays weaker than the hover rule
+     below. */
+  &:not(.is-touch, [data-menu-open], [data-forced-hover]) > * {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
-.board-card-stack:hover {
-  .stack-actions {
-    * {
-      display: block;
-    }
+/* Keyboard focus on the card or its actions shows them too; a click doesn't,
+   so they don't stay up after the mouse leaves. */
+.board-card-stack:hover,
+.board-card-stack:has(:focus-visible) {
+  .stack-actions > * {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 </style>

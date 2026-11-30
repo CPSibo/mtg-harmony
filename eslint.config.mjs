@@ -18,7 +18,8 @@ export default tseslint.config(
   },
   {
     languageOptions: {
-      globals: { ...globals.browser },
+      // Set by Vite's `define` (vite.config.ts).
+      globals: { ...globals.browser, __DEV_TOOLS__: 'readonly' },
     },
     rules: {
       '@typescript-eslint/no-unused-vars': [
@@ -27,12 +28,6 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-dynamic-delete': 'error',
       'vue/multi-word-component-names': 'off',
-      // Nuxt UI's types pull in @nuxt/schema, which declares a global $fetch,
-      // so vue-tsc accepts it even though nothing defines it at runtime.
-      'no-restricted-globals': [
-        'error',
-        { name: '$fetch', message: 'Nuxt-only. Use fetch().' },
-      ],
     },
   },
   {

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    // Some tests read the repo's files from disk (icons.css, main.css).
+    "types": ["vite/client", "node"]
+  },
+  "include": ["app/**/*.ts", "app/**/*.vue", "test/unit/**/*.ts"]
+}

@@ -5,7 +5,7 @@ export const GRID_FACTOR = 5;
 /** Screen pixels: minor lines closer than this give way to the next level. */
 export const MIN_GAP = 8;
 
-export interface GridLevels {
+interface GridLevels {
   /** Minor cell size, in board pixels. */
   minor: number;
   /** Major cell size, in board pixels: `minor * GRID_FACTOR`. */

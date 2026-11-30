@@ -1,10 +1,13 @@
 import { useWindowSize } from '@vueuse/core';
-import { computed, ref, toValue, watch } from 'vue';
+import { computed, onScopeDispose, ref, toValue, watch } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 import type { ElementSize, Position } from '@vueuse/core';
+
+/** A board-pixel rectangle. */
+interface Rect extends Position, ElementSize {}
 import { createFollower } from './pointerSmoothing';
 
-export interface PanAndZoomSettings {
+interface PanAndZoomSettings {
   size: ElementSize;
   onEnd?: (position: Position) => void;
   disabled?: MaybeRefOrGetter<boolean>;
@@ -22,11 +25,9 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
 
   const { width: windowWidth, height: windowHeight } = useWindowSize();
 
-  const scale = ref(1.5);
-  const position = ref<Position>({
-    x: (-size.width / 2) * scale.value + windowWidth.value / 2,
-    y: (-size.height / 2) * scale.value + windowHeight.value / 2,
-  });
+  const DEFAULT_SCALE = 1.5;
+  const scale = ref(DEFAULT_SCALE);
+  const position = ref<Position>(centeredOn(size.width / 2, size.height / 2));
   // Read when a gesture ends, not reacted to, so a function (#105).
   const center = (): Position => ({
     x: -position.value.x / scale.value + windowWidth.value / 4,
@@ -69,6 +70,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   // ─── Wheel (scroll-to-zoom + pinch-to-zoom) ──────────────────────────────
 
   function onWheel(e: WheelEvent) {
+    stopGlide();
     if (!isEnabled.value) return;
 
     e.preventDefault();
@@ -114,6 +116,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   // ─── Mouse pan ───────────────────────────────────────────────────────────
 
   function onMouseDown(e: MouseEvent) {
+    stopGlide();
     if (!isEnabled.value) return;
 
     e.preventDefault();
@@ -164,9 +167,114 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     );
   }
 
+  /** The position that puts board point (x, y) mid-screen at this scale. */
+  function centeredOn(x: number, y: number): Position {
+    return {
+      x: windowWidth.value / 2 - x * scale.value,
+      y: windowHeight.value / 2 - y * scale.value,
+    };
+  }
+
+  /** Jumps to a view, as one finished move (#218). */
+  function jumpTo(nextScale: number, x: number, y: number) {
+    panFollower.finish();
+    scale.value = clampScale(nextScale);
+    const p = centeredOn(x, y);
+    position.value = clampPosition(p.x, p.y);
+    panFollower.jump(position.value);
+    if (settings.onEnd) settings.onEnd(position.value);
+  }
+
+  /**
+   * Shows all of a board rect, centered, with a margin. Zooms out as far as
+   * it needs but never in past the default scale, so one card isn't huge.
+   */
+  function fitRect(rect: Rect, margin = 48) {
+    const fit = Math.min(
+      (windowWidth.value - margin * 2) / rect.width,
+      (windowHeight.value - margin * 2) / rect.height,
+    );
+    jumpTo(
+      Math.min(fit, DEFAULT_SCALE),
+      rect.x + rect.width / 2,
+      rect.y + rect.height / 2,
+    );
+  }
+
+  /** The frame of a glide under way, so a new gesture can stop it. */
+  let glideFrame: number | undefined;
+
+  function stopGlide() {
+    if (glideFrame !== undefined) cancelAnimationFrame(glideFrame);
+    glideFrame = undefined;
+  }
+
+  /**
+   * Slides to a view (a position and scale) over `ms`, easing out, as one
+   * finished move (#110): the tour puts the view back this way, so it isn't
+   * disorienting. With no duration, as under reduced motion, it jumps.
+   */
+  function glideTo(view: Position & { scale: number }, ms: number) {
+    stopGlide();
+    panFollower.finish();
+    const from = { ...position.value, scale: scale.value };
+    const end = () => {
+      scale.value = clampScale(view.scale);
+      position.value = clampPosition(view.x, view.y);
+      panFollower.jump(position.value);
+      glideFrame = undefined;
+      if (settings.onEnd) settings.onEnd(position.value);
+    };
+    if (ms <= 0) return end();
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      if (t >= 1) return end();
+      const k = 1 - (1 - t) ** 3;
+      scale.value = from.scale + (view.scale - from.scale) * k;
+      position.value = {
+        x: from.x + (view.x - from.x) * k,
+        y: from.y + (view.y - from.y) * k,
+      };
+      glideFrame = requestAnimationFrame(frame);
+    };
+    glideFrame = requestAnimationFrame(frame);
+  }
+  onScopeDispose(stopGlide);
+
+  /** Back to the starting view: the middle of the board, default scale. */
+  function resetView() {
+    jumpTo(DEFAULT_SCALE, size.width / 2, size.height / 2);
+  }
+
+  /** Pans by an offset in screen pixels, as one finished move. */
+  function panBy(dx: number, dy: number) {
+    panFollower.finish();
+    position.value = clampPosition(
+      position.value.x + dx,
+      position.value.y + dy,
+    );
+    if (settings.onEnd) settings.onEnd(position.value);
+  }
+
   function endPan() {
     panFollower.finish();
     isDragging.value = false;
+  }
+
+  /**
+   * Puts board point (x, y) mid-screen, zoomed in to at least `minScale`, as
+   * one finished move (#219).
+   */
+  function centerOn(x: number, y: number, minScale = 1) {
+    panFollower.finish();
+    scale.value = clampScale(Math.max(scale.value, minScale));
+    position.value = clampPosition(
+      windowWidth.value / 2 - x * scale.value,
+      windowHeight.value / 2 - y * scale.value,
+    );
+    panFollower.jump(position.value);
+    if (settings.onEnd) settings.onEnd(position.value);
   }
 
   function onMouseUp(_e: MouseEvent) {
@@ -192,6 +300,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   }
 
   function onTouchStart(e: TouchEvent) {
+    stopGlide();
     if (!isEnabled.value) return;
 
     e.preventDefault();
@@ -268,7 +377,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     }
   }
 
-  // Not cancelled: the board listens passively so taps still become clicks.
+  // Not canceled: the board listens passively so taps still become clicks.
   // Also takes touchcancel, so a touch the browser drops isn't left behind
   // to turn the next one-finger pan into a pinch.
   function onTouchEnd(e: TouchEvent) {
@@ -307,6 +416,11 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     scale,
     style,
     isDragging,
+    panBy,
+    centerOn,
+    fitRect,
+    resetView,
+    glideTo,
     onWheel,
     onMouseDown,
     onMouseMove,

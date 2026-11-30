@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Start a new game?"
     description="It's been over 2 hours since anything happened."
@@ -28,32 +28,33 @@
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         color="neutral"
         variant="ghost"
         @click="dismiss"
       >
         Keep playing
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         icon="i-lucide-flag"
         color="primary"
         @click="startNewGame"
       >
         New game
-      </UButton>
+      </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppButton from '~/components/shared/AppButton.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useDocumentVisibility } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useReset } from '~/composables/useReset';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { shouldOfferNewGame, useEventLogStore } from '..';
+import { useTourStore } from '~/features/tour';
 
 /**
  * A soft, dismissible offer of a new game after 2 hours without events,
@@ -67,13 +68,18 @@ const offerNewGame = () =>
   shouldOfferNewGame(log, Date.now(), battlefield.stacks.length > 0);
 const open = ref(false);
 
+// It waits while the intro or the tour is up (#110), then checks.
+const tour = useTourStore();
+const tourUp = () => tour.introOpen || tour.running;
+
 function check() {
-  if (offerNewGame()) open.value = true;
+  if (!tourUp() && offerNewGame()) open.value = true;
 }
 
 onMounted(check);
 const visibility = useDocumentVisibility();
 watch(visibility, (value) => value === 'visible' && check());
+watch(tourUp, (up) => !up && check());
 
 // Closing any way but "New game" (button, X, Escape) dismisses the offer.
 function dismiss() {

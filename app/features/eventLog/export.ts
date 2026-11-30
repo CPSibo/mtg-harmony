@@ -10,7 +10,7 @@ export type ExportRange = 'game' | 'today' | 'all';
 export type ExportCards = 'cast' | 'fetched' | 'all';
 export type ExportFormat = 'text' | 'csv';
 
-export interface ExportOptions {
+interface ExportOptions {
   range: ExportRange;
   cards: ExportCards;
   /** The current game, for `range: 'game'`. */
@@ -64,9 +64,15 @@ function toText(entries: readonly EventEntry[]) {
     .join('');
 }
 
-/** Quotes a CSV field when it holds a comma, quote or line break. */
+/**
+ * Quotes a CSV field when it holds a comma, quote or line break. A field that
+ * starts like a formula (`=`, `+`, `-`, `@`, tab or carriage return) gets a
+ * leading `'` first, so spreadsheets show it as text: "+2 Mace" would
+ * otherwise open as `#NAME?` (#288; OWASP's CSV injection advice).
+ */
 function csvField(value: string) {
-  return /[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 function toCsv(entries: readonly EventEntry[]) {

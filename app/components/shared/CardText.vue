@@ -6,7 +6,7 @@
   <div class="card-text bg-elevated text-highlighted border border-default">
     <div class="content">
       <div class="header">
-        <span class="name">{{ card.name }}</span>
+        <span class="name">{{ face.name }}</span>
         <span
           v-if="cost.length"
           class="cost"
@@ -93,12 +93,19 @@ const props = defineProps<{
     | 'toughness'
     | 'card_faces'
   >;
+  /** One face alone, by index, such as a double-faced card's back (#266). */
+  face?: number;
 }>();
 
-// A multi-face card keeps its rules text on its faces: show the front.
-const face = computed<Omit<ScryfallCardFace, 'name'>>(() => {
+// A multi-face card keeps its rules text on its faces: show the front,
+// under the whole card's name, unless asked for one face.
+const face = computed<ScryfallCardFace>(() => {
+  const chosen =
+    props.face === undefined ? undefined : props.card.card_faces?.[props.face];
+  if (chosen) return chosen;
   const front = props.card.card_faces?.[0];
   return {
+    name: props.card.name,
     mana_cost: props.card.mana_cost || front?.mana_cost,
     type_line: props.card.type_line ?? front?.type_line,
     oracle_text: props.card.oracle_text ?? front?.oracle_text,

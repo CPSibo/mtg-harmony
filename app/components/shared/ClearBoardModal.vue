@@ -1,6 +1,7 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
+    role="alertdialog"
     :ui="{
       title: 'flex items-center gap-2 text-inverted',
       description: 'text-inverted',
@@ -12,7 +13,7 @@
     description="Confirm that you want to clear the board"
   >
     <template #title>
-      <UIcon
+      <AppIcon
         name="i-lucide-circle-alert"
         class="size-5"
       />
@@ -28,31 +29,30 @@
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
         @click="open = false"
       >
         Cancel
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         icon="i-lucide-brush-cleaning"
         color="warning"
         variant="solid"
         @click="clearBoard"
       >
         Confirm
-      </UButton>
+      </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppButton from '~/components/shared/AppButton.vue';
+import AppIcon from '~/components/shared/AppIcon';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useReset } from '~/composables/useReset';
 const reset = useReset();
 

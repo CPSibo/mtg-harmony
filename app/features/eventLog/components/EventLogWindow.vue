@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="log.windowIsOpen"
     :fullscreen="smallScreen"
     title="Event log"
@@ -8,30 +8,38 @@
   >
     <template #body>
       <div class="flex flex-wrap gap-2">
-        <UInput
+        <AppInput
           v-model="name"
           icon="i-lucide-search"
           placeholder="Card name"
           aria-label="Filter by card name"
           class="grow"
         />
-        <USelectMenu
-          v-model="types"
-          :items="typeItems"
-          value-key="value"
-          multiple
-          placeholder="All events"
-          aria-label="Filter by event"
-          class="min-w-44"
-        />
-        <UButton
+        <!-- A checklist in a menu (#309), in place of a multiple select. -->
+        <AppMenu :groups="typeGroups">
+          <AppButton
+            color="neutral"
+            variant="outline"
+            trailing-icon="i-lucide-chevron-down"
+            aria-label="Filter by event"
+            class="min-w-44 max-w-full"
+          >
+            <span
+              class="me-auto truncate"
+              :class="{ 'text-dimmed': !types.length }"
+            >
+              {{ typesLabel }}
+            </span>
+          </AppButton>
+        </AppMenu>
+        <AppButton
           icon="i-lucide-share"
           color="neutral"
           variant="outline"
           @click="exportOpen = true"
         >
           Export
-        </UButton>
+        </AppButton>
       </div>
 
       <ExportLogModal v-model:open="exportOpen" />
@@ -55,57 +63,99 @@
         class="flex flex-col divide-y divide-default max-h-[60svh] overflow-y-auto"
         aria-label="Events"
       >
-        <li
-          v-for="entry in shown"
-          :key="entry.id"
-          class="flex items-center gap-3 py-2"
-          :class="{ 'bg-elevated/50': entry.type === 'gameMarker' }"
+        <template
+          v-for="row in rows"
+          :key="row.kind === 'group' ? row.id : row.entry.id"
         >
-          <SharedCardImage
-            v-if="
-              'card' in entry && entry.card.imageUri && settings.imagesEnabled
-            "
-            :landscape="entry.card.landscape"
-            frame-class="w-11"
-            :src="entry.card.imageUri"
-            alt=""
-            class="w-8 rounded-sm mtg-card-display"
-          />
-          <UIcon
-            v-else
-            :name="EVENT_LABELS[entry.type].icon"
-            class="size-8 p-1.5 text-muted"
-          />
-
-          <div class="flex flex-col grow min-w-0">
-            <span class="truncate">{{ describeEntry(entry) }}</span>
-            <time
-              class="text-xs text-muted"
-              :datetime="new Date(entry.at).toISOString()"
-            >
-              {{ formatTime(entry.at) }}
-            </time>
-          </div>
-
-          <UButton
-            v-if="entry.type === 'fetched'"
-            icon="i-lucide-sparkles"
-            size="sm"
-            variant="soft"
-            :aria-label="`Cast ${entry.card.name}`"
-            @click="castAgain(entry.card)"
+          <!-- One action on several cards, such as removing a selection (#221). -->
+          <li
+            v-if="row.kind === 'group'"
+            class="py-2"
           >
-            Cast
-          </UButton>
-        </li>
+            <details>
+              <summary class="flex items-center gap-3 cursor-pointer list-none">
+                <AppIcon
+                  :name="EVENT_LABELS[row.entries[0]!.type].icon"
+                  class="size-8 p-1.5 text-muted shrink-0"
+                />
+                <div class="flex flex-col grow min-w-0">
+                  <span class="truncate">{{ describeGroup(row.entries) }}</span>
+                  <time
+                    class="text-xs text-muted"
+                    :datetime="new Date(row.entries[0]!.at).toISOString()"
+                  >
+                    {{ formatTime(row.entries[0]!.at) }}
+                  </time>
+                </div>
+                <AppIcon
+                  name="i-lucide-chevron-down"
+                  class="size-4 text-muted shrink-0"
+                />
+              </summary>
+              <ul class="ms-11 mt-1 flex flex-col gap-0.5 text-sm text-muted">
+                <li
+                  v-for="entry in row.entries"
+                  :key="entry.id"
+                  class="truncate"
+                >
+                  {{ describeEntry(entry) }}
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li
+            v-else
+            class="flex items-center gap-3 py-2"
+            :class="{ 'bg-elevated/50': row.entry.type === 'gameMarker' }"
+          >
+            <SharedCardImage
+              v-if="
+                'card' in row.entry &&
+                row.entry.card.imageUri &&
+                settings.imagesEnabled
+              "
+              :landscape="row.entry.card.landscape"
+              frame-class="w-11"
+              :src="row.entry.card.imageUri"
+              alt=""
+              class="w-8 rounded-sm mtg-card-display"
+            />
+            <AppIcon
+              v-else
+              :name="EVENT_LABELS[row.entry.type].icon"
+              class="size-8 p-1.5 text-muted"
+            />
+
+            <div class="flex flex-col grow min-w-0">
+              <span class="truncate">{{ describeEntry(row.entry) }}</span>
+              <time
+                class="text-xs text-muted"
+                :datetime="new Date(row.entry.at).toISOString()"
+              >
+                {{ formatTime(row.entry.at) }}
+              </time>
+            </div>
+
+            <AppButton
+              v-if="row.entry.type === 'fetched'"
+              icon="i-lucide-sparkles"
+              size="sm"
+              variant="soft"
+              :aria-label="`Cast ${row.entry.card.name}`"
+              @click="castAgain(row.entry.card)"
+            >
+              Cast
+            </AppButton>
+          </li>
+        </template>
       </ul>
 
       <p
-        v-if="matching.length > shown.length"
+        v-if="matchingCount > shown.length"
         class="text-xs text-muted text-center"
       >
-        Showing the newest {{ shown.length }} of {{ matching.length }}. Filter
-        to find older events.
+        Showing the newest {{ shown.length }} of {{ matchingCount }}. Filter to
+        find older events.
       </p>
     </template>
 
@@ -113,7 +163,7 @@
       v-if="log.archiveAvailable !== false"
       #footer
     >
-      <UButton
+      <AppButton
         icon="i-lucide-trash"
         :color="confirmingClear ? 'error' : 'neutral'"
         :variant="confirmingClear ? 'solid' : 'ghost'"
@@ -125,20 +175,19 @@
             ? 'Click again to clear past games'
             : 'Clear past games'
         }}
-      </UButton>
+      </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
-import UButton from '@nuxt/ui/components/Button.vue';
-import UInput from '@nuxt/ui/components/Input.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
-import USelectMenu from '@nuxt/ui/components/SelectMenu.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
-import { useToast } from '@nuxt/ui/composables';
+import AppButton from '~/components/shared/AppButton.vue';
+import AppInput from '~/components/shared/AppInput.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
+import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
+import AppIcon from '~/components/shared/AppIcon';
+import { useToast } from '~/composables/useToast';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import ExportLogModal from './ExportLogModal.vue';
@@ -149,7 +198,10 @@ import {
   EVENT_LABELS,
   EVENT_TYPES,
   describeEntry,
+  describeGroup,
   filterEntries,
+  groupRows,
+  takeNewest,
   scryfallCardFromSnapshot,
   useEventLogStore,
   type EventType,
@@ -170,25 +222,48 @@ const name = ref('');
 const nameDebounced = refDebounced(name, 200);
 const types = ref<EventType[]>([]);
 
-const typeItems = EVENT_TYPES.map((value) => ({
-  value,
-  label: EVENT_LABELS[value].label,
-  icon: EVENT_LABELS[value].icon,
-}));
+function toggleType(type: EventType) {
+  types.value = types.value.includes(type)
+    ? types.value.filter((t) => t !== type)
+    : [...types.value, type];
+}
+
+/** The event filter's checklist: every type, checked when it's shown. */
+const typeGroups = computed((): AppMenuItem[][] => [
+  EVENT_TYPES.map((type) => ({
+    label: EVENT_LABELS[type].label,
+    icon: EVENT_LABELS[type].icon,
+    checked: types.value.includes(type),
+    onSelect: () => toggleType(type),
+  })),
+]);
+
+/** The picked types, in the order they were picked, as the select showed. */
+const typesLabel = computed(
+  () =>
+    types.value.map((type) => EVENT_LABELS[type].label).join(', ') ||
+    'All events',
+);
 
 // Past games live in IndexedDB; read them when the window opens.
 watch(
   () => log.windowIsOpen,
   (open) => {
     if (open) void log.loadHistory();
-    else confirmingClear.value = false;
+    else {
+      confirmingClear.value = false;
+      // Past games can be large; read them again next time (#173).
+      log.unloadHistory();
+    }
   },
   { immediate: true },
 );
 
 const emptyMessage = computed(() => {
   if (log.historyLoading) return 'Loading past games…';
-  return log.history.length ? 'No events match.' : 'Nothing logged yet.';
+  return log.pastEntries.length || log.entries.length
+    ? 'No events match.'
+    : 'Nothing logged yet.';
 });
 
 /** Clear past games asks for a second click, within a few seconds. */
@@ -206,13 +281,25 @@ function clearHistory() {
   toast.add({ title: 'Past games cleared', color: 'info' });
 }
 
-const matching = computed(() =>
-  filterEntries(log.history, {
-    types: types.value,
-    name: nameDebounced.value,
-  }),
+// The current game and past games are filtered apart, so a new event only
+// refilters the current game; past games refilter when the filter changes
+// (#173).
+const filter = computed(() => ({
+  types: types.value,
+  name: nameDebounced.value,
+}));
+const matchingNow = computed(() => filterEntries(log.entries, filter.value));
+const matchingPast = computed(() =>
+  filterEntries(log.pastEntries, filter.value),
 );
-const shown = computed(() => matching.value.slice(0, MAX_SHOWN));
+const matchingCount = computed(
+  () => matchingNow.value.length + matchingPast.value.length,
+);
+const shown = computed(() =>
+  takeNewest(matchingNow.value, matchingPast.value, MAX_SHOWN),
+);
+/** What was recorded together shows as one row (#221). */
+const rows = computed(() => groupRows(shown.value));
 
 const today = new Date().toDateString();
 function formatTime(at: number) {

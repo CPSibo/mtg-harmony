@@ -132,6 +132,29 @@ describe('exportEntries', () => {
     expect(lines[2]).toContain(',added,"Added, ""Quoted""",');
   });
 
+  it('keeps CSV fields that look like formulas as text (#288)', () => {
+    const log = useEventLogStore();
+    const names = ['+2 Mace', '=SUM(A1)', '-1 Ooze', '@Here', '=a, "b"'];
+    for (const name of names) log.record('cast', { card: makeCard({ name }) });
+
+    const csv = exportEntries(log.history, 'csv');
+    const text = exportEntries(log.history, 'text');
+
+    const cards = csv
+      .trimEnd()
+      .split('\n')
+      .slice(1)
+      .map((line) => line.split(',cast,')[1]!.split(',')[0]);
+    expect(cards.slice(0, 4)).toEqual([
+      "'+2 Mace",
+      "'=SUM(A1)",
+      "'-1 Ooze",
+      "'@Here",
+    ]);
+    expect(csv).toContain(`,cast,"'=a, ""b""",`);
+    expect(text).toContain('+2 Mace\n');
+  });
+
   it('writes events without a single card with their details', () => {
     const log = sampleLog();
     log.record('attached', {
@@ -151,6 +174,26 @@ describe('exportEntries', () => {
     expect(text.at(-2)).toBe('09:05  Attached  Aura to Host');
     expect(csv[1]).toContain(',gameMarker,,from the menu,,');
     expect(csv.at(-2)).toContain(',attached,Aura,Aura to Host,');
+  });
+
+  // #175
+  it('says where a card cast to the graveyard went', () => {
+    const log = sampleLog();
+    log.record('cast', {
+      card: makeScryfallCard({ name: 'Shock' }),
+      toGraveyard: true,
+    });
+    const entries = selectForExport(log.history, {
+      range: 'game',
+      cards: 'cast',
+      gameId: log.gameId,
+    });
+
+    const text = exportEntries(entries, 'text').split('\n');
+    const csv = exportEntries(entries, 'csv').split('\n');
+
+    expect(text.at(-2)).toBe('09:05  Cast   Shock to the graveyard');
+    expect(csv.at(-2)).toContain(',cast,Shock,Shock to the graveyard,');
   });
 
   it('writes just the header for nothing', () => {

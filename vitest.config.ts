@@ -1,7 +1,7 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config.ts';
 
-// Reuses the app's Vite config (Vue, Nuxt UI, the ~ alias), so tests resolve
+// Reuses the app's Vite config (Vue, Tailwind, the ~ alias), so tests resolve
 // modules the same way the app does.
 export default mergeConfig(
   viteConfig,

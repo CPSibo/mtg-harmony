@@ -1,0 +1,60 @@
+/*
+ * AppSlider's look (#309): Nuxt UI's `USlider`, md. A range input's track
+ * and thumb are pseudo-elements, one set per engine, so they're styled here.
+ * In the components layer, as menu.css, so utilities on a slider win.
+ */
+@layer components {
+  .app-slider {
+    --track: 8px;
+    --thumb: 1rem;
+    @apply w-full cursor-pointer appearance-none bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-75;
+    height: var(--thumb);
+
+    &::-webkit-slider-runnable-track {
+      height: var(--track);
+      border-radius: 9999px;
+      background: linear-gradient(
+        to right,
+        var(--ui-primary) var(--fill),
+        var(--ui-bg-accented) var(--fill)
+      );
+    }
+    &::-moz-range-track {
+      height: var(--track);
+      border-radius: 9999px;
+      background: var(--ui-bg-accented);
+    }
+    &::-moz-range-progress {
+      height: var(--track);
+      border-radius: 9999px;
+      background: var(--ui-primary);
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--thumb);
+      height: var(--thumb);
+      margin-top: calc((var(--track) - var(--thumb)) / 2);
+      border-radius: 9999px;
+      background: var(--ui-bg);
+      box-shadow: 0 0 0 2px var(--ui-primary);
+    }
+    &::-moz-range-thumb {
+      width: var(--thumb);
+      height: var(--thumb);
+      border: 0;
+      border-radius: 9999px;
+      background: var(--ui-bg);
+      box-shadow: 0 0 0 2px var(--ui-primary);
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+      outline: 3px solid color-mix(in oklab, var(--ui-primary) 25%, transparent);
+      outline-offset: 2px;
+    }
+    &:focus-visible::-moz-range-thumb {
+      outline: 3px solid color-mix(in oklab, var(--ui-primary) 25%, transparent);
+      outline-offset: 2px;
+    }
+  }
+}

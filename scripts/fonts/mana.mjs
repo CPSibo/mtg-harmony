@@ -46,22 +46,23 @@ function* files(dir) {
   }
 }
 
-// Ability and counter icons the app names, e.g. in MtgConcepts.ts.
+// Ability and counter icons the app names, e.g. in MtgConcepts.ts, and the
+// printed loyalty and defense frames the board draws (#272).
 const named = new Set();
 for (const file of files(join(root, 'app')))
   for (const [, name] of readFileSync(file, 'utf8').matchAll(
-    /ms-((?:ability|counter)-[a-z-]+)/g,
+    /ms-((?:ability|counter)-[a-z-]+|defense(?:-border)?|loyalty-start)\b/g,
   ))
     named.add(name);
 
-const classOf = (selector) => selector.match(/\.ms-([a-z0-9-]+)/)?.[1];
-const dropped = (selector) => {
-  const name = classOf(selector);
-  if (!name || named.has(name)) return false;
-  return DROPPED.some(
-    (family) => name === family || name.startsWith(family + '-'),
-  );
-};
+const classesOf = (selector) =>
+  [...selector.matchAll(/\.ms-([a-z0-9-]+)/g)].map((m) => m[1]);
+const droppedClass = (name) =>
+  !named.has(name) &&
+  DROPPED.some((family) => name === family || name.startsWith(family + '-'));
+// Dropped when any of its classes is, so `.ms-loyalty-start.ms-loyalty-3`
+// goes though `.ms-loyalty-start` stays.
+const dropped = (selector) => classesOf(selector).some(droppedClass);
 
 const css = postcss.parse(readFileSync(join(pkg, 'css/mana.css'), 'utf8'));
 const codepoints = new Set();

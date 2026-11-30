@@ -1,12 +1,13 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Swap art"
-    :description="`Printings of ${card.name}, newest first`"
+    :fullscreen="smallScreen"
+    :description="`Printings of ${card.scryfallInfo.name}, newest first`"
     :ui="{ content: 'sm:max-w-4xl', body: 'flex flex-col gap-3' }"
   >
     <template #body>
-      <UInput
+      <AppInput
         v-model="setFilter"
         icon="i-lucide-search"
         placeholder="Filter by set code (e.g. M10)"
@@ -46,7 +47,7 @@
               :landscape="isLandscapeFace(printing.card)"
               frame-class="w-full"
               :src="imageOf(printing)!"
-              :alt="`${card.name} (${printing.set.toUpperCase()})`"
+              :alt="`${card.scryfallInfo.name} (${printing.set.toUpperCase()})`"
               loading="lazy"
               class="mtg-card-display w-full"
             />
@@ -57,23 +58,25 @@
         </li>
       </ul>
 
-      <UPagination
+      <AppPagination
         v-if="pageCount > 1"
         v-model:page="page"
         :total="total"
         :items-per-page="PRINTINGS_PAGE_SIZE"
+        :disabled="!canPage"
         class="self-center"
       />
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import { isLandscapeFace } from '~/features/battlefield/cardFaces';
-import UInput from '@nuxt/ui/components/Input.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
-import UPagination from '@nuxt/ui/components/Pagination.vue';
+import AppInput from '~/components/shared/AppInput.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
+import { useSmallScreen } from '~/composables/useSmallScreen';
+import AppPagination from '~/components/shared/AppPagination.vue';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import { pickImageUri } from '~/composables/useScryfall';
@@ -82,6 +85,7 @@ import { useSettingsStore } from '~/stores/settings';
 import type { BoardCard } from '~/types/PlayArea';
 import { PRINTINGS_PAGE_SIZE, usePrintings, type Printing } from '..';
 
+const smallScreen = useSmallScreen();
 const open = defineModel<boolean>('open', { default: false });
 
 const props = defineProps<{ card: BoardCard }>();
@@ -92,7 +96,7 @@ const settings = useSettingsStore();
 const setFilter = ref('');
 const setFilterDebounced = refDebounced(setFilter, 500);
 
-const { visible, page, pageCount, status, total } = usePrintings(
+const { visible, page, pageCount, status, total, canPage } = usePrintings(
   () => ({
     name: props.card.scryfallInfo.name,
     oracleId: props.card.scryfallInfo.oracle_id,
