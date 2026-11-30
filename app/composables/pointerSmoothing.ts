@@ -10,6 +10,19 @@ import type { Position } from '@vueuse/core';
  */
 export const MAX_POINTER_EASE_MS = 30;
 
+/**
+ * How the first input of a first visit sets the easing (#111): a mouse or
+ * keyboard gets some, to cover its sparse reports; a finger or pen on the
+ * screen gets none, as easing would trail behind it.
+ */
+export type FirstInput = 'mouse' | 'keyboard' | 'touch' | 'pen';
+export const FIRST_USE_EASE_MS: Record<FirstInput, number> = {
+  mouse: 10,
+  keyboard: 10,
+  touch: 0,
+  pen: 0,
+};
+
 export function isPointerEase(value: unknown): value is number {
   return (
     typeof value === 'number' && value >= 0 && value <= MAX_POINTER_EASE_MS

@@ -207,6 +207,80 @@ describe('settings store', () => {
     }
   });
 
+  // #111
+  describe('easing from the first input', () => {
+    it.each([
+      ['mouse', 10],
+      ['keyboard', 10],
+      ['touch', 0],
+      ['pen', 0],
+    ] as const)('sets %s to %i ms on first use, once', (input, ms) => {
+      const store = useSettingsStore();
+
+      store.chooseEasingFor(input);
+      // A later input of the other kind changes nothing.
+      store.chooseEasingFor(ms ? 'touch' : 'mouse');
+
+      expect(store.pointerSmoothing).toBe(ms);
+    });
+
+    it('leaves an easing set by hand alone', () => {
+      const store = useSettingsStore();
+      store.setPointerSmoothing(20);
+
+      store.chooseEasingFor('touch');
+
+      expect(store.pointerSmoothing).toBe(20);
+    });
+
+    it('leaves saved settings alone', async () => {
+      vi.useFakeTimers();
+      const store = useSettingsStore();
+      store.setPointerSmoothing(20);
+
+      const reloaded = await reload();
+      reloaded.chooseEasingFor('touch');
+
+      expect(reloaded.pointerSmoothing).toBe(20);
+    });
+
+    it('leaves settings saved before #111 alone', () => {
+      localStorage.setItem(
+        'mtg-harmony_settings',
+        JSON.stringify([{ version: 2, pointerSmoothing: 1 }, 20, 1]),
+      );
+      const store = useSettingsStore();
+
+      store.chooseEasingFor('touch');
+
+      expect(store.pointerSmoothing).toBe(20);
+    });
+
+    it('remembers the choice', async () => {
+      vi.useFakeTimers();
+      const store = useSettingsStore();
+      store.chooseEasingFor('mouse');
+
+      const reloaded = await reload();
+      reloaded.chooseEasingFor('touch');
+
+      expect(reloaded.pointerSmoothing).toBe(10);
+    });
+
+    it('sets it again on the visit after a reset', async () => {
+      vi.useFakeTimers();
+      const store = useSettingsStore();
+      store.chooseEasingFor('touch');
+      store.setPointerSmoothing(20);
+
+      store.reset();
+      const reloaded = await reload();
+      reloaded.chooseEasingFor('mouse');
+
+      expect(reloaded.pointerSmoothing).toBe(10);
+    });
+  });
+
   // #242
   describe('when the browser asks to save data', () => {
     beforeEach(() => {

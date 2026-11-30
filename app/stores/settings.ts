@@ -1,7 +1,11 @@
 import { useLocalStorage } from '~/composables/useLocalStorage';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
-import { isPointerEase } from '~/composables/pointerSmoothing';
+import {
+  FIRST_USE_EASE_MS,
+  isPointerEase,
+  type FirstInput,
+} from '~/composables/pointerSmoothing';
 import {
   DRAG_MENU_DELAY_MS,
   isDragMenuDelay,
@@ -41,6 +45,13 @@ interface AppSettings {
 
   /** How long a dragged card hovers before the attach menu opens, in ms (#108). */
   dragMenuDelay: number;
+
+  /**
+   * Whether the first input has had its chance to choose `pointerSmoothing`
+   * (#111). False on a fresh install or after Reset app. Settings saved
+   * without it count as chosen: they were someone's.
+   */
+  easingChosen: boolean;
 
   /** How a cast card flies onto the board (#124). */
   castFlight: CastFlight;
@@ -100,6 +111,7 @@ const defaults: AppSettings = {
   imagesEnabled: true,
   cardOutlineEnabled: true,
   pointerSmoothing: 0,
+  easingChosen: false,
   dragMenuDelay: DRAG_MENU_DELAY_MS,
   castFlight: CAST_FLIGHT_DEFAULT,
   castLanding: CAST_LANDING_DEFAULT,
@@ -201,6 +213,16 @@ export const useSettingsStore = defineStore('settings', () => {
     );
   }
 
+  // A ref so choosing saves it: Reset app clears it until the next visit.
+  const easingChosen = ref<boolean>(defaults.easingChosen);
+
+  /** On first use, sets the easing to suit the first input; else nothing (#111). */
+  function chooseEasingFor(input: FirstInput) {
+    if (easingChosen.value) return;
+    easingChosen.value = true;
+    pointerSmoothing.value = FIRST_USE_EASE_MS[input];
+  }
+
   function reset() {
     // Ask again: the preference may have changed since the store started.
     const defaults = deviceDefaults();
@@ -223,6 +245,9 @@ export const useSettingsStore = defineStore('settings', () => {
     boardColorsAuto.value = defaults.boardColorsAuto;
     boardSpotlightsEnabled.value = defaults.boardSpotlightsEnabled;
     boardEmblemStyle.value = defaults.boardEmblemStyle;
+    // Back to a fresh install, so the next intro chooses the easing again.
+    // Last, after the watch below has seen the easing go back to its default.
+    easingChosen.value = false;
   }
 
   function save() {
@@ -234,6 +259,7 @@ export const useSettingsStore = defineStore('settings', () => {
         imagesEnabled: imagesEnabled.value,
         cardOutlineEnabled: cardOutlineEnabled.value,
         pointerSmoothing: pointerSmoothing.value,
+        easingChosen: easingChosen.value,
         dragMenuDelay: dragMenuDelay.value,
         castFlight: castFlight.value,
         castLanding: castLanding.value,
@@ -273,6 +299,8 @@ export const useSettingsStore = defineStore('settings', () => {
 
     if (isPointerEase(data.pointerSmoothing))
       pointerSmoothing.value = data.pointerSmoothing;
+
+    easingChosen.value = data.easingChosen !== false;
 
     if (isDragMenuDelay(data.dragMenuDelay))
       dragMenuDelay.value = data.dragMenuDelay;
@@ -320,12 +348,23 @@ export const useSettingsStore = defineStore('settings', () => {
 
   load();
 
+  // Setting the easing yourself is a choice the first input mustn't undo.
+  // Sync, so `reset` can clear the flag straight after.
+  watch(
+    pointerSmoothing,
+    () => {
+      easingChosen.value = true;
+    },
+    { flush: 'sync' },
+  );
+
   watch(
     [
       wakeLockEnabled,
       imagesEnabled,
       cardOutlineEnabled,
       pointerSmoothing,
+      easingChosen,
       dragMenuDelay,
       castFlight,
       castLanding,
@@ -361,6 +400,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
     pointerSmoothing,
     setPointerSmoothing,
+    chooseEasingFor,
 
     dragMenuDelay,
     setDragMenuDelay,

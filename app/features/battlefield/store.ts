@@ -126,13 +126,16 @@ const ARRANGE_GAP = 16;
  */
 const STACK_ACTIONS_WIDTH = 29;
 
+/** The snap size turning snapping on uses when it has had none. Off by default. */
+const DEFAULT_SNAP_SCALE = 10;
+
 /** Fresh default state. A factory, so no store shares (and mutates) it. */
 function createDefaults(): Battlefield {
   return {
     stacks: [],
     zOrder: [],
     center: { x: 0, y: 0 },
-    snapScale: 10,
+    snapScale: 0,
   };
 }
 
@@ -346,7 +349,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
       lastSnapScale = snapScale.value;
       snapScale.value = 0;
     } else {
-      snapScale.value = lastSnapScale || createDefaults().snapScale;
+      snapScale.value = lastSnapScale || DEFAULT_SNAP_SCALE;
     }
   }
 

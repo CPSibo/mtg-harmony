@@ -345,13 +345,15 @@ revoked once replaced. With reduced motion there's no fade, only the wait.
 
 Each stack (`BoardCardStack.vue`) uses `useBoardDraggable`. A capture-phase `pointerdown` on the stack starts a
 drag; window listeners exist only while it lasts, so idle stacks cost nothing per pointer move. It divides pointer movement by the
-board's scale, snaps to `snapScale` and clamps the stack inside the canvas. Stacks are placed with
+board's scale, snaps to `snapScale` (0, off, by default; turning it on uses 10) and clamps the stack inside the canvas. Stacks are placed with
 `transform: translate()`, not `left`/`top`, so a move skips layout; the clamp bounds are measured once when a drag
 starts; and a dragged stack is its own GPU layer. On drop it calls
 `battlefield.setStackPosition()`. It reads the board's scale from the store (`boardScale()`) as the drag moves,
 so a zoom doesn't re-render every stack. Drags and pans follow the **Pointer smoothing** setting
 (`pointerSmoothing.ts`): 0 jumps to each pointer update; otherwise they ease towards it with that time
-constant in ms. While a stack is dragged, the board's own touch handling stands down
+constant in ms. It starts at 0, and on a first visit the first press or key in the intro sets it (#111,
+`settings.chooseEasingFor`): 10 ms for a mouse or keyboard, 0 for touch or a pen. A saved `easingChosen` flag
+stops it overwriting a choice; Reset app clears it, and setting the easing by hand sets it. While a stack is dragged, the board's own touch handling stands down
 (`anyCardIsDragging`). A stack removed mid-drag (another finger, a board wipe) gets no `pointerup`, so the
 composable ends the drag when it's disposed and calls `onCancel`, which hands the board back its touches and lets
 the group drag and radial menu go (#160).
