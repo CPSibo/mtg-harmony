@@ -1,7 +1,7 @@
 <template>
   <div
     class="stack-actions flex-col gap-4 flex"
-    :class="{ 'is-touch': isTouch, 'is-menu-open': copyMenuOpen }"
+    :class="{ 'is-touch': isTouch }"
     @click.capture="selection.setMode(false)"
   >
     <StackActionButton
@@ -27,39 +27,16 @@
       @click="emits('showCardDetails', stack.primary)"
     />
 
-    <UDropdownMenu
-      v-model:open="copyMenuOpen"
-      :items="[
-        {
-          label: 'Copy card',
-          icon: 'i-lucide-copy',
-          onSelect: () => copy('card'),
-          color: 'primary',
-        },
-        {
-          label: 'Copy card + counters',
-          icon: 'i-lucide-copy-plus',
-          onSelect: () => copy('counters'),
-        },
-        {
-          label: 'Copy everything',
-          icon: 'i-lucide-square-stack',
-          onSelect: () => copy('stack'),
-        },
-      ]"
-      :content="{
-        align: 'start',
-        side: 'bottom',
-      }"
-      size="xl"
-    >
-      <StackActionButton
-        class="bg-slate-300/85"
-        label="Copy"
-        icon="copy"
-        :disabled="battlefield.isAttaching"
-      />
-    </UDropdownMenu>
+    <!-- The board holds the one copy menu and opens it here (#302). -->
+    <StackActionButton
+      class="bg-slate-300/85"
+      label="Copy"
+      icon="copy"
+      aria-haspopup="menu"
+      aria-expanded="false"
+      :disabled="battlefield.isAttaching"
+      @click="emits('copy', stack.primary, $event.currentTarget as HTMLElement)"
+    />
 
     <StackActionButton
       class="bg-error/80"
@@ -72,21 +49,13 @@
 </template>
 
 <script setup lang="ts">
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import StackActionButton from '~/components/playArea/StackActionButton.vue';
 import { useInputModeStore } from '~/stores/inputMode';
 import { storeToRefs } from 'pinia';
-import { ref } from 'vue';
-import {
-  useBattlefieldStore,
-  useSelectionStore,
-  type CopyMode,
-} from '~/features/battlefield';
-import { useCopyAnimation } from '~/features/castAnimation';
-import { cardsLabel, useActionToast } from '~/composables/useActionToast';
+import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import type { BoardCard, BoardCardStack } from '~/types/PlayArea';
 
-const props = defineProps<{
+defineProps<{
   stack: BoardCardStack;
 }>();
 
@@ -94,6 +63,8 @@ const emits = defineEmits<{
   showCardDetails: [BoardCard];
   // The board confirms it, with the one dialog it shares (#290).
   removeCard: [BoardCard];
+  // The board opens its one copy menu at the button (#302).
+  copy: [BoardCard, HTMLElement];
 }>();
 
 const inputModeStore = useInputModeStore();
@@ -102,25 +73,6 @@ const { isTouch } = storeToRefs(inputModeStore);
 const battlefield = useBattlefieldStore();
 // A stack's own buttons are outside selection mode (#235).
 const selection = useSelectionStore();
-const copyCard = useCopyAnimation();
-
-// The same toasts as the selection's commands (#237). Tapping one card
-// needs none: it turns in front of you.
-const actionToast = useActionToast();
-
-function copy(mode: CopyMode) {
-  copyCard(props.stack.primary, mode);
-  actionToast(
-    'selection.copy',
-    `Copied ${cardsLabel([props.stack.primary])}`,
-    'i-lucide-copy',
-    true,
-  );
-}
-
-// The menu renders in a portal, so opening it ends the stack's hover. Without this the
-// buttons hide, the menu's anchor collapses to 0×0 and the menu jumps to the top-left.
-const copyMenuOpen = ref(false);
 </script>
 
 <style lang="scss" scoped>
@@ -133,7 +85,7 @@ const copyMenuOpen = ref(false);
   /* Hidden but still in the tab order, so Tab can reach a card's actions
      (#170). The container keeps its pointer events, so hovering where the
      actions sit shows them. */
-  &:not(.is-touch):not(.is-menu-open) > * {
+  &:not(.is-touch):not([data-menu-open]) > * {
     opacity: 0;
     pointer-events: none;
   }

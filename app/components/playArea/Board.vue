@@ -78,6 +78,7 @@
           @show-card-details="showCardDetails"
           @show-card-modifiers="showCardModifiers"
           @remove-card="openRemove"
+          @copy="(card, button) => copyMenu?.open(card, button)"
         />
         <PlayAreaDragRadialMenu
           v-if="dragMenu.target.value"
@@ -96,6 +97,8 @@
   </div>
 
   <PlayAreaBoardContextMenu ref="boardMenu" />
+  <!-- Every stack's Copy button opens this one menu (#302). -->
+  <PlayAreaStackCopyMenu ref="copyMenu" />
   <PlayAreaFindBar v-if="find.isOpen" />
   <PlayAreaSelectTypeBar v-if="selectByType.isOpen" />
 
@@ -140,6 +143,7 @@ import PlayAreaBoardContextMenu from '~/components/playArea/BoardContextMenu.vue
 import PlayAreaDragRadialMenu from '~/components/playArea/DragRadialMenu.vue';
 import PlayAreaFindBar from '~/components/playArea/FindBar.vue';
 import PlayAreaSelectTypeBar from '~/components/playArea/SelectTypeBar.vue';
+import PlayAreaStackCopyMenu from '~/components/playArea/StackCopyMenu.vue';
 import { useBlockBrowserZoom } from '~/composables/useBlockBrowserZoom';
 import { cardsLabel } from '~/composables/useActionToast';
 import { manaIcon } from '~/components/shared/manaIcon';
@@ -218,6 +222,7 @@ const selection = useSelectionStore();
 const { center: centerState } = storeToRefs(battlefield);
 
 const wrapperEl = useTemplateRef('wrapper');
+const copyMenu = useTemplateRef('copyMenu');
 const boardEl = useTemplateRef('board');
 
 const {

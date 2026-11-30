@@ -46,6 +46,7 @@
         :stack="stack"
         @show-card-details="emits('showCardDetails', $event)"
         @remove-card="emits('removeCard', $event)"
+        @copy="(card, button) => emits('copy', card, button)"
       />
     </div>
 
@@ -102,6 +103,7 @@ const emits = defineEmits<{
   showCardDetails: [BoardCard];
   showCardModifiers: [BoardCard];
   removeCard: [BoardCard];
+  copy: [BoardCard, HTMLElement];
 }>();
 
 const battlefield = useBattlefieldStore();

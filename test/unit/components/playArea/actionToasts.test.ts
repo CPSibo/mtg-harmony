@@ -8,7 +8,12 @@ import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { useSettingsStore } from '~/stores/settings';
 import { putOnBoard } from '../../fixtures/board';
 import { makeCard } from '../../fixtures/cards';
-import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
+import {
+  afterMount,
+  buttonNamed,
+  mountInApp,
+  unmountAll,
+} from '../../fixtures/mount';
 
 const toasts: {
   id?: string;
@@ -38,7 +43,7 @@ describe('toasts for actions outside the palette (#237)', () => {
   it('none for tapping one card with its own button', async () => {
     const stack = boardCard();
     mountInApp(BoardCardStackActions, { props: { stack } });
-    await flushPromises();
+    await afterMount();
 
     buttonLabeled('Tap').click();
     expect(stack.primary.tapped).toBe(true);

@@ -46,3 +46,12 @@ export function buttonNamed(name: string) {
   if (!button) throw new Error(`No button named "${name}"`);
   return button;
 }
+
+/**
+ * Waits until the clock has moved on from the mount. Vue ignores an event
+ * stamped no later than the millisecond its listener was attached, so a
+ * click in the same millisecond as a cheap mount does nothing.
+ */
+export function afterMount() {
+  return new Promise((resolve) => setTimeout(resolve, 2));
+}
