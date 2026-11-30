@@ -19,7 +19,7 @@
       />
     </div>
 
-    <UInput
+    <AppInput
       v-model="text"
       placeholder="Scryfall query or exact card name"
       @keydown.enter="pickCard('query', text, 'query')"
@@ -43,7 +43,7 @@
     </div>
 
     <label class="flex items-center gap-2 text-sm">
-      <USwitch v-model="showNow" />
+      <AppSwitch v-model="showNow" />
       Show picks straight away
     </label>
 
@@ -97,8 +97,8 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UInput from '@nuxt/ui/components/Input.vue';
-import USwitch from '@nuxt/ui/components/Switch.vue';
+import AppInput from '~/components/shared/AppInput.vue';
+import AppSwitch from '~/components/shared/AppSwitch.vue';
 import { ref } from 'vue';
 import { createBoardCard } from '~/features/battlefield';
 import { useDiscordFetcherStore } from '~/features/discordFetcher';

@@ -173,15 +173,18 @@ test('a toast shows above an open modal and can be clicked', async ({
   await expect(details).toBeVisible();
 });
 
+// Card details' Copy menu, since Settings' selects became native (#309).
 test('a menu inside a modal dialog opens above it', async ({ page }) => {
-  const settings = await openStyleTab(page);
-  const select = settings.getByRole('combobox').first();
-  await select.click();
-  const option = page.getByRole('option').first();
-  await expect(option).toBeVisible();
+  const boardCard = await castOne(page);
+  await boardCard.focus();
+  await boardCard.press('Enter');
+  const details = page.getByRole('dialog', { name: 'Card details' });
+  await details.getByRole('button', { name: 'Copy' }).click();
+  const item = page.getByRole('menuitem', { name: 'Copy card', exact: true });
+  await expect(item).toBeVisible();
   // Clickable: not behind the dialog, nor inert.
-  await option.click();
-  await expect(settings).toBeVisible();
+  await item.click();
+  await expect(page.locator('.board-card')).toHaveCount(2);
 });
 
 // A menu portals into the dialog; it must paint above the dialog's own

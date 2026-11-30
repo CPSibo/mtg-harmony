@@ -4,7 +4,7 @@
     role="search"
     aria-label="Find on board"
   >
-    <UInput
+    <AppInput
       ref="input"
       :model-value="find.query"
       icon="i-lucide-search"
@@ -62,7 +62,7 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UInput from '@nuxt/ui/components/Input.vue';
+import AppInput from '~/components/shared/AppInput.vue';
 import { computed } from 'vue';
 import { useBoardFind } from '~/features/battlefield';
 

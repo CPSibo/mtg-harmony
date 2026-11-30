@@ -4,6 +4,7 @@
 @import './menu.css';
 @import './combobox.css';
 @import './toast.css';
+@import './forms.css';
 
 @theme static {
   --font-sans: 'Public Sans Variable', sans-serif;

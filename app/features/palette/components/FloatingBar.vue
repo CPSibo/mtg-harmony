@@ -17,7 +17,7 @@
     <!-- In the middle of the top row; on phones, in the row after On-deck,
          without the key hint (#240). -->
     <template #trailing>
-      <UKbd
+      <AppKbd
         value="/"
         class="max-sm:hidden"
       />
@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UKbd from '@nuxt/ui/components/Kbd.vue';
+import AppKbd from '~/components/shared/AppKbd';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import {
   computed,

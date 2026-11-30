@@ -45,15 +45,12 @@
             :disabled="typeof card.customPt[part] !== 'number'"
             @click="battlefield.stepCustomPt(card, part, -1)"
           />
-          <UInput
+          <AppInput
             :id="`custom-pt-${part}`"
             :model-value="texts[part] ?? String(card.customPt[part])"
             size="xl"
             class="w-20"
-            :ui="{ base: 'text-center' }"
-            :color="
-              texts[part] === undefined || valid(part) ? 'primary' : 'error'
-            "
+            input-class="text-center"
             :highlight="texts[part] !== undefined && !valid(part)"
             autocomplete="off"
             enterkeyhint="done"
@@ -131,7 +128,7 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UInput from '@nuxt/ui/components/Input.vue';
+import AppInput from '~/components/shared/AppInput.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { reactive } from 'vue';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';

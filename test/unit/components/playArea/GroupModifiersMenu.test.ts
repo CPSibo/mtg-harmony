@@ -71,7 +71,8 @@ describe('GroupModifiersMenu (#221)', () => {
     await nextTick();
     expect(a.modifiers.get('plus-one')).toBe(3);
     expect(b.modifiers.get('plus-one')).toBe(1);
-    expect(input.value).toBe('+1');
+    // Shown without a + until #320.
+    expect(input.value).toBe('1');
   });
 
   it('starts the box at zero each time it opens (#263)', async () => {

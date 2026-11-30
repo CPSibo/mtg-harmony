@@ -7,7 +7,7 @@
     :ui="{ content: 'sm:max-w-4xl', body: 'flex flex-col gap-3' }"
   >
     <template #body>
-      <UInput
+      <AppInput
         v-model="setFilter"
         icon="i-lucide-search"
         placeholder="Filter by set code (e.g. M10)"
@@ -58,7 +58,7 @@
         </li>
       </ul>
 
-      <UPagination
+      <AppPagination
         v-if="pageCount > 1"
         v-model:page="page"
         :total="total"
@@ -73,10 +73,10 @@
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import { isLandscapeFace } from '~/features/battlefield/cardFaces';
-import UInput from '@nuxt/ui/components/Input.vue';
+import AppInput from '~/components/shared/AppInput.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
-import UPagination from '@nuxt/ui/components/Pagination.vue';
+import AppPagination from '~/components/shared/AppPagination.vue';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import { pickImageUri } from '~/composables/useScryfall';

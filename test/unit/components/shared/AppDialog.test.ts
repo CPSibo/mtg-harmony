@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, inject, nextTick, type Ref } from 'vue';
-import { portalTargetInjectionKey } from '@nuxt/ui/composables';
+import { h, nextTick } from 'vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { topModalLayer } from '~/components/shared/dialogLayers';
 import { mountInApp, unmountAll } from '../../fixtures/mount';
@@ -276,20 +275,12 @@ describe('AppDialog', () => {
     expect(wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
-  it("portals nested menus into itself, and the toasts into the top modal's layer", async () => {
-    let target: Ref<unknown> | undefined;
-    const Probe = defineComponent({
-      setup() {
-        target = inject(portalTargetInjectionKey);
-        return () => h('span');
-      },
-    });
-    mountDialog({ open: true }, { body: () => h(Probe) });
+  it("portals the toasts into the top modal's layer", async () => {
+    mountDialog({ open: true }, { body: () => h('span') });
     await settle();
 
     const layer = dialog()!.querySelector('[data-slot=layer]');
     expect(layer).not.toBeNull();
-    expect(target?.value).toBe(layer);
     expect(topModalLayer.value).toBe(layer);
 
     unmountAll();

@@ -27,11 +27,10 @@
             <span class="ms ms-counter-minus ms-2x" />
             -1/-1
           </span>
-          <UInputNumber
+          <AppInputNumber
             color="secondary"
             :model-value="ptAdded"
-            :format-options="{ signDisplay: 'exceptZero' }"
-            :ui="{ base: 'w-28' }"
+            class="w-28"
             aria-label="+1/+1 or -1/-1 counters to add"
             @update:model-value="addPtCounters"
           />
@@ -115,7 +114,7 @@
 <script setup lang="ts">
 import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
 import AppButton from '~/components/shared/AppButton.vue';
-import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
+import AppInputNumber from '~/components/shared/AppInputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { ref, watch } from 'vue';
@@ -148,8 +147,7 @@ watch(open, (isOpen) => {
   if (isOpen) ptAdded.value = 0;
 });
 
-function addPtCounters(value: number | null) {
-  const next = value ?? 0;
+function addPtCounters(next: number) {
   battlefield.changeModifier(props.cards, PT_COUNTERS, next - ptAdded.value);
   ptAdded.value = next;
 }

@@ -112,6 +112,11 @@
     color: color-mix(in oklab, var(--app-menu-color) 75%, transparent);
   }
 
+  /* A checked item's mark (#309), at the end. */
+  .app-menu-check {
+    @apply ms-auto;
+  }
+
   .app-menu-kbds {
     @apply ms-auto hidden lg:inline-flex items-center shrink-0;
   }

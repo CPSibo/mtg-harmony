@@ -116,7 +116,7 @@
         </div>
       </template>
 
-      <!-- Where menus inside it and, for a modal, the toasts portal to. Last,
+      <!-- Where, for a modal, the toasts portal to. Last,
            so they paint above everything in the dialog: its icons are masks,
            which stack like positioned elements, in tree order. -->
       <div
@@ -129,13 +129,11 @@
 </template>
 
 <script setup lang="ts">
-import { portalTargetInjectionKey } from '@nuxt/ui/composables';
 import { useEventListener } from '@vueuse/core';
 import {
   computed,
   nextTick,
   onBeforeUnmount,
-  provide,
   ref,
   useId,
   useSlots,
@@ -253,13 +251,6 @@ const classes = computed(() => [
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const layer = useTemplateRef<HTMLElement>('layer');
-
-// Nuxt UI's menus, selects and tooltips inside portal here, not to the body:
-// behind a modal dialog they'd be hidden and inert.
-provide(
-  portalTargetInjectionKey,
-  computed(() => layer.value ?? 'body'),
-);
 
 /** Whether the dialog element and its content are in the page. */
 const rendered = ref(false);

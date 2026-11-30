@@ -59,7 +59,8 @@
           :is="item.href ? 'a' : 'button'"
           v-for="item in group"
           :key="item.label"
-          role="menuitem"
+          :role="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
+          :aria-checked="item.checked"
           tabindex="-1"
           class="app-menu-item"
           :data-color="item.color === 'neutral' ? undefined : item.color"
@@ -84,10 +85,15 @@
               aria-hidden="true"
           /></span>
           <span
+            v-if="item.checked"
+            class="i-lucide-check app-menu-icon app-menu-check"
+            aria-hidden="true"
+          />
+          <span
             v-if="item.kbds?.length"
             class="app-menu-kbds"
           >
-            <UKbd
+            <AppKbd
               v-for="kbd in item.kbds"
               :key="kbd"
               :value="kbd"
@@ -101,10 +107,10 @@
 </template>
 
 <script setup lang="ts">
-import UKbd from '@nuxt/ui/components/Kbd.vue';
 import { useEventListener } from '@vueuse/core';
 import { nextTick, ref, useId, useTemplateRef, type Component } from 'vue';
 import AppIcon from '~/components/shared/AppIcon';
+import AppKbd from '~/components/shared/AppKbd';
 import type { ButtonColor } from '~/components/shared/AppButton.vue';
 import {
   positionMenu,
@@ -129,10 +135,15 @@ export interface AppMenuItem {
   /** A Lucide class, e.g. `i-lucide-copy`, or a component to draw. */
   icon?: string | Component;
   color?: ButtonColor;
-  /** Shortcut keys to show after the label, as `UKbd` values. */
+  /** Shortcut keys to show after the label, as `AppKbd` values. */
   kbds?: string[];
   /** An external URL: the item is a link that opens in a new tab. */
   href?: string;
+  /**
+   * Set, it's a checkbox (#309): checked or not, with a check mark, and the
+   * menu stays open when it's toggled.
+   */
+  checked?: boolean;
   onSelect?: () => void;
 }
 
@@ -197,7 +208,9 @@ function markTrigger(open: boolean) {
 
 const items = () =>
   Array.from(
-    panel.value?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [],
+    panel.value?.querySelectorAll<HTMLElement>(
+      '[role=menuitem], [role=menuitemcheckbox]',
+    ) ?? [],
   );
 
 function place() {
@@ -339,6 +352,10 @@ function focusItem(e: PointerEvent) {
 function select(item: AppMenuItem, e: MouseEvent) {
   // A link opens itself, in a new tab.
   if (!item.href) e.preventDefault();
+  if (item.checked !== undefined) {
+    item.onSelect?.();
+    return;
+  }
   // Closed first, focus back on the trigger, so a dialog the item opens
   // gives focus back there too.
   close();

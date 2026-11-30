@@ -1,50 +1,45 @@
 <template>
-  <!-- The app's own toaster (#308), in place of UApp's. -->
-  <UApp :toaster="null">
-    <UMain class="w-svw h-svh min-h-0">
-      <div class="h-full w-full">
-        <PlayAreaBoard />
-      </div>
+  <main class="w-svw h-svh min-h-0">
+    <div class="h-full w-full">
+      <PlayAreaBoard />
+    </div>
 
-      <GlobalButtons
-        @open-settings-requested="openSettings"
-        @open-about-requested="aboutOpen = true"
-        @clear-board-requested="showConfirmClearBoard = true"
-        @new-game-requested="showConfirmNewGame = true"
-        @reset-all-requested="showConfirmResetAppData = true"
-      />
+    <GlobalButtons
+      @open-settings-requested="openSettings"
+      @open-about-requested="aboutOpen = true"
+      @clear-board-requested="showConfirmClearBoard = true"
+      @new-game-requested="showConfirmNewGame = true"
+      @reset-all-requested="showConfirmResetAppData = true"
+    />
 
-      <ClearBoardModal v-model:open="showConfirmClearBoard" />
-      <NewGameModal v-model:open="showConfirmNewGame" />
-      <ResetAppDataModal v-model:open="showConfirmResetAppData" />
+    <ClearBoardModal v-model:open="showConfirmClearBoard" />
+    <NewGameModal v-model:open="showConfirmNewGame" />
+    <ResetAppDataModal v-model:open="showConfirmResetAppData" />
 
-      <AddCardWidgetComponent />
-      <!-- Loaded the first time they open, then kept for their close animation. -->
-      <AddCardWindow v-if="addCardLoaded" />
+    <AddCardWidgetComponent />
+    <!-- Loaded the first time they open, then kept for their close animation. -->
+    <AddCardWindow v-if="addCardLoaded" />
 
-      <EventLogWidgetComponent />
-      <EventLogWindow v-if="eventLogLoaded" />
-      <NewGamePrompt />
+    <EventLogWidgetComponent />
+    <EventLogWindow v-if="eventLogLoaded" />
+    <NewGamePrompt />
 
-      <!-- Loaded the first time they open. -->
-      <SettingsModal
-        v-if="settingsLoaded"
-        v-model:open="settingsOpen"
-      />
-      <AboutModal
-        v-if="aboutLoaded"
-        v-model:open="aboutOpen"
-      />
+    <!-- Loaded the first time they open. -->
+    <SettingsModal
+      v-if="settingsLoaded"
+      v-model:open="settingsOpen"
+    />
+    <AboutModal
+      v-if="aboutLoaded"
+      v-model:open="aboutOpen"
+    />
 
-      <DevToolbox v-if="DevToolbox && devToolsLoaded" />
-    </UMain>
-    <AppToaster />
-  </UApp>
+    <DevToolbox v-if="DevToolbox && devToolsLoaded" />
+  </main>
+  <AppToaster />
 </template>
 
 <script setup lang="ts">
-import UApp from '@nuxt/ui/components/App.vue';
-import UMain from '@nuxt/ui/components/Main.vue';
 import { useToast } from '~/composables/useToast';
 import { useEventListener, useFullscreen } from '@vueuse/core';
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue';

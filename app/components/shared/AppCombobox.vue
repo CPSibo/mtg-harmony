@@ -132,7 +132,7 @@
               v-else-if="row.item.kbds?.length"
               class="app-combobox-kbds"
             >
-              <UKbd
+              <AppKbd
                 v-for="kbd in row.item.kbds"
                 :key="kbd"
                 :value="kbd"
@@ -166,7 +166,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends AppComboboxItem = AppComboboxItem">
-import UKbd from '@nuxt/ui/components/Kbd.vue';
+import AppKbd from '~/components/shared/AppKbd';
 import {
   computed,
   nextTick,
@@ -202,7 +202,7 @@ export interface AppComboboxItem {
   description?: string;
   /** A Lucide class, e.g. `i-lucide-copy`, or a component to draw. */
   icon?: string | Component;
-  /** Shortcut keys to show after the label, as `UKbd` values. */
+  /** Shortcut keys to show after the label, as `AppKbd` values. */
   kbds?: string[];
   /** Choices to open as a page of their own, instead of running it. */
   children?: AppComboboxItem[];

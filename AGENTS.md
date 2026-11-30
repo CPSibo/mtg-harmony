@@ -146,6 +146,10 @@ There are no auto-imports. Import every component, composable and Vue API explic
 - Nuxt UI components come from `@nuxt/ui/components/<Name>.vue` and composables from `@nuxt/ui/composables`.
 - Buttons and icons are the app's own (#304): `AppButton` (`~/components/shared/AppButton.vue`) and `AppIcon`
   (`~/components/shared/AppIcon`, or a `<span class="i-lucide-…">`). Don't import `UButton` or `UIcon`.
+- Form controls are the app's own too (#309), in `~/components/shared/`: `AppInput`, `AppInputNumber`,
+  `AppSwitch`, `AppSlider`, `AppSelect` (a native `<select>`), `AppTabs`, `AppPagination` and `AppKbd`. Wrap a
+  setting in `AppFormField`, which labels and describes the control inside it. A multiple choice is an `AppMenu`
+  with `checked` items.
 - `ULink` is the exception to the import path: import it from `runtime/vue/overrides/none/Link.vue`. The
   `components/` copy is the Nuxt variant and breaks the build.
 - Nuxt UI's types declare a global `$fetch` that doesn't exist at runtime, so typecheck accepts it. ESLint rejects
