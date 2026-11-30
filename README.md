@@ -1,58 +1,84 @@
 # MTG Harmony
 
-Pull up this [helper app](https://mtg-harmony.com) on a phone, tablet, or other device at the game table and have everything you need to play "[Discord, Lord of Disharmony](https://scryfall.com/card/sld/798/discord-lord-of-disharmony)", without stopping to draw tons of tokens.
+Digital play area for [[Discord, Lord of Disharmony](https://scryfall.com/card/sld/798/discord-lord-of-disharmony)] Commander decks.
 
-Live: [mtg-harmony.com](https://mtg-harmony.com)
+Main: [mtg-harmony.com](https://mtg-harmony.com)
 
-On an iPhone or iPad, open it in Safari and choose Share → **Add to Home Screen**. Opened from the home screen, it runs full screen, and swiping from the screen edge can't navigate away mid-game. Chrome on Android offers to install it too.
+Dev: [dev.mtg-harmony.com](https://dev.mtg-harmony.com)
+
+## ℹ️ Usage
+
+**It's highly recommended to use a tablet or convertible laptop for this site.**
+
+In our playtesting, it's best to have ~12"+ touch screen that can lie flat on your normal playmat. Play your normal paper cards around the device or add each one to the digital play area manually.
+
+While this site works on phones, the experience will be subpar due to how small the play area will be. However, the On-Deck feature may still be superior to the normal Scryfall page, if you still want to draw your tokens manually.
+
+The site also works great on desktop, with full mouse & keyboard support. You can use this site as a full digital play area for streaming. You'll need your own screen capture + streaming solutions. Discord (the chat app) works well, as would OBS + Spelltable or Convoke.
 
 ## Features
 
-### On-deck
+### 🎴 Fetching a random card
 
-Open the On-deck panel and fetch a random non-land paper card from Scryfall with one tap or click. Cast it to the board, or clear it and fetch the next one. Previous and next step back and forth through every card fetched this session.
+<img src="https://github.com/user-attachments/assets/5dcb89de-273d-4e2e-b5d4-590b79a155c8" alt="Opening On-deck, stepping through four cards with Next card, and dragging Mystic Snake onto the board">
 
-### The board
+Dedicated "On-Deck" feature that lets you instantly get a random Discord card:
 
-Every card you cast lands on a large board you can pan and zoom: drag and scroll with a mouse, or drag and pinch on a touchscreen. Drag a card to move it, and it snaps to a grid.
+- Several cards are pre-fetched in the background so your next random card is instantly available.
+  - The next card image is pre-loaded as well, so you aren't waiting for it to download, even on slow mobile connections.
+  - All pre-fetching/pre-loading features can be toggled off to save data, if you prefer.
+- Full history is kept, so you can easily go back to previous cards Discord pulled for you.
+- Cast to the digital board or straight to the graveyard.
 
-### Card actions
+### 🕹️ Interactive digital board
 
-Each card on the board has quick buttons for tapping and removing it. Open a card's details (the **…** button, or double-click it) to:
+<img src="https://github.com/user-attachments/assets/fe84d4a4-639f-4b0e-9979-95e62b8395d4" width="600" alt="Attaching Blackblade Reforged to a Bear token, tapping the Bear, and removing Llanowar Elves">
 
-- Tap or untap it.
-- Add counters and keywords (+1/+1, loyalty, flying, haste, and more).
-- Show a big number on the card, for anything you need to count.
-- Attach it to another card, such as an Aura or Equipment, or detach it again. **Detach all** splits a card from everything attached to it.
-- Open it on Scryfall.
+Card interactivity:
 
-The untap button in the top corner untaps everything at once.
+- View details (big card image, current oracle text)
+- Tap/untap
+- Add counters (+1/+1, keywords, statuses)
+- Copy cards or whole stacks
+- Add equipment and auras
+- Exile cards under
+- Flip upside down
+- Double-sided cards
+- Unlock rooms
+- Meld
+- Prepared spells
+- Horizontal cards (eg. battles)
+- Flip cards (rotate 180deg)
+- Swap card art
 
-### Add card
+Board interactivity:
 
-Search Scryfall for a specific card and put it on the board, for example to mirror a physical card.
+- Add cards manually, including tokens and lands
+- Copy card, card + counters, or card + counters + attachments + unders
+- Select multiple cards at once to move, copy, delete, change counters, etc
+- Auto-arrange cards (creature > other > land, grid, or row)
+- Optional grid snapping
 
-### Command palette
+### 📜 Full history log
 
-Press <kbd>/</kbd> or the search button at the top for a list of commands and their keyboard shortcuts, such as <kbd>B</kbd> <kbd>A</kbd> for Add card.
+In case you want to know all the fun, wacky cards Discord pulled for you, the app tracks which cards you saw, which you cast, and all the things you did with them.
 
-### Persistent sessions
+Export the log in multiple formats with only the events you care about.
 
-The board and the On-deck history are saved on your device and come back when you reopen the page, so an accidental refresh or closed tab loses nothing. The menu can clear the board, clear the whole session, or reset all app data.
+### ✨ Customization
 
-### Settings
+- Simple or artistic backgrounds
+- Fun card animations and FX
+- Data saver mode
+- Grid snapping and size
+- Input smoothing
+- Auto or manual card arrangement
 
-Choose how many cards to fetch ahead, whether to preload the next card's image, and the board's grid size.
-
-## AI Disclosure
-
-I designed MTG Harmony and wrote its first version by hand. Since then, AI coding agents (Claude Code) have written much of the code under my direction. I decide what gets built and review and merge every change.
-
-## Development
+## 🖥️ Development
 
 The app is a static Vue 3 + Vite site. [docs/architecture.md](docs/architecture.md) explains how it fits together, and [AGENTS.md](AGENTS.md) has the contributor workflow.
 
-Use the Node version in `.node-version` (26). [fnm](https://github.com/Schniz/fnm) picks it up automatically.
+Use the Node version in `.node-version`. [fnm](https://github.com/Schniz/fnm) picks it up automatically.
 
 ```bash
 npm ci                # Install dependencies
@@ -80,12 +106,25 @@ npm run build         # Static site in dist/
 npm run preview       # Serve dist/ locally
 ```
 
-Cloudflare Pages builds and deploys from git: `main` to [mtg-harmony.com](https://mtg-harmony.com) and `dev` to [dev.mtg-harmony.com](https://dev.mtg-harmony.com).
-
-## Credits
+## Acknowledgements
 
 - [Scryfall API](https://scryfall.com/docs/api)
 - [Mana font](https://mana.andrewgioia.com)
 - [Lucide](https://lucide.dev) icons
+- [Public Sans](https://public-sans.digital.gov) font
 
 MTG Harmony is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
+
+## 🤖 AI Disclosure
+
+I'm a professional web developer with nearly two decades of industry experience.
+
+I designed MTG Harmony and wrote its first two versions by hand.
+
+The first version was a simple prototype where cards lived in a grid. It didn't have any support for equipment or DFC, but it proved that digital tokens were useful.
+
+The second version was the drag+pan style play area we have now. It trialed features like equipment and touch controls. It was a big improvement but had some architectural difficulties as the scope grew. Broad touch device support proved especially troublesome.
+
+This modern version is mostly the skeleton of the second, hand-written version. The design and principles are all human driven. AI agents have written much of the code to flesh out the increased scope over version 2.
+
+The app has a full test suite (red-green development), strict SDLC, fleshed out linting/type checking, and routinely undergoes security, performance, correctness, and accessibility reviews.
