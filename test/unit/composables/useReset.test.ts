@@ -7,7 +7,7 @@ import { useSettingsStore } from '~/stores/settings';
 import { makeScryfallCard } from '../fixtures/cards';
 
 const toastAdd = vi.fn();
-vi.mock('@nuxt/ui/composables', () => ({
+vi.mock('~/composables/useToast', () => ({
   useToast: () => ({ add: toastAdd }),
 }));
 

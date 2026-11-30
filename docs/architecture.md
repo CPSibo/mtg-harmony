@@ -87,8 +87,10 @@ The flow:
 1. A feature builds its widget from its store (`createAddCardWidget(store)`).
 2. A small component (`AddCardWidgetComponent.vue`) registers it with `useWidgetRegistry()` on mount and
    unregisters it on unmount.
-3. `register()` binds each command's `kbds` with Nuxt UI's `defineShortcuts`. Chords use a dash: `b-a` means "b,
-   then a".
+3. `register()` binds each command's `kbds` with `useShortcuts` (`composables/useShortcuts.ts`, #308), in Nuxt UI's
+   `defineShortcuts` syntax. Chords use a dash: `b-a` means "b, then a" within 800 ms. Modifiers use an underscore:
+   `meta_shift_z` (`meta` is Ctrl off a Mac). Space is `space`. Keys typed into a text field or editable text are
+   ignored. It returns the function that unregisters them.
 4. The registry's `paletteGroups` turns every widget into a group of `AppCombobox` items. The palette
    (`features/palette/components/FloatingBar.vue`) opens with `/` or the search button at the top of the screen.
 
@@ -717,8 +719,8 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   app has no browser navigation.
 - **Installed, the page runs under the notch** (`viewport-fit=cover`, status bar `black-translucent`). Anything
   fixed to a screen edge adds `env(safe-area-inset-*)` to its offset, as the corner buttons do.
-- **The mount element keeps `class="isolate"`** (`index.html`). Nuxt UI's menus and toasts, and the non-modal
-  dialogs, teleport to the body and rely on it for stacking.
+- **The mount element keeps `class="isolate"`** (`index.html`). The toasts and the non-modal dialogs teleport to the
+  body and rely on it for stacking.
 - **`<html>` keeps `class="dark"`** (`index.html`), and Nuxt UI's `colorMode` is off (`vite.config.ts`): the app is
   dark only (#303). `main.css` sets Nuxt UI's colors to their dark values itself; the class is for the `dark:`
   classes inside Nuxt UI's components. Don't write `dark:` variants in `app/`.
@@ -736,6 +738,13 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
 - **Inside a modal dialog, portals go into it.** It provides Nuxt UI's `portalTargetInjectionKey`, so selects
   and tooltips in it render inside the dialog, not behind it. The toaster's portal follows the modal dialog
   opened last (`topModalLayer` in `dialogLayers.ts`), so toasts stay visible and clickable over it.
+- **Toasts are `AppToaster`** (#308), on a module-level store: `useToast().add({...})` takes Nuxt UI's options
+  (`title`, `description`, `icon`, `color`, `duration`, `close`, `actions`). Adding one under an id already showing
+  replaces it, pulses it and restarts its time. The newest five show, at the bottom right. They wait while
+  hovered, focused or in a background window; Escape closes the focused one; an action closes its toast. The
+  list is a polite live region, and an error toast is an `alert`, so screen readers read each as it comes. There is no swipe to dismiss
+  and no F8 hotkey. The motion is in `toast.css`, on a `TransitionGroup`; UApp's own toaster is off
+  (`:toaster="null"`).
 - **Menus are `AppMenu`, on the Popover API** (#306): `popover="auto"` gives the top layer, above an open modal, and
   light dismiss. It follows the ARIA menu pattern (arrow keys, Home and End, typeahead, Escape, focus back to the
   trigger) and keeps its keys from the app's shortcuts. It opens from the element in its slot, or with `open()` at

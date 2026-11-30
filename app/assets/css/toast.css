@@ -1,0 +1,63 @@
+/*
+ * AppToaster's motion (#308): Nuxt UI's toasts, on a TransitionGroup. A toast
+ * slides up into place, the others move over, and a closing one slides back
+ * down out of the way.
+ */
+@layer components {
+  .toast-enter-active {
+    animation: toast-in 200ms var(--ease-out);
+  }
+  .toast-leave-active {
+    /* Out of the flow, where it was, so the others can move. */
+    position: absolute;
+    inset-inline: 0;
+    animation: toast-out 200ms var(--ease-out) forwards;
+  }
+  .toast-move {
+    transition: transform 200ms var(--ease-out);
+  }
+
+  /* Bumped: the same toast again (Nuxt UI's keyframes). */
+  [data-toast][data-pulsing='odd'] {
+    animation: toast-pulse-a 200ms var(--ease-out);
+  }
+  [data-toast][data-pulsing='even'] {
+    animation: toast-pulse-b 200ms var(--ease-out);
+  }
+
+  .toast-progress {
+    animation-name: toast-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-enter-active,
+    .toast-leave-active,
+    [data-toast][data-pulsing] {
+      animation: none;
+    }
+    .toast-move {
+      transition: none;
+    }
+  }
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes toast-progress {
+  to {
+    transform: translateX(-100%);
+  }
+}

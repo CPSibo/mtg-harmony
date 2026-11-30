@@ -8,8 +8,7 @@ import { makeCard } from '../../fixtures/cards';
 import { mountInApp, unmountAll } from '../../fixtures/mount';
 
 const toasts: { id?: string; title?: string }[] = [];
-vi.mock('@nuxt/ui/composables', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@nuxt/ui/composables')>()),
+vi.mock('~/composables/useToast', () => ({
   useToast: () => ({
     add: (toast: (typeof toasts)[number]) => toasts.push(toast),
   }),

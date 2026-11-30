@@ -180,7 +180,7 @@ import AppDialog from '~/components/shared/AppDialog.vue';
 import USelectMenu from '@nuxt/ui/components/SelectMenu.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import ExportLogModal from './ExportLogModal.vue';

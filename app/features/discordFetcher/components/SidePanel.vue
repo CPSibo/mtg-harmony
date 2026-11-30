@@ -269,7 +269,7 @@ import DiscordFetcherCastHalfModal from '~/features/discordFetcher/components/Ca
 import SharedCastDragGhost from '~/components/shared/CastDragGhost.vue';
 import SharedPlaceholder from '~/components/shared/Placeholder.vue';
 import { useSettingsStore } from '~/stores/settings';
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { storeToRefs } from 'pinia';
 import { useOnline, type Position } from '@vueuse/core';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';

@@ -15,8 +15,7 @@ type Toast = {
   actions?: { label?: string; onClick?: () => void }[];
 };
 const toasts: Toast[] = [];
-vi.mock('@nuxt/ui/composables', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@nuxt/ui/composables')>()),
+vi.mock('~/composables/useToast', () => ({
   useToast: () => ({ add: (toast: Toast) => toasts.push(toast) }),
 }));
 

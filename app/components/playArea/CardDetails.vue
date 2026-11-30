@@ -391,7 +391,7 @@ import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import USeparator from '@nuxt/ui/components/Separator.vue';
-import { useToast } from '@nuxt/ui/composables';
+import { useToast } from '~/composables/useToast';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import { fetchCardById } from '~/composables/useScryfall';
 import { meldResult } from '~/features/battlefield/meld';

@@ -6,8 +6,7 @@ import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 import { buttonNamed, mountInApp, unmountAll } from '../../fixtures/mount';
 
 const toasts: { title?: string; color?: string }[] = [];
-vi.mock('@nuxt/ui/composables', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@nuxt/ui/composables')>()),
+vi.mock('~/composables/useToast', () => ({
   useToast: () => ({
     add: (toast: (typeof toasts)[number]) => toasts.push(toast),
   }),
