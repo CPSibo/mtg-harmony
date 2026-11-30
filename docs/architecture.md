@@ -298,7 +298,9 @@ The themed background (#246, on by default) replaces the grid lines in the same 
   symbols use the gradient as a stroke too); none draws its own outer circle, since the lattice rings each one. The
   shapes are computed from paths (`geometry.ts`), woven or brushed where the style needs it, and each emblem is kept
   once drawn. The mana symbols are read from `mana-font/svg/*.svg` at build time and scaled into their path data,
-  so the gradient, set in tile units, still lines up. The style picker previews each style with `emblemPreview`. With 3 or more colors, `shuffleLayout` lays them over an
+  so the gradient, set in tile units, still lines up. Each style's module loads on demand (#325): the background
+  build calls `loadEmblemStyles([style])` before drawing, and `emblemBody` throws for a style not loaded yet. The
+  style picker loads them all as it opens and previews each style with `emblemPreview`. With 3 or more colors, `shuffleLayout` lays them over an
   8 × 8-cell block so no neighbors match, from a fixed seed; 2 make a checkerboard. The SVG is rendered into a
   PNG (`rasterUrl`) and that's what's set: panning moves the background every frame, and a browser may draw a large
   SVG with clips and masks from scratch each time, where a bitmap is only a texture. It's rasterized through

@@ -6,9 +6,9 @@ import { useBattlefieldStore } from '~/features/battlefield';
 const DRAG_THRESHOLD = 6;
 
 /** A card's width on the board, in board px (BoardCard at the stack's scale). */
-export const BOARD_CARD_WIDTH = 172;
+const BOARD_CARD_WIDTH = 172;
 
-export interface DragToCastOptions {
+interface DragToCastOptions {
   /** Called with the board point the card was dropped on. */
   onDrop: (at: Position) => void;
 }

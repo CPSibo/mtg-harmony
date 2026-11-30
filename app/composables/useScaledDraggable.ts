@@ -9,7 +9,7 @@ import {
 } from 'vue';
 import { createFollower } from './pointerSmoothing';
 
-export interface UseBoardDraggableOptions {
+interface UseBoardDraggableOptions {
   initialValue?: Position;
   /** The board's zoom; pointer movement is divided by it. */
   scale?: MaybeRefOrGetter<number>;

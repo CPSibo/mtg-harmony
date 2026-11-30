@@ -5,7 +5,7 @@ export interface ScryfallImageUris {
   small?: string;
 }
 
-export type ImageStatus = 'missing' | 'placeholder' | 'lowres' | 'highres_scan';
+type ImageStatus = 'missing' | 'placeholder' | 'lowres' | 'highres_scan';
 
 /** One face of a multi-face card, as Scryfall sends it. */
 export interface ScryfallCardFace {

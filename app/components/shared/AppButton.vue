@@ -48,7 +48,7 @@ export type ButtonColor =
   | 'error'
   | 'neutral';
 export type ButtonVariant = 'solid' | 'outline' | 'soft' | 'subtle' | 'ghost';
-export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 const props = withDefaults(
   defineProps<{

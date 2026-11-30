@@ -1,5 +1,5 @@
 /** One part of a mana cost or rules text: a mana-font symbol, or text. */
-export type ManaPart = { symbol: string; label: string } | { text: string };
+type ManaPart = { symbol: string; label: string } | { text: string };
 
 /** Scryfall symbols whose mana-font class isn't just the letters. */
 const SYMBOL_NAMES: Record<string, string> = { t: 'tap', q: 'untap' };

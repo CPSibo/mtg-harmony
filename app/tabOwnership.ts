@@ -16,7 +16,7 @@ const TAKE_OVER = 'take-over';
 const TAKEOVER_TIMEOUT_MS = 2000;
 
 /** The part of `navigator.locks` used here. */
-export interface TabLocks {
+interface TabLocks {
   request<T>(
     name: string,
     options: LockOptions,
@@ -29,7 +29,7 @@ export interface TabChannel {
   onmessage: ((event: MessageEvent) => void) | null;
 }
 
-export interface ClaimSavesOptions {
+interface ClaimSavesOptions {
   /** `navigator.locks`; undefined where the browser has none (or off HTTPS). */
   locks: TabLocks | undefined;
   channel: TabChannel | undefined;

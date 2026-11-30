@@ -40,13 +40,21 @@
             />
           </span>
           <span class="grid w-full grid-cols-6 gap-2 sm:gap-3">
-            <img
+            <template
               v-for="preview in style.previews"
               :key="preview.key"
-              :src="preview.src"
-              alt=""
-              class="aspect-square w-full"
-            />
+            >
+              <img
+                v-if="preview.src"
+                :src="preview.src"
+                alt=""
+                class="aspect-square w-full"
+              />
+              <span
+                v-else
+                class="aspect-square w-full"
+              />
+            </template>
           </span>
         </button>
       </div>
@@ -59,13 +67,14 @@ import AppButton from '~/components/shared/AppButton.vue';
 import AppIcon from '~/components/shared/AppIcon';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
   BOARD_COLORS,
   DARK_PALETTE,
   EMBLEM_STYLES,
   emblemPreview,
   emblemStyleName,
+  loadEmblemStyles,
   svgDataUri,
   type EmblemStyle,
 } from '~/features/boardBackground';
@@ -80,7 +89,17 @@ const smallScreen = useSmallScreen();
 const settings = useSettingsStore();
 const open = ref(false);
 
-// Drawn only while the list is open.
+// The board loads only the style it shows (#325); the list previews them
+// all, so it loads the rest as it opens.
+const loaded = ref(false);
+watch(open, async (isOpen) => {
+  if (!isOpen || loaded.value) return;
+  await loadEmblemStyles();
+  loaded.value = true;
+});
+
+// Drawn only while the list is open. The previews keep their place, blank,
+// until their styles have loaded.
 const rows = computed(() => {
   if (!open.value) return [];
   return EMBLEM_STYLES.map(({ id, name }) => ({
@@ -88,7 +107,9 @@ const rows = computed(() => {
     name,
     previews: BOARD_COLORS.map((key) => ({
       key,
-      src: svgDataUri(emblemPreview(id, key, DARK_PALETTE)),
+      src: loaded.value
+        ? svgDataUri(emblemPreview(id, key, DARK_PALETTE))
+        : null,
     })),
   }));
 });

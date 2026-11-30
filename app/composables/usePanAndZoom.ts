@@ -7,7 +7,7 @@ import type { ElementSize, Position } from '@vueuse/core';
 interface Rect extends Position, ElementSize {}
 import { createFollower } from './pointerSmoothing';
 
-export interface PanAndZoomSettings {
+interface PanAndZoomSettings {
   size: ElementSize;
   onEnd?: (position: Position) => void;
   disabled?: MaybeRefOrGetter<boolean>;

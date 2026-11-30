@@ -16,7 +16,7 @@ export const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 export const MIN_CHECK_GAP_MS = 60 * 1000;
 
 /** This build, as Vite's `define` set it. */
-export const THIS_BUILD: Build = {
+const THIS_BUILD: Build = {
   version: __APP_VERSION__,
   commit: __APP_COMMIT__,
 };

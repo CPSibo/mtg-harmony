@@ -7,7 +7,7 @@ import { useSettingsStore } from '~/stores/settings';
  * setting is on but the lock isn't held, because the page is hidden or the
  * browser refused it.
  */
-export type WakeLockStatus = 'unsupported' | 'off' | 'held' | 'waiting';
+type WakeLockStatus = 'unsupported' | 'off' | 'held' | 'waiting';
 
 // One app-wide lock, so a module-level ref; Settings only reads it.
 export const wakeLockStatus = ref<WakeLockStatus>('off');

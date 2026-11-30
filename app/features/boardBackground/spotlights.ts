@@ -4,12 +4,12 @@ import { mod } from './shuffle';
 /** Spotlight spacing, in board px. */
 export const SPOTLIGHT_SPACING = 900;
 /** Spotlight radius, relative to the spacing. */
-export const SPOTLIGHT_RADIUS = 1.35;
+const SPOTLIGHT_RADIUS = 1.35;
 /** Rows are this much of the spacing apart, offset by half a step. */
 const ROW = 0.87;
 
 /** The spotlight colors and their strength at their centers. */
-export interface SpotlightPalette {
+interface SpotlightPalette {
   colors: Readonly<Record<BoardColor, string>>;
   strength: number;
 }
@@ -28,7 +28,7 @@ export const DARK_SPOTLIGHTS: SpotlightPalette = Object.freeze({
 });
 
 /** Board px per pixel of the spotlight bitmap. They're soft enough to scale up. */
-export const SPOTLIGHT_PIXEL = 16;
+const SPOTLIGHT_PIXEL = 16;
 
 /**
  * One block of spotlights as straight (not premultiplied) RGBA pixels, row by

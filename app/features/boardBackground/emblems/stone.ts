@@ -112,9 +112,7 @@ const ticks = (n: number, r0: number, r1: number, w: number, off = 0) =>
  * Carved stone (#250): bold wedge cuts like chisel strokes, one wall of each
  * groove lit and the other in shadow, with sunk pits shaded by facet.
  */
-export const STONE: Readonly<
-  Record<MotifKey, (jitter: () => number) => string>
-> = {
+const STONE: Readonly<Record<MotifKey, (jitter: () => number) => string>> = {
   /** A sun: an octagon cut round a diamond, long and short wedge rays. */
   W(jitter) {
     let o =
