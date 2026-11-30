@@ -1,5 +1,13 @@
 /** The tour's steps, in order (#110). */
-export type TourStepId = 'onDeck' | 'board' | 'card' | 'menu';
+export type TourStepId =
+  | 'onDeckButton'
+  | 'cast'
+  | 'board'
+  | 'cardButtons'
+  | 'details'
+  | 'attach'
+  | 'menuButton'
+  | 'menu';
 
 export interface TourStep {
   id: TourStepId;
@@ -9,25 +17,39 @@ export interface TourStep {
 
 export const TOUR_STEPS: readonly TourStep[] = [
   {
-    id: 'onDeck',
-    text: () => 'On-deck fetches random cards. Cast them to the board.',
+    id: 'onDeckButton',
+    text: () => 'Open On-deck to see your next card.',
+  },
+  {
+    id: 'cast',
+    text: () => 'Cast it to the board, or drag it there.',
   },
   {
     id: 'board',
     text: (touch) =>
       touch
-        ? 'Drag to pan, pinch to zoom. Drag cards to move them.'
-        : 'Drag to pan, scroll to zoom. Drag cards to move them.',
+        ? 'Try it: drag to pan, pinch to zoom.'
+        : 'Try it: drag to pan, scroll to zoom.',
   },
   {
-    id: 'card',
+    id: 'cardButtons',
+    text: () => "A card's buttons: tap, details, copy and remove.",
+  },
+  {
+    id: 'details',
+    text: () => 'Counters, keywords, attaching and more.',
+  },
+  {
+    id: 'attach',
     text: (touch) =>
-      touch
-        ? "Use a card's buttons, or double-tap it for more."
-        : 'Hover a card for its buttons, or double-click it for more.',
+      `${touch ? 'Tap' : 'Click'} the card to attach to. Or drag one card onto another.`,
+  },
+  {
+    id: 'menuButton',
+    text: () => 'Use the app menu for settings and more.',
   },
   {
     id: 'menu',
-    text: () => 'Settings, a new game, and this tour live here.',
+    text: () => 'Restart the tour from here.',
   },
 ];

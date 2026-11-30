@@ -3,6 +3,7 @@ import AppDialog from '~/components/shared/AppDialog.vue';
 import AppMenu from '~/components/shared/AppMenu.vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import BoardCardStackActions from '~/components/playArea/BoardCardStackActions.vue';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { putOnBoard } from '../../fixtures/board';
 import { makeCard } from '../../fixtures/cards';
@@ -90,5 +91,34 @@ describe('a stack’s action buttons', () => {
 
     for (const label of ['Tap', 'Card details', 'Copy', 'Remove card'])
       expect(buttonLabeled(label).disabled).toBe(true);
+  });
+});
+
+describe('forced hover for the tour (#110)', () => {
+  afterEach(() => {
+    unmountAll();
+    forcedHover.value = null;
+  });
+
+  it('shows the buttons while the tour points at the card', async () => {
+    const { stack } = await mountActions();
+    const actions = document.querySelector('.stack-actions')!;
+    expect(actions.hasAttribute('data-forced-hover')).toBe(false);
+
+    forcedHover.value = stack.primary.id;
+    await flushPromises();
+    expect(actions.hasAttribute('data-forced-hover')).toBe(true);
+  });
+
+  it('leaves them hidden while attaching, when the card is the target', async () => {
+    const { stack, board } = await mountActions();
+    board.startAttaching(
+      putOnBoard(board, makeCard({ name: 'Llanowar Elves' })).primary,
+    );
+    forcedHover.value = stack.primary.id;
+    await flushPromises();
+
+    const actions = document.querySelector('.stack-actions')!;
+    expect(actions.hasAttribute('data-forced-hover')).toBe(false);
   });
 });

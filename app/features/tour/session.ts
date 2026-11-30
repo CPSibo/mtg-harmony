@@ -1,18 +1,65 @@
 import { computed, ref, shallowRef } from 'vue';
 import { appMenu } from '~/components/layout/appMenu';
+import { boardHandle, type BoardView } from '~/components/playArea/boardHandle';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { useToast } from '~/composables/useToast';
 import { createBoardCard, useBattlefieldStore } from '~/features/battlefield';
 import { onDeckOpen, useDiscordFetcherStore } from '~/features/discordFetcher';
 import { useWidgetRegistry } from '~/features/widgets';
 import type { BoardCard } from '~/types/PlayArea';
-import { fetchDemoCard } from './demo';
+import type { ScryfallCard } from '~/types/Scryfall';
+import { fetchDemoCards } from './demo';
+import { gestureBetween } from './gestures';
 import { TOUR_STEPS, type TourStepId } from './steps';
 import { useTourStore } from './store';
 
+/** How the app looks at one step: each step's state, whole (#110). */
+interface World {
+  /** The student waits in On-deck. */
+  demo: boolean;
+  panel: boolean;
+  student: boolean;
+  sword: 'off' | 'alone' | 'attached';
+  details: boolean;
+  attaching: boolean;
+  /** The card whose hover state shows. */
+  hover: 'sword' | 'student' | null;
+  menu: boolean;
+}
+
+const OFF: World = {
+  demo: false,
+  panel: false,
+  student: false,
+  sword: 'off',
+  details: false,
+  attaching: false,
+  hover: null,
+  menu: false,
+};
+
+const WORLDS: Record<TourStepId, World> = {
+  onDeckButton: { ...OFF, demo: true },
+  cast: { ...OFF, demo: true, panel: true },
+  board: { ...OFF, student: true },
+  cardButtons: { ...OFF, student: true, sword: 'alone', hover: 'sword' },
+  details: { ...OFF, student: true, sword: 'alone', details: true },
+  attach: {
+    ...OFF,
+    student: true,
+    sword: 'alone',
+    attaching: true,
+    hover: 'student',
+  },
+  menuButton: { ...OFF, student: true, sword: 'attached' },
+  menu: { ...OFF, student: true, sword: 'attached', menu: true },
+};
+
 /**
- * Runs the tour (#110): shows a demo card in On-deck, casts it to the board,
- * points at it, then at the menu. It leaves no trace: the demo card is
- * never logged, saved or undoable, and On-deck goes back to what it showed.
+ * Runs the tour (#110). Each step sets the app up as its `World` says, from
+ * wherever the last one left it, so Back and Skip work from any step. It
+ * leaves no trace: the demo cards are never logged, saved or undoable,
+ * On-deck goes back to what it showed, and the view slides back.
  */
 export function useTourSession() {
   const tour = useTourStore();
@@ -26,52 +73,64 @@ export function useTourSession() {
   const step = computed<TourStepId | null>(
     () => TOUR_STEPS[index.value]?.id ?? null,
   );
-  /** The demo card's stack, while it's on the board. */
-  const demoStackId = shallowRef<string | null>(null);
+  /** The demo cards' IDs while they're on the board, for pointing at them. */
+  const studentId = shallowRef<string | null>(null);
+  const swordId = shallowRef<string | null>(null);
 
-  let demo: BoardCard | null = null;
+  let student: BoardCard | null = null;
+  let sword: ScryfallCard | null = null;
+  /** Where the sword was cast, to put it back there when it comes off. */
+  let swordAt: { x: number; y: number } | null = null;
   let onDeckWasOpen = false;
+  let startView: BoardView | null = null;
+  /** Every stack the tour kept out of the save, to let go of at the end. */
+  const unsaved = new Set<string>();
 
   /**
-   * Fetches the demo card and opens the first step. Without the card, it
-   * says so and stops, not counted as seen.
+   * Fetches the demo cards and opens the first step. Without them, it says
+   * so and stops, not counted as seen.
    */
   async function start(): Promise<boolean> {
     try {
-      demo = createBoardCard(await fetchDemoCard());
+      const cards = await fetchDemoCards();
+      student = createBoardCard(cards.student);
+      sword = cards.sword;
     } catch {
       toast.add({
         title: 'Could not start the tour',
-        description: "Couldn't fetch its demo card from Scryfall.",
+        description: "Couldn't fetch its demo cards from Scryfall.",
         color: 'error',
       });
       tour.stop();
       return false;
     }
     onDeckWasOpen = onDeckOpen.value;
+    startView = boardHandle.value?.view() ?? null;
     index.value = 0;
-    enter('onDeck');
+    apply(WORLDS.onDeckButton);
     return true;
   }
 
-  function enter(id: TourStepId) {
-    if (id === 'onDeck') {
-      fetcher.showDemo(demo!);
-      onDeckOpen.value = true;
-    } else if (id === 'menu') appMenu.value?.open();
-  }
+  const findCard = (id: string | null) =>
+    id
+      ? board.stacks
+          .flatMap((s) => [s.primary, ...s.attachments])
+          .find((c) => c.id === id)
+      : undefined;
+  const stackOf = (id: string | null) =>
+    board.stacks.find((s) => s.primary.id === id);
 
-  /** Undoes what `enter` did, going back or ending. */
-  function leave(id: TourStepId) {
-    if (id === 'onDeck') fetcher.endDemo();
-    else if (id === 'menu') appMenu.value?.close();
+  function keepOutOfSave(stackId: string) {
+    unsaved.add(stackId);
+    board.setSaved(stackId, false);
   }
 
   /**
-   * Casts the demo card as On-deck's Cast does, flight and all, when the
+   * Casts the student as On-deck's Cast does, flight and all, when the
    * panel is up to run it; then On-deck shows what it did before.
    */
-  function castDemo() {
+  function castStudent() {
+    if (!fetcher.demoShown()) fetcher.showDemo(student!);
     const before = new Set(board.stacks.map((s) => s.id));
     const command = registry.allCommands.find((c) => c.id === 'onDeck.cast');
     board.offTheRecord(() =>
@@ -79,49 +138,107 @@ export function useTourSession() {
     );
     const stack = board.stacks.find((s) => !before.has(s.id));
     if (!stack) return;
-    demoStackId.value = stack.id;
-    board.setSaved(stack.id, false);
+    studentId.value = stack.primary.id;
+    keepOutOfSave(stack.id);
   }
 
-  function removeDemo() {
-    const id = demoStackId.value;
-    if (!id) return;
-    demoStackId.value = null;
-    const stack = board.stacks.find((s) => s.id === id);
-    if (stack) board.offTheRecord(() => board.removeCard(stack.primary));
-    board.setSaved(id, true);
+  function removeCard(id: string | null) {
+    const card = findCard(id);
+    if (card) board.offTheRecord(() => board.removeCard(card));
+  }
+
+  /** Casts the sword without a word, as if it were already in play. */
+  function castSword() {
+    const stack = board.offTheRecord(() => board.castCard(sword!, 'cast'));
+    swordId.value = stack.primary.id;
+    swordAt = { ...stack.position };
+    keepOutOfSave(stack.id);
+  }
+
+  function swordState(): World['sword'] {
+    const card = findCard(swordId.value);
+    if (!card) return 'off';
+    return card.stack?.primary === card ? 'alone' : 'attached';
+  }
+
+  function setSword(want: World['sword']) {
+    let now = swordState();
+    if (now === want) return;
+    if (want === 'off') {
+      removeCard(swordId.value);
+      swordId.value = null;
+      return;
+    }
+    if (now === 'off') {
+      castSword();
+      now = 'alone';
+    }
+    if (want === 'attached' && now === 'alone') {
+      const card = findCard(swordId.value)!;
+      const target = stackOf(studentId.value)!;
+      board.startAttaching(card);
+      board.offTheRecord(() => board.finishAttaching(target));
+    } else if (want === 'alone' && now === 'attached') {
+      board.offTheRecord(() => board.detach(findCard(swordId.value)!));
+      const stack = stackOf(swordId.value)!;
+      if (swordAt) board.setStackPosition(stack, { ...swordAt });
+      keepOutOfSave(stack.id);
+    }
+  }
+
+  function apply(w: World) {
+    appMenu.value?.close();
+    boardHandle.value?.closeDetails();
+    board.cancelAttaching();
+    forcedHover.value = null;
+
+    // The student first on, last off: the sword goes on it.
+    if (w.student && !findCard(studentId.value)) castStudent();
+    setSword(w.sword);
+    if (!w.student && studentId.value) {
+      removeCard(studentId.value);
+      studentId.value = null;
+    }
+
+    if (w.demo && !fetcher.demoShown()) fetcher.showDemo(student!);
+    else if (!w.demo) fetcher.endDemo();
+    onDeckOpen.value = w.panel;
+
+    const swordCard = findCard(swordId.value);
+    if (w.attaching && swordCard) board.startAttaching(swordCard);
+    if (w.details && swordCard) boardHandle.value?.showDetails(swordCard);
+    if (w.hover)
+      forcedHover.value =
+        (w.hover === 'sword' ? swordId.value : studentId.value) ?? null;
+    if (w.menu) appMenu.value?.open();
   }
 
   function next() {
-    const from = step.value;
-    if (!from) return;
+    if (!step.value) return;
     if (index.value === TOUR_STEPS.length - 1) return finish();
-    // The demo card leaves On-deck by being cast: its own way back.
-    if (from === 'onDeck') castDemo();
-    else leave(from);
     index.value++;
-    enter(step.value!);
+    apply(WORLDS[step.value!]);
   }
 
   function back() {
-    const from = step.value;
-    if (!from || index.value === 0) return;
-    leave(from);
+    if (!step.value || index.value === 0) return;
     index.value--;
-    if (step.value === 'onDeck') removeDemo();
-    enter(step.value!);
+    apply(WORLDS[step.value!]);
   }
 
   /** Ends the tour, finished or skipped, and puts everything back. */
   function finish() {
-    const from = step.value;
-    if (from) leave(from);
+    if (index.value < 0) return;
     index.value = -1;
-    removeDemo();
-    fetcher.endDemo();
+    apply(OFF);
     onDeckOpen.value = onDeckWasOpen;
+    for (const id of unsaved) board.setSaved(id, true);
+    unsaved.clear();
+    const handle = boardHandle.value;
+    if (handle && startView && gestureBetween(startView, handle.view()))
+      handle.glideTo(startView);
     tour.markSeen();
   }
 
-  return { index, step, demoStackId, start, next, back, finish };
+  return { index, step, studentId, swordId, start, next, back, finish };
 }

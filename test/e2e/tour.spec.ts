@@ -1,19 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// #110: a first visit opens an intro offering a short tour. The tour casts a
-// demo card and takes it away again, leaving no trace.
+// #110: a first visit opens an intro offering a short tour. The tour casts
+// two demo cards, attaches one to the other, and takes them away again,
+// leaving no trace.
 
 // A first visit: nothing saved, not even the seen flag the config seeds.
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const DEMO = 'Jeskai Student';
+const SWORD = 'Excalibur, Sword of Eden';
 
-const card = (name: string, id: string) => ({
+const card = (
+  name: string,
+  id: string,
+  typeLine = 'Creature — Human Monk',
+) => ({
   object: 'card',
   id,
   name,
   layout: 'normal',
-  type_line: 'Creature — Human Monk',
+  type_line: typeLine,
   scryfall_uri: `https://scryfall.com/card/e2e/1/${id}`,
   image_status: 'highres_scan',
   image_uris: {
@@ -33,6 +39,10 @@ async function mockScryfall(page: Page) {
     const url = new URL(route.request().url());
     if (url.pathname === '/cards/ktk/14')
       return route.fulfill({ json: card(DEMO, 'demo') });
+    if (url.pathname === '/cards/acr/169')
+      return route.fulfill({
+        json: card(SWORD, 'sword', 'Legendary Artifact — Equipment'),
+      });
     if (url.pathname === '/cards/random') {
       random.push(url.href);
       return route.fulfill({ json: card('Random Card', 'random') });
@@ -49,6 +59,15 @@ const intro = (page: Page) =>
   page.getByRole('dialog', { name: 'Welcome to MTG Harmony' });
 const bubble = (page: Page) => page.getByRole('dialog', { name: 'Tour' });
 const boardCards = (page: Page) => page.locator('.board-card').getByRole('img');
+const stacks = (page: Page) => page.locator('[data-stack-id]');
+const next = (page: Page) =>
+  bubble(page).getByRole('button', { name: 'Next' }).click();
+
+/** Presses the middle of what the tour highlights, through the overlay. */
+async function pressThrough(page: Page, target: ReturnType<Page['locator']>) {
+  const box = (await target.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
 
 test('the intro opens on a first visit, and Skip keeps it closed', async ({
   page,
@@ -67,34 +86,68 @@ test('the intro opens on a first visit, and Skip keeps it closed', async ({
   await expect(intro(page)).toBeHidden();
 });
 
-test('the tour walks through On-deck, the board, the card and the menu, then cleans up', async ({
+test('the tour walks through On-deck, the board, a card, attaching and the menu, then cleans up', async ({
   page,
 }) => {
   const random = await mockScryfall(page);
   await page.goto('/');
   await intro(page).getByRole('button', { name: 'Take the tour' }).click();
 
+  // The On-deck button, highlighted: pressing it moves on, as Next does.
+  await expect(bubble(page)).toContainText('1 / 8');
+  await pressThrough(page, page.locator('[data-tour="on-deck-button"]'));
+
   // On-deck, showing the demo card.
-  await expect(bubble(page)).toContainText('On-deck');
-  await expect(bubble(page)).toContainText('1 / 4');
+  await expect(bubble(page)).toContainText('2 / 8');
   const panel = page.getByRole('dialog', { name: 'On-deck' });
   await expect(panel.getByRole('img', { name: DEMO })).toBeVisible();
 
-  // The board, with the demo card cast onto it.
-  await bubble(page).getByRole('button', { name: 'Next' }).click();
-  await expect(bubble(page)).toContainText('2 / 4');
+  // The board, with the demo card cast onto it: try panning and zooming.
+  await next(page);
+  await expect(bubble(page)).toContainText('3 / 8');
   await expect(boardCards(page)).toHaveCount(1);
   await expect(boardCards(page)).toHaveAccessibleName(DEMO);
+  const tried = bubble(page).getByRole('list', { name: 'Tried' });
+  await page.mouse.move(60, 200);
+  await page.mouse.down();
+  await page.mouse.move(160, 260, { steps: 5 });
+  await page.mouse.up();
+  await expect(
+    tried.getByRole('listitem').filter({ hasText: 'Pan' }),
+  ).toContainText('done');
+  await page.mouse.wheel(0, -200);
+  await expect(
+    tried.getByRole('listitem').filter({ hasText: 'Zoom' }),
+  ).toContainText('done');
 
-  // The card.
-  await bubble(page).getByRole('button', { name: 'Next' }).click();
-  await expect(bubble(page)).toContainText('3 / 4');
+  // A second card, its buttons showing.
+  await next(page);
+  await expect(bubble(page)).toContainText('4 / 8');
+  await expect(stacks(page)).toHaveCount(2);
+  const sword = page.locator('.board-card').getByRole('img', { name: SWORD });
+  await expect(sword).toBeVisible();
 
-  // The menu, open behind the tour.
-  await bubble(page).getByRole('button', { name: 'Next' }).click();
-  await expect(bubble(page)).toContainText('4 / 4');
+  // Its details, at Counters and Attach to...
+  await next(page);
+  await expect(bubble(page)).toContainText('5 / 8');
+  await expect(page.locator('[data-tour="attach-to"]')).toBeVisible();
+
+  // Attaching: the student is the card to press.
+  await next(page);
+  await expect(bubble(page)).toContainText('6 / 8');
+  await expect(page.locator('[data-tour="attach-to"]')).toBeHidden();
+  await expect(page.locator('.attach-overlay')).toBeVisible();
+
+  // Attached, and the menu button.
+  await next(page);
+  await expect(bubble(page)).toContainText('7 / 8');
+  await expect(stacks(page)).toHaveCount(1);
+  await expect(boardCards(page)).toHaveCount(2);
+
+  // The menu, open behind the tour, at Tour.
+  await next(page);
+  await expect(bubble(page)).toContainText('8 / 8');
   await expect(page.getByRole('menuitem', { name: 'Tour' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
 
   await bubble(page).getByRole('button', { name: 'Done' }).click();
   await expect(bubble(page)).toBeHidden();
@@ -122,8 +175,10 @@ test('Escape skips the tour, and the menu starts it again', async ({
   await mockScryfall(page);
   await page.goto('/');
   await intro(page).getByRole('button', { name: 'Take the tour' }).click();
-  await bubble(page).getByRole('button', { name: 'Next' }).click();
-  await expect(boardCards(page)).toHaveCount(1);
+  await next(page);
+  await next(page);
+  await next(page);
+  await expect(boardCards(page)).toHaveCount(2);
 
   await page.keyboard.press('Escape');
   await expect(bubble(page)).toBeHidden();
@@ -131,5 +186,5 @@ test('Escape skips the tour, and the menu starts it again', async ({
 
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('menuitem', { name: 'Tour' }).click();
-  await expect(bubble(page)).toContainText('1 / 4');
+  await expect(bubble(page)).toContainText('1 / 8');
 });

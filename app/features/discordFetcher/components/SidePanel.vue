@@ -4,6 +4,7 @@
     color="primary"
     size="xl"
     title="Show on-deck card"
+    data-tour="on-deck-button"
     icon="i-lucide-scan-search"
     aria-haspopup="dialog"
     :aria-expanded="drawerIsOpen"
@@ -181,6 +182,7 @@
             :disabled="!card?.id"
             size="xl"
             class="md:col-span-2"
+            data-tour="cast-to-board"
             @click="cast()"
           >
             Cast to board

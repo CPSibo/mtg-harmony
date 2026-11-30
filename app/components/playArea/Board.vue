@@ -178,7 +178,8 @@ import {
   useSelectByType,
   useSelectionStore,
 } from '~/features/battlefield';
-import { useCopyAllAnimation } from '~/features/castAnimation';
+import { reducedMotion, useCopyAllAnimation } from '~/features/castAnimation';
+import { boardHandle } from '~/components/playArea/boardHandle';
 import { createMenuGesture } from '~/features/battlefield/contextMenu';
 import { useWidget } from '~/features/widgets';
 import { useBoardBackground, useBoardColors } from '~/features/boardBackground';
@@ -234,6 +235,7 @@ const {
   centerOn,
   fitRect,
   resetView,
+  glideTo,
   onWheel,
   onMouseDown,
   onMouseMove,
@@ -878,6 +880,21 @@ const showCardDetails = (card: BoardCard) => {
 };
 
 const cardModifiersIsOpen = ref(false);
+
+/** How long the view takes to slide back after the tour, in ms (#110). */
+const GLIDE_MS = 600;
+
+// The tour opens a card's details and puts the view back (#110).
+onMounted(() => {
+  boardHandle.value = {
+    showDetails: showCardDetails,
+    closeDetails: () => (cardDetailsIsOpen.value = false),
+    detailsOpen: () => cardDetailsIsOpen.value,
+    view: () => ({ ...position.value, scale: scale.value }),
+    glideTo: (view) => glideTo(view, reducedMotion() ? 0 : GLIDE_MS),
+  };
+});
+onUnmounted(() => (boardHandle.value = null));
 
 // Held from opening until the window has finished closing (#204).
 const badgesHeld = shallowRef<BoardCard | null>(null);

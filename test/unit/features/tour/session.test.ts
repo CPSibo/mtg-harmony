@@ -2,19 +2,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { flushSaves } from '~/composables/useLocalStorage';
 import { appMenu } from '~/components/layout/appMenu';
+import { boardHandle } from '~/components/playArea/boardHandle';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { onDeckOpen, useDiscordFetcherStore } from '~/features/discordFetcher';
 import { useEventLogStore } from '~/features/eventLog';
 import { useTourStore } from '~/features/tour';
-import { fetchDemoCard } from '~/features/tour/demo';
+import { fetchDemoCards } from '~/features/tour/demo';
 import { useTourSession } from '~/features/tour/session';
-import { TOUR_STEPS } from '~/features/tour/steps';
+import { TOUR_STEPS, type TourStepId } from '~/features/tour/steps';
+import type { BoardCard } from '~/types/PlayArea';
 import { makeCard, makeScryfallCard } from '../../fixtures/cards';
 import { putOnBoard } from '../../fixtures/board';
 
 vi.mock('~/features/tour/demo', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/features/tour/demo')>()),
-  fetchDemoCard: vi.fn(),
+  fetchDemoCards: vi.fn(),
 }));
 
 const toastAdd = vi.fn();
@@ -29,119 +32,242 @@ vi.mock('~/composables/useScryfall', async (importOriginal) => ({
   useScryfall: () => ({ fetch: vi.fn(), fetchMany }),
 }));
 
-const DEMO = 'Jeskai Student';
+const STUDENT = 'Jeskai Student';
+const SWORD = 'Excalibur, Sword of Eden';
 
-const names = () =>
-  useBattlefieldStore().stacks.map((s) => s.primary.scryfallInfo.name);
+/** A stand-in for the board's handle: its details window and its view. */
+function fakeBoard() {
+  const state = {
+    details: null as BoardCard | null,
+    view: { x: 0, y: 0, scale: 1.5 },
+  };
+  const handle = {
+    showDetails: vi.fn((card: BoardCard) => {
+      state.details = card;
+    }),
+    closeDetails: vi.fn(() => {
+      state.details = null;
+    }),
+    detailsOpen: () => !!state.details,
+    view: () => ({ ...state.view }),
+    glideTo: vi.fn(),
+  };
+  boardHandle.value = handle;
+  return { state, handle };
+}
+
+function fakeMenu() {
+  let open = false;
+  const menu = {
+    open: vi.fn(() => {
+      open = true;
+    }),
+    close: vi.fn(() => {
+      open = false;
+    }),
+    isOpen: () => open,
+  };
+  appMenu.value = menu;
+  return menu;
+}
+
+/** Each stack as its primary's name, then its attachments' names. */
+const layout = () =>
+  useBattlefieldStore().stacks.map((s) => [
+    s.primary.scryfallInfo.name,
+    ...[...s.attachments].map((c) => c.scryfallInfo.name),
+  ]);
+
+const cardNamed = (name: string) =>
+  useBattlefieldStore()
+    .stacks.flatMap((s) => [s.primary, ...s.attachments])
+    .find((c) => c.scryfallInfo.name === name);
+
+async function startedSession() {
+  const session = useTourSession();
+  await session.start();
+  return session;
+}
+
+/** A session moved on to `id`. */
+async function sessionAt(id: TourStepId) {
+  const session = await startedSession();
+  while (session.step.value !== id) session.next();
+  return session;
+}
 
 describe('tour session (#110)', () => {
   beforeEach(() => {
-    vi.mocked(fetchDemoCard).mockReset();
-    vi.mocked(fetchDemoCard).mockResolvedValue(
-      makeScryfallCard({ name: DEMO }),
-    );
+    vi.mocked(fetchDemoCards).mockReset();
+    vi.mocked(fetchDemoCards).mockResolvedValue({
+      student: makeScryfallCard({ name: STUDENT }),
+      sword: makeScryfallCard({ name: SWORD }),
+    });
     toastAdd.mockClear();
     fetchMany.mockClear();
     onDeckOpen.value = false;
+    forcedHover.value = null;
     appMenu.value = null;
+    boardHandle.value = null;
   });
 
-  it('steps through On-deck, the board, the card and the menu', () => {
+  it('has eight steps, each pressing the button it points at', () => {
     expect(TOUR_STEPS.map((s) => s.id)).toEqual([
-      'onDeck',
+      'onDeckButton',
+      'cast',
       'board',
-      'card',
+      'cardButtons',
+      'details',
+      'attach',
+      'menuButton',
       'menu',
     ]);
   });
 
-  it('starts on On-deck, showing the demo card', async () => {
-    useTourStore().start();
-    const session = useTourSession();
+  it('starts at the On-deck button, the demo card waiting inside', async () => {
+    const session = await startedSession();
 
-    expect(await session.start()).toBe(true);
+    expect(session.step.value).toBe('onDeckButton');
+    expect(onDeckOpen.value).toBe(false);
+    expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe(STUDENT);
+  });
 
-    expect(session.step.value).toBe('onDeck');
+  it('opens On-deck on Next', async () => {
+    await sessionAt('cast');
     expect(onDeckOpen.value).toBe(true);
-    expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe(DEMO);
+    expect(layout()).toEqual([]);
   });
 
-  it('casts the demo card on Next, and On-deck goes back as it was', async () => {
-    const session = useTourSession();
-    await session.start();
+  it('casts the student on Next, and On-deck goes back as it was', async () => {
+    const log = useEventLogStore();
+    const before = log.entries.length;
 
-    session.next();
+    await sessionAt('board');
 
-    expect(session.step.value).toBe('board');
-    expect(names()).toEqual([DEMO]);
-    expect(session.demoStackId.value).toBe(useBattlefieldStore().stacks[0]!.id);
-    // Nothing was showing before, so nothing is now, and nothing was fetched.
+    expect(layout()).toEqual([[STUDENT]]);
     expect(useDiscordFetcherStore().card).toBeNull();
+    expect(onDeckOpen.value).toBe(false);
     expect(fetchMany).not.toHaveBeenCalled();
+    expect(log.entries.length).toBe(before);
+    expect(useBattlefieldStore().canUndo).toBe(false);
   });
 
-  it('leaves no trace of the cast in the log or undo', async () => {
+  it('casts the sword quietly and shows its buttons', async () => {
+    const log = useEventLogStore();
+    const before = log.entries.length;
+
+    await sessionAt('cardButtons');
+
+    expect(layout()).toEqual([[STUDENT], [SWORD]]);
+    expect(forcedHover.value).toBe(cardNamed(SWORD)!.id);
+    expect(log.entries.length).toBe(before);
+    expect(useBattlefieldStore().canUndo).toBe(false);
+  });
+
+  it("opens the sword's details on Next", async () => {
+    const { handle } = fakeBoard();
+
+    await sessionAt('details');
+
+    expect(handle.showDetails).toHaveBeenCalledOnce();
+    expect(handle.showDetails.mock.calls[0]![0].scryfallInfo.name).toBe(SWORD);
+    expect(forcedHover.value).toBeNull();
+  });
+
+  it('starts attaching the sword on Next, closing the details', async () => {
+    const { state } = fakeBoard();
+    const board = useBattlefieldStore();
+
+    await sessionAt('attach');
+
+    expect(state.details).toBeNull();
+    expect(board.isAttaching).toBe(true);
+    expect(board.cardToAttachId).toBe(cardNamed(SWORD)!.id);
+    expect(forcedHover.value).toBe(cardNamed(STUDENT)!.id);
+  });
+
+  it('attaches the sword to the student on Next, leaving no trace', async () => {
+    fakeBoard();
     const log = useEventLogStore();
     const board = useBattlefieldStore();
     const before = log.entries.length;
-    const session = useTourSession();
-    await session.start();
 
-    session.next();
+    await sessionAt('menuButton');
 
+    expect(layout()).toEqual([[STUDENT, SWORD]]);
+    expect(board.isAttaching).toBe(false);
+    expect(forcedHover.value).toBeNull();
     expect(log.entries.length).toBe(before);
     expect(board.canUndo).toBe(false);
   });
 
-  it('takes the card back to On-deck on Back from the board', async () => {
-    const session = useTourSession();
-    await session.start();
-    session.next();
+  it('opens the menu on its last step', async () => {
+    fakeBoard();
+    const menu = fakeMenu();
+
+    await sessionAt('menu');
+
+    expect(menu.open).toHaveBeenCalledOnce();
+  });
+
+  it('goes back step by step, undoing each', async () => {
+    const { state } = fakeBoard();
+    const menu = fakeMenu();
+    const board = useBattlefieldStore();
+    const session = await sessionAt('menu');
 
     session.back();
+    expect(session.step.value).toBe('menuButton');
+    expect(menu.isOpen()).toBe(false);
 
-    expect(session.step.value).toBe('onDeck');
-    expect(names()).toEqual([]);
-    expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe(DEMO);
+    session.back();
+    expect(session.step.value).toBe('attach');
+    expect(layout()).toEqual([[STUDENT], [SWORD]]);
+    expect(board.isAttaching).toBe(true);
+
+    session.back();
+    expect(session.step.value).toBe('details');
+    expect(board.isAttaching).toBe(false);
+    expect(state.details?.scryfallInfo.name).toBe(SWORD);
+
+    session.back();
+    expect(session.step.value).toBe('cardButtons');
+    expect(state.details).toBeNull();
+    expect(forcedHover.value).toBe(cardNamed(SWORD)!.id);
+
+    session.back();
+    expect(session.step.value).toBe('board');
+    expect(layout()).toEqual([[STUDENT]]);
+    expect(forcedHover.value).toBeNull();
+
+    session.back();
+    expect(session.step.value).toBe('cast');
+    expect(layout()).toEqual([]);
+    expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe(STUDENT);
     expect(onDeckOpen.value).toBe(true);
-  });
-
-  it('opens the menu on its step, and closes it going back', async () => {
-    const open = vi.fn();
-    const close = vi.fn();
-    appMenu.value = { open, close, isOpen: () => false };
-    const session = useTourSession();
-    await session.start();
-    session.next();
-    session.next();
-    expect(session.step.value).toBe('card');
-
-    session.next();
-    expect(session.step.value).toBe('menu');
-    expect(open).toHaveBeenCalledOnce();
 
     session.back();
-    expect(session.step.value).toBe('card');
-    expect(close).toHaveBeenCalledOnce();
+    expect(session.step.value).toBe('onDeckButton');
+    expect(onDeckOpen.value).toBe(false);
+    expect(board.canUndo).toBe(false);
   });
 
-  it('finishing removes the demo card without a trace and marks the tour seen', async () => {
+  it('finishing puts everything back and marks the tour seen', async () => {
     const tour = useTourStore();
     tour.start();
+    const { state } = fakeBoard();
+    const menu = fakeMenu();
     const log = useEventLogStore();
     const board = useBattlefieldStore();
     const before = log.entries.length;
-    const close = vi.fn();
-    appMenu.value = { open: vi.fn(), close, isOpen: () => false };
-    const session = useTourSession();
-    await session.start();
-    for (let i = 0; i < TOUR_STEPS.length - 1; i++) session.next();
+    const session = await sessionAt('menu');
 
     session.next();
 
     expect(session.step.value).toBeNull();
-    expect(close).toHaveBeenCalled();
-    expect(names()).toEqual([]);
+    expect(menu.isOpen()).toBe(false);
+    expect(state.details).toBeNull();
+    expect(layout()).toEqual([]);
     expect(log.entries.length).toBe(before);
     expect(board.canUndo).toBe(false);
     expect(onDeckOpen.value).toBe(false);
@@ -149,17 +275,38 @@ describe('tour session (#110)', () => {
     expect(tour.running).toBe(false);
   });
 
-  it('skipping mid-way cleans up the same way', async () => {
-    const tour = useTourStore();
-    const session = useTourSession();
-    await session.start();
-    session.next();
+  it('skipping mid-attach cleans up the same way', async () => {
+    const { state } = fakeBoard();
+    const board = useBattlefieldStore();
+    const session = await sessionAt('attach');
 
     session.finish();
 
-    expect(names()).toEqual([]);
+    expect(layout()).toEqual([]);
+    expect(board.isAttaching).toBe(false);
+    expect(state.details).toBeNull();
+    expect(forcedHover.value).toBeNull();
     expect(useDiscordFetcherStore().card).toBeNull();
-    expect(tour.seen).toBe(true);
+    expect(useTourStore().seen).toBe(true);
+  });
+
+  it('slides the view back to where it was if it moved', async () => {
+    const { state, handle } = fakeBoard();
+    const session = await sessionAt('board');
+    state.view = { x: -300, y: 120, scale: 0.8 };
+
+    session.finish();
+
+    expect(handle.glideTo).toHaveBeenCalledWith({ x: 0, y: 0, scale: 1.5 });
+  });
+
+  it("leaves the view alone if it didn't move", async () => {
+    const { handle } = fakeBoard();
+    const session = await sessionAt('board');
+
+    session.finish();
+
+    expect(handle.glideTo).not.toHaveBeenCalled();
   });
 
   it("puts back the card On-deck showed, and keeps the game's board and undo", async () => {
@@ -169,45 +316,43 @@ describe('tour session (#110)', () => {
     await fetcher.next();
     board.castCard(makeScryfallCard({ name: 'Already here' }));
     onDeckOpen.value = true;
+    fakeBoard();
 
-    const session = useTourSession();
-    await session.start();
-    session.next();
+    const session = await sessionAt('menuButton');
     expect(fetcher.card?.scryfallInfo.name).toBe('Shown before');
 
     session.finish();
 
     expect(fetcher.card?.scryfallInfo.name).toBe('Shown before');
-    expect(names()).toEqual(['Already here']);
+    expect(layout()).toEqual([['Already here']]);
     expect(board.canUndo).toBe(true);
-    // On-deck was open before the tour, so it stays open.
+    // On-deck was open before the tour, so it's open again.
     expect(onDeckOpen.value).toBe(true);
   });
 
-  it('never saves the demo card, in On-deck or on the board', async () => {
-    const board = useBattlefieldStore();
-    putOnBoard(board, makeCard({ name: 'Mine' }));
-    const session = useTourSession();
-    await session.start();
-    await nextTick();
-    flushSaves();
-    expect(
-      localStorage.getItem('mtg-harmony_discordFetcher') ?? '',
-    ).not.toContain(DEMO);
+  it('never saves the demo cards, in On-deck or on the board', async () => {
+    fakeBoard();
+    putOnBoard(useBattlefieldStore(), makeCard({ name: 'Mine' }));
+    const session = await startedSession();
 
-    session.next();
-    await nextTick();
-    flushSaves();
-
-    const saved = localStorage.getItem('mtg-harmony_battlefield') ?? '';
-    expect(saved).toContain('Mine');
-    expect(saved).not.toContain(DEMO);
+    for (;;) {
+      await nextTick();
+      flushSaves();
+      const saved =
+        (localStorage.getItem('mtg-harmony_battlefield') ?? '') +
+        (localStorage.getItem('mtg-harmony_discordFetcher') ?? '');
+      expect(saved, `at ${session.step.value}`).not.toContain(STUDENT);
+      expect(saved, `at ${session.step.value}`).not.toContain(SWORD);
+      if (session.step.value === 'menu') break;
+      session.next();
+    }
+    expect(localStorage.getItem('mtg-harmony_battlefield')).toContain('Mine');
   });
 
-  it("doesn't start without the demo card, and says so", async () => {
+  it("doesn't start without the demo cards, and says so", async () => {
     const tour = useTourStore();
     tour.start();
-    vi.mocked(fetchDemoCard).mockRejectedValue(new Error('offline'));
+    vi.mocked(fetchDemoCards).mockRejectedValue(new Error('offline'));
     const session = useTourSession();
 
     expect(await session.start()).toBe(false);

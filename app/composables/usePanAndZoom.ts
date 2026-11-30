@@ -1,5 +1,5 @@
 import { useWindowSize } from '@vueuse/core';
-import { computed, ref, toValue, watch } from 'vue';
+import { computed, onScopeDispose, ref, toValue, watch } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 import type { ElementSize, Position } from '@vueuse/core';
 
@@ -70,6 +70,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   // ─── Wheel (scroll-to-zoom + pinch-to-zoom) ──────────────────────────────
 
   function onWheel(e: WheelEvent) {
+    stopGlide();
     if (!isEnabled.value) return;
 
     e.preventDefault();
@@ -115,6 +116,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   // ─── Mouse pan ───────────────────────────────────────────────────────────
 
   function onMouseDown(e: MouseEvent) {
+    stopGlide();
     if (!isEnabled.value) return;
 
     e.preventDefault();
@@ -199,6 +201,47 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     );
   }
 
+  /** The frame of a glide under way, so a new gesture can stop it. */
+  let glideFrame: number | undefined;
+
+  function stopGlide() {
+    if (glideFrame !== undefined) cancelAnimationFrame(glideFrame);
+    glideFrame = undefined;
+  }
+
+  /**
+   * Slides to a view (a position and scale) over `ms`, easing out, as one
+   * finished move (#110): the tour puts the view back this way, so it isn't
+   * disorienting. With no duration, as under reduced motion, it jumps.
+   */
+  function glideTo(view: Position & { scale: number }, ms: number) {
+    stopGlide();
+    panFollower.finish();
+    const from = { ...position.value, scale: scale.value };
+    const end = () => {
+      scale.value = clampScale(view.scale);
+      position.value = clampPosition(view.x, view.y);
+      panFollower.jump(position.value);
+      glideFrame = undefined;
+      if (settings.onEnd) settings.onEnd(position.value);
+    };
+    if (ms <= 0) return end();
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      if (t >= 1) return end();
+      const k = 1 - (1 - t) ** 3;
+      scale.value = from.scale + (view.scale - from.scale) * k;
+      position.value = {
+        x: from.x + (view.x - from.x) * k,
+        y: from.y + (view.y - from.y) * k,
+      };
+      glideFrame = requestAnimationFrame(frame);
+    };
+    glideFrame = requestAnimationFrame(frame);
+  }
+  onScopeDispose(stopGlide);
+
   /** Back to the starting view: the middle of the board, default scale. */
   function resetView() {
     jumpTo(DEFAULT_SCALE, size.width / 2, size.height / 2);
@@ -257,6 +300,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   }
 
   function onTouchStart(e: TouchEvent) {
+    stopGlide();
     if (!isEnabled.value) return;
 
     e.preventDefault();
@@ -376,6 +420,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     centerOn,
     fitRect,
     resetView,
+    glideTo,
     onWheel,
     onMouseDown,
     onMouseMove,

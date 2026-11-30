@@ -102,7 +102,7 @@
         <div
           v-if="
             battlefield.isAttaching &&
-            (isHovered || isFocused) &&
+            (isHovered || isFocused || forcedHover === card.id) &&
             isValidAttachmentTarget
           "
           class="attach-overlay text-5xl"
@@ -200,6 +200,7 @@
 <script setup lang="ts">
 import { useMoveAnimation } from '~/features/castAnimation';
 import AppIcon from '~/components/shared/AppIcon';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { useElementHover, useFocus } from '@vueuse/core';
 import { useDoubleTap } from '~/composables/useDoubleTap';
 import SharedCardText from '~/components/shared/CardText.vue';

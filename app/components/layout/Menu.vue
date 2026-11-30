@@ -15,6 +15,7 @@
       color="info"
       size="xl"
       title="Open menu"
+      data-tour="menu-button"
     />
   </AppMenu>
 </template>

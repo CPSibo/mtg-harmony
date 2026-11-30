@@ -407,6 +407,9 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     cardCleared.value = false;
   }
 
+  /** Whether the demo card shows. */
+  const demoShown = () => beforeDemo !== null;
+
   /** Puts back what showed before the demo card, if it still shows. */
   function endDemo() {
     if (!beforeDemo) return;
@@ -490,5 +493,6 @@ export const useDiscordFetcherStore = defineStore('discordFetcher', () => {
     castToGraveyard,
     showDemo,
     endDemo,
+    demoShown,
   };
 });

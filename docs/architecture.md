@@ -617,14 +617,14 @@ to be added there. No inline styles are allowed (#311): don't write static `styl
 on the app's responses and fails on any violation while going through the main flows (#291). Links to Scryfall go through `scryfallLink()`, which
 drops anything that isn't a `https://scryfall.com/` page.
 
-| Use              | Endpoint                                             | Where                                                      |
-| ---------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
-| On-deck fetching | `GET /cards/random?q=-t:land+game:paper`             | `useScryfall` → `useDiscordFetcherStore`                   |
-| Add Card search  | `GET /cards/search?q=…` (debounced 500 ms, canceled) | `AddCardWindow.vue`                                        |
-| Swap art         | `GET /cards/search?q=!"name" [e:set]&unique=prints`  | `usePrintings` → `SwapArtModal.vue`                        |
-| Meld             | `GET /cards/:id` (the meld result from `all_parts`)  | `fetchCardById` → `CardDetails.vue`                        |
-| Create token     | `GET /cards/:id` (each token from `all_parts`)       | `fetchCardById` → `useCreateToken`, `TokenPickerModal.vue` |
-| Tour demo card   | `GET /cards/ktk/14` (Jeskai Student)                 | `fetchDemoCard` → `features/tour/session.ts`               |
+| Use              | Endpoint                                                                              | Where                                                      |
+| ---------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| On-deck fetching | `GET /cards/random?q=-t:land+game:paper`                                              | `useScryfall` → `useDiscordFetcherStore`                   |
+| Add Card search  | `GET /cards/search?q=…` (debounced 500 ms, canceled)                                  | `AddCardWindow.vue`                                        |
+| Swap art         | `GET /cards/search?q=!"name" [e:set]&unique=prints`                                   | `usePrintings` → `SwapArtModal.vue`                        |
+| Meld             | `GET /cards/:id` (the meld result from `all_parts`)                                   | `fetchCardById` → `CardDetails.vue`                        |
+| Create token     | `GET /cards/:id` (each token from `all_parts`)                                        | `fetchCardById` → `useCreateToken`, `TokenPickerModal.vue` |
+| Tour demo cards  | `GET /cards/ktk/14` (Jeskai Student), `GET /cards/acr/169` (Excalibur, Sword of Eden) | `fetchDemoCards` → `features/tour/session.ts`              |
 
 - **Rate limiting** (`composables/scryfallFetch.ts`): every API request goes through `scryfallFetch`, which
   queues them in one line spaced at least 600 ms apart, across On-deck, Add Card and Swap art (#158). A request
@@ -667,28 +667,45 @@ to start from, so its notes list every PR since the start.
 A first visit opens an intro (#110, `features/tour`): one line on what the app is, **Take the tour** and **Skip**.
 `useTourStore` keeps one saved flag, `seen`, set by Skip, by closing the intro any other way, and by finishing or
 skipping the tour. The intro opens on every visit until then. **Tour** in the menu and **Take the tour** in the
-palette start it again. All three are disabled offline, with a tooltip, since the demo card comes from Scryfall.
+palette start it again. All three are disabled offline, with a tooltip, since the demo cards come from Scryfall.
 The idle New game prompt waits until the intro and tour are gone.
 
-The tour is four steps, each one short line: On-deck, the board, a card, and the menu. `IntroModal.vue` and
-`TourOverlay.vue` load on first use. The overlay is a `popover="manual"` covering the page, in the top layer above
-On-deck and the menu, shown again after a step opens one of those. It dims the page with an SVG mask, cut out
-around each step's targets, which it measures every frame and sets only when they move. Escape skips. The rest of
-the app's keys are held back while it's up, as its shortcuts listen on the window.
+The tour is eight steps, each one short line, walking the usual route: the On-deck button, Cast, the board, a
+card's buttons, its details, attaching, the menu button and the menu's Tour item. `IntroModal.vue` and
+`TourOverlay.vue` load on first use.
 
-`session.ts` runs it, leaving no trace:
+The overlay is a `popover="manual"` covering the page, in the top layer above On-deck, the menu and the details
+window, shown again after a step opens one of those. While a modal dialog is open the rest of the page is inert,
+so the overlay teleports into that dialog's layer (`topModalLayer`). It dims the page with an SVG mask, cut out
+around each step's targets, which it measures every frame and sets only when they move. The control a step is
+about (the primary target) gets a pulsing ring (a steady one under reduced motion), and pressing it does what Next does.
+Escape skips. The rest of the app's keys are held back while it's up, as its shortcuts listen on the window.
 
-- **On-deck** shows the demo card through `showDemo()`: not logged, the queue untouched, and never saved (`save()`
+On the board step presses go through the overlay (`pointer-events: none`, and the `tour-board-step` class on the
+root stills the cards), so the player pans and zooms for real. The bubble ticks off Pan and Zoom from the board's
+view frame to frame (`gestureBetween`, `gestures.ts`).
+
+`session.ts` runs it, leaving no trace. Each step is a `World`, the whole state it shows (which demo cards are on
+the board, whether the sword is attached, which window is open, which card shows its hover state), and `apply()`
+gets there from wherever the last step left off. So Back and Skip work from any step.
+
+- **On-deck** shows Jeskai Student through `showDemo()`: not logged, the queue untouched, and never saved (`save()`
   writes what showed before). On-deck's open state is shared (`onDeckOpen`) so the tour can open the panel.
-- **Next** casts it with On-deck's own Cast command (flight included) inside `board.offTheRecord()`, which drops
-  the log entries the cast makes and keeps undo and redo as they were. Casting the demo card puts back what On-deck
-  showed before (usually the placeholder) instead of showing the next card, so no random card is seen. The demo
-  stack is left out of the board's saves (`setSaved(id, false)`), so a reload mid-tour doesn't keep it.
-- **The menu** step opens the app menu through `appMenu` (`components/layout/appMenu.ts`) and outlines Settings,
-  New game and Tour. A press on the overlay light-dismisses the menu, so the overlay opens it again while the step
-  shows.
-- **Finishing or skipping** removes the demo card (off the record), restores On-deck and whether its panel was
-  open, and marks the tour seen.
+- **Cast** uses On-deck's own Cast command (flight included) inside `board.offTheRecord()`, which drops the log
+  entries it makes and keeps undo and redo as they were. Casting the demo card puts back what On-deck showed before
+  (usually the placeholder) instead of showing the next card, so no random card is seen. Demo stacks are left out
+  of the board's saves (`setSaved(id, false)`), so a reload mid-tour doesn't keep them.
+- **A card's buttons**: Excalibur, Sword of Eden is cast quietly, off the record, and `forcedHover`
+  (`components/playArea/forcedHover.ts`) shows its stack buttons as if hovered.
+- **Details and attaching** go through `boardHandle` (`components/playArea/boardHandle.ts`), which Board.vue fills
+  in: the tour opens the sword's details, then starts attaching it, with the student's attach overlay forced on.
+  Next attaches it, off the record.
+- **The menu** steps point at the menu button, then open the menu through `appMenu`
+  (`components/layout/appMenu.ts`) and outline Tour. A press on the overlay light-dismisses the menu, so the overlay
+  opens it again while the step shows.
+- **Finishing or skipping** removes the demo cards (off the record), closes whatever is open, restores On-deck and
+  whether its panel was open, glides the view back to where it started if it moved (`glideTo`, from
+  `usePanAndZoom`), and marks the tour seen.
 
 ## Dev tools
 
