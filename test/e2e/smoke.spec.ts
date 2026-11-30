@@ -135,8 +135,8 @@ test('shortcuts fetch, cast and zoom to fit', async ({ page }) => {
   await expect(boardCard).toBeInViewport();
 });
 
-// The board cancels touchstart to pan, which stops the click Reka waits for
-// before dismissing on touch (#135).
+// The board cancels touchstart to pan, so a tap on it fires no click; the
+// windows still close on the press itself (#135).
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true });
 
