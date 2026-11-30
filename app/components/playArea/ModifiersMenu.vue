@@ -16,13 +16,13 @@
       <div
         class="flex items-center gap-3 text-sm md:text-lg lg:text-xl xl:text-2xl"
       >
-        <UIcon name="i-lucide-wrench" />
+        <AppIcon name="i-lucide-wrench" />
         Modifiers
       </div>
     </template>
 
     <template #close>
-      <UButton
+      <AppButton
         icon="i-lucide-check"
         color="primary"
         variant="solid"
@@ -30,7 +30,7 @@
         tabindex="0"
       >
         Save & close
-      </UButton>
+      </AppButton>
     </template>
 
     <template #body>
@@ -104,7 +104,7 @@
     </template>
 
     <template #footer="{ close }">
-      <UButton
+      <AppButton
         icon="i-lucide-trash"
         color="error"
         variant="ghost"
@@ -113,9 +113,9 @@
         @click="removeAllCounters"
       >
         Remove all
-      </UButton>
+      </AppButton>
 
-      <UButton
+      <AppButton
         icon="i-lucide-check"
         color="primary"
         variant="solid"
@@ -124,16 +124,16 @@
         @click="close"
       >
         Save & close
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
 import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';

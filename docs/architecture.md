@@ -8,18 +8,18 @@ defined in [domain.md](domain.md).
 A single-page, client-only Vue 3 app built with Vite. There is no server and no router. All state lives in Pinia
 stores and is saved to `localStorage`. Cloudflare Pages serves the static build from `dist/`.
 
-| Piece       | Choice                                                                                                                                                     |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework   | Vue 3 (`<script setup>`, TypeScript), mounted from `app/main.ts` into `index.html`                                                                         |
-| UI kit      | Nuxt UI through its Vite plugin, with no auto-imports, component registration or router                                                                    |
-| State       | Pinia setup stores                                                                                                                                         |
-| Utilities   | VueUse                                                                                                                                                     |
-| Styling     | Tailwind v4 (`app/assets/css/main.css`), dark only (#303), a `mana-font` subset (`npm run fonts:mana`)                                                     |
-| Card data   | The [Scryfall API](https://scryfall.com/docs/api), called directly from the browser                                                                        |
-| Persistence | `localStorage`, serialized with [devalue](https://github.com/Rich-Harris/devalue); past games in IndexedDB via [idb](https://github.com/jakearchibald/idb) |
+| Piece       | Choice                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework   | Vue 3 (`<script setup>`, TypeScript), mounted from `app/main.ts` into `index.html`                                                                           |
+| UI kit      | Nuxt UI through its Vite plugin, with no auto-imports, component registration or router                                                                      |
+| State       | Pinia setup stores                                                                                                                                           |
+| Utilities   | VueUse                                                                                                                                                       |
+| Styling     | Tailwind v4 (`app/assets/css/main.css`), dark only (#303), Lucide icons as CSS classes (`npm run icons:lucide`), a `mana-font` subset (`npm run fonts:mana`) |
+| Card data   | The [Scryfall API](https://scryfall.com/docs/api), called directly from the browser                                                                          |
+| Persistence | `localStorage`, serialized with [devalue](https://github.com/Rich-Harris/devalue); past games in IndexedDB via [idb](https://github.com/jakearchibald/idb)   |
 
 Every component, composable and Vue API is imported explicitly. `~` points to `app/`. See `AGENTS.md` for the
-import gotchas (`UIcon`, `$fetch`).
+import gotchas (`ULink`, `$fetch`).
 
 `App.vue` is the whole page: the board, the corner buttons, the command palette, the Add Card window, and the
 confirmation dialogs. Settings and the confirmation dialogs are loaded lazily with `defineAsyncComponent`.
@@ -58,7 +58,7 @@ app/
   types/           PlayArea (the board model), Scryfall, MtgConcepts (the modifier list)
 public/            Served as-is: favicon, og-image.png (the social preview), manifest.webmanifest, icons/
 scripts/og-image/  Source of og-image.png. Edit og-image.html, then `npm run og-image`
-scripts/icons/     Source of public/icons/ (`npm run icons`) and the bundled Lucide set (`npm run icons:lucide`)
+scripts/icons/     Source of public/icons/ (`npm run icons`) and the Lucide icon classes (`npm run icons:lucide`)
 scripts/fonts/     Builds the mana-font subset in app/assets/ (`npm run fonts:mana`)
 ```
 
@@ -151,8 +151,8 @@ A command may have:
   toasts only for several cards: one card turning says enough.
 - `undoable`: a structural board change undo can take back (#215), such as Copy and Explode. Its toast gets an
   Undo button. `useActionToast`'s fourth argument does the same for the same actions done another way.
-- `icon` is an Iconify name or a component. `manaIcon('ms-tap')` makes a mana-font symbol one, so Tap and Counters
-  show the symbols card details uses; it takes a getter for one that follows the state.
+- `icon` is a Lucide class name (`i-lucide-…`) or a component. `manaIcon('ms-tap')` makes a mana-font symbol one,
+  so Tap and Counters show the symbols card details uses; it takes a getter for one that follows the state.
 
 A widget may have:
 
@@ -711,6 +711,13 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
 - **`<html>` keeps `class="dark"`** (`index.html`), and Nuxt UI's `colorMode` is off (`vite.config.ts`): the app is
   dark only (#303). `main.css` sets Nuxt UI's colors to their dark values itself; the class is for the `dark:`
   classes inside Nuxt UI's components. Don't write `dark:` variants in `app/`.
+- **Icons are CSS classes, Nuxt UI's too** (#304). `npm run icons:lucide` writes `icons.css`, a class per Lucide
+  icon. Nuxt UI's components still take `icon: 'i-lucide-…'` strings: the `own-icons` plugin in `vite.config.ts`
+  points their `Icon.vue` at `AppIcon`, which renders the class, and empties their Iconify plugin. An icon can't be
+  restyled through its SVG (`stroke-width`); `.icon-heavy` is a thicker-stroke version of the modifier symbols.
+- **`AppButton` copies `UButton`'s classes** for the colors, variants and sizes the app uses. Each color sets
+  `--btn` and the variants paint with it; neutral uses the grays. Buttons that share edges sit in a wrapper with
+  the `*:not-only:first:rounded-e-none …` classes, in place of `UFieldGroup`.
 - **Board card sizes are CSS variables** (`--card-short-side`, `--card-long-side` in `main.css`), scaled per
   stack. Layout maths for attachments lives in `BoardCardStack.vue`'s styles.
 

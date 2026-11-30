@@ -75,7 +75,7 @@ const battlefield = useBattlefieldStore();
 const selection = useSelectionStore();
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .stack-actions {
   width: var(--actions-total-width);
   padding-right: var(--actions-padding-right);

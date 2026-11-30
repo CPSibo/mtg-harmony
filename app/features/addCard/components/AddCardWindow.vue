@@ -68,7 +68,7 @@
               v-if="item.stepLabel"
               class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2"
             >
-              <UButton
+              <AppButton
                 color="neutral"
                 variant="solid"
                 icon="i-lucide-refresh-cw"
@@ -92,14 +92,16 @@
 
         <!-- In the footer so taps on it count as inside the window. -->
         <template #footer>
-          <UFieldGroup
+          <div
+            role="group"
             aria-label="Kinds of card to search"
-            size="sm"
+            class="relative inline-flex -space-x-px *:not-only:first:rounded-e-none *:not-only:last:rounded-s-none *:not-last:not-first:rounded-none *:focus-visible:z-[1]"
           >
-            <UButton
+            <AppButton
               v-for="category in SEARCH_CATEGORIES"
               :key="category.value"
               :label="category.label"
+              size="sm"
               :icon="
                 isPicked(category.value)
                   ? 'i-lucide-square-check'
@@ -110,7 +112,7 @@
               :variant="isPicked(category.value) ? 'solid' : 'outline'"
               @click="addCardStore.toggleCategory(category.value)"
             />
-          </UFieldGroup>
+          </div>
         </template>
 
         <template #empty>
@@ -139,8 +141,7 @@ import { undoAction } from '~/composables/useActionToast';
 import { useResultAspects } from '../resultAspects';
 import { useToast } from '@nuxt/ui/composables';
 import UCommandPalette from '@nuxt/ui/components/CommandPalette.vue';
-import UButton from '@nuxt/ui/components/Button.vue';
-import UFieldGroup from '@nuxt/ui/components/FieldGroup.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { refDebounced, useOnline } from '@vueuse/core';
 import type { Position } from '@vueuse/core';
@@ -303,7 +304,7 @@ function startDrag(e: PointerEvent, id: string) {
 }
 </script>
 
-<style lang="scss">
+<style>
 .add-card-image {
   height: 300px;
   width: auto;

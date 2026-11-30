@@ -1,12 +1,7 @@
-import { addCollection } from '@iconify/vue';
 import ui from '@nuxt/ui/vue-plugin';
 import { mount, type ComponentMountingOptions } from '@vue/test-utils';
 import { getActivePinia } from 'pinia';
 import type { Component } from 'vue';
-import lucide from '~/assets/icons/lucide.json';
-
-// The app's bundled icons, as main.ts adds them, so none is fetched.
-addCollection(lucide);
 
 /**
  * Mounts a component as the app does: with the test's Pinia (from setup.ts)

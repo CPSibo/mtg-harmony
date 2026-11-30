@@ -361,7 +361,7 @@ watch(myIsDragging, (value) => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .board-card-stack {
   --scale: 0.35;
   --border-width: 2px;
@@ -442,10 +442,11 @@ watch(myIsDragging, (value) => {
     top: calc(var(--h) * -0.12 * (var(--index) + 1));
     z-index: calc(var(--index) * -1);
   }
+}
 
-  :deep(.modifiers) {
-    display: none;
-  }
+/* Flat, not nested: nested, Vue scopes it as `.unders [data-v] .modifiers`. */
+.unders :deep(.modifiers) {
+  display: none;
 }
 
 .attachments {

@@ -820,7 +820,7 @@ function guardedTouchEnd(e: TouchEvent) {
   if (anyCardIsDragging.value || box.active) return;
   onTouchEnd(e);
   // No preventDefault here — we want the browser to synthesize
-  // click/tap events so UButton and other child controls work.
+  // click/tap events so buttons and other child controls work.
 }
 
 onMounted(() => {

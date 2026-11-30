@@ -28,26 +28,26 @@
     </template>
 
     <template #footer>
-      <UButton
+      <AppButton
         color="neutral"
         variant="ghost"
         @click="dismiss"
       >
         Keep playing
-      </UButton>
-      <UButton
+      </AppButton>
+      <AppButton
         icon="i-lucide-flag"
         color="primary"
         @click="startNewGame"
       >
         New game
-      </UButton>
+      </AppButton>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useDocumentVisibility } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';

@@ -88,6 +88,9 @@ test('the palette fetches, casts and runs board commands', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Cast to board' }),
   ).toBeVisible();
+  // Done loading: Next card is back in the palette, above Cast. Otherwise it
+  // can come back between finding Cast and clicking it, and take the click.
+  await expect(page.getByRole('button', { name: 'Next card' })).toBeEnabled();
   await run('Cast On-deck card to board');
   const boardCard = page.locator('.board-card').getByRole('img', {
     name: card.name,

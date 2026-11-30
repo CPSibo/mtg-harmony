@@ -1,5 +1,5 @@
 <template>
-  <UButton
+  <AppButton
     variant="solid"
     color="primary"
     size="xl"
@@ -11,11 +11,11 @@
       class="ms ms-2x"
       :class="tapsSelection ? 'ms-tap' : 'ms-untap'"
     />
-  </UButton>
+  </AppButton>
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import { computed } from 'vue';
 import { manaIcon } from '~/components/shared/manaIcon';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';

@@ -254,6 +254,8 @@ describe('BoardCard: progress badges (#273)', () => {
     await nextTick();
 
     expect(badge('Solved')?.textContent?.trim()).toBe('');
-    expect(badge('Solved')?.querySelector('svg, .iconify')).not.toBeNull();
+    expect(
+      badge('Solved')?.querySelector('[class*="i-lucide-"]'),
+    ).not.toBeNull();
   });
 });

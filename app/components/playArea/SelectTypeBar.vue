@@ -22,22 +22,22 @@
     >
       {{ status }}
     </span>
-    <UButton
+    <AppButton
       icon="i-lucide-check"
       color="neutral"
       variant="ghost"
       size="sm"
-      class="rounded-full"
+      round
       title="Done (Enter)"
       aria-label="Done"
       @click="select.done()"
     />
-    <UButton
+    <AppButton
       icon="i-lucide-x"
       color="neutral"
       variant="ghost"
       size="sm"
-      class="rounded-full"
+      round
       title="Cancel (Esc)"
       aria-label="Cancel"
       @click="select.cancel()"
@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UInput from '@nuxt/ui/components/Input.vue';
 import { computed } from 'vue';
 import { useSelectByType } from '~/features/battlefield';

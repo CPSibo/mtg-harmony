@@ -1,11 +1,10 @@
 <template>
   <!-- A modifier's symbol: a mana-font glyph, or a Lucide icon where mana-font
        has none (Solved, #273), drawn heavier to sit with the solid glyphs. -->
-  <UIcon
+  <AppIcon
     v-if="symbol.startsWith('i-')"
     :name="symbol"
-    class="lucide-symbol"
-    aria-hidden="true"
+    class="lucide-symbol icon-heavy"
   />
   <span
     v-else
@@ -15,24 +14,18 @@
 </template>
 
 <script setup lang="ts">
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 
 defineProps<{ symbol: string }>();
 </script>
 
 <style scoped>
 /* mana-font glyphs are solid and fill their em box; Lucide's default stroke
-   reads thin and small beside them. */
+   reads thin and small beside them, so it's larger here, and `icon-heavy`
+   draws it with a thicker stroke (scripts/icons/lucide.mjs). */
 .lucide-symbol {
   width: 1.1em;
   height: 1.1em;
   vertical-align: -0.15em;
-
-  :deep(path),
-  :deep(polyline),
-  :deep(line) {
-    stroke-width: 3.5;
-  }
 }
 </style>

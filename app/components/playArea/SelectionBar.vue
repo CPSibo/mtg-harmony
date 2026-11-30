@@ -29,7 +29,7 @@
             :size="menuSize"
             :ui="menuUi"
           >
-            <UButton
+            <AppButton
               :icon="cmd.icon"
               color="neutral"
               variant="ghost"
@@ -38,7 +38,7 @@
               :aria-label="commandLabel(cmd)"
             />
           </UDropdownMenu>
-          <UButton
+          <AppButton
             v-else
             :icon="cmd.icon"
             color="neutral"
@@ -56,7 +56,7 @@
           :size="menuSize"
           :ui="menuUi"
         >
-          <UButton
+          <AppButton
             icon="i-lucide-ellipsis"
             color="neutral"
             variant="ghost"
@@ -65,7 +65,7 @@
             aria-label="More"
           />
         </UDropdownMenu>
-        <UButton
+        <AppButton
           icon="i-lucide-x"
           color="neutral"
           variant="ghost"
@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import { computed } from 'vue';
 import LayoutSelectButton from '~/components/layout/SelectButton.vue';

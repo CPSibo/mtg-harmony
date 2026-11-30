@@ -8,7 +8,7 @@
       sideOffset: 8,
     }"
   >
-    <UButton
+    <AppButton
       icon="i-lucide-menu"
       variant="solid"
       color="info"
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { useEventLogStore } from '~/features/eventLog';
 import { devToolsOpen } from '~/features/devTools/state';
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import { useFullscreen } from '@vueuse/core';
 import { computed } from 'vue';

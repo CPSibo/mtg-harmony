@@ -14,7 +14,7 @@
     }"
     @after:enter="fullyOpen = true"
   >
-    <UButton
+    <AppButton
       variant="solid"
       color="primary"
       size="xl"
@@ -23,7 +23,7 @@
     >
       <!-- An icon only on phones, where the top row is short of room (#240). -->
       <span class="max-sm:sr-only">On-deck</span>
-    </UButton>
+    </AppButton>
 
     <template #body>
       <!-- A press anywhere in the panel keeps it open after a cast. -->
@@ -83,7 +83,7 @@
             @click="!cantFetch && goNext()"
           >
             <div class="flex flex-col gap-3 items-center text-center">
-              <UIcon
+              <AppIcon
                 :name="
                   cantFetch
                     ? 'i-lucide-wifi-off'
@@ -103,7 +103,7 @@
             class="on-deck-back mtg-card-display"
             aria-hidden="true"
           >
-            <UIcon
+            <AppIcon
               name="i-lucide-scan-search"
               class="text-5xl"
             />
@@ -115,7 +115,7 @@
           v-if="hasAspects"
           class="mt-3 flex shrink-0 items-center justify-center gap-3"
         >
-          <UButton
+          <AppButton
             color="neutral"
             variant="subtle"
             icon="i-lucide-refresh-cw"
@@ -138,7 +138,7 @@
           role="status"
           class="mt-3 flex items-center gap-2 text-sm text-muted"
         >
-          <UIcon
+          <AppIcon
             name="i-lucide-wifi-off"
             class="shrink-0"
           />
@@ -146,7 +146,7 @@
         </p>
 
         <div class="mt-5 grid shrink-0 grid-cols-1 md:grid-cols-2 gap-4">
-          <UButton
+          <AppButton
             color="secondary"
             variant="subtle"
             icon="i-lucide-arrow-left"
@@ -155,9 +155,9 @@
             @click="prev"
           >
             Prev card
-          </UButton>
+          </AppButton>
 
-          <UButton
+          <AppButton
             color="primary"
             variant="subtle"
             icon="i-lucide-arrow-right"
@@ -167,9 +167,9 @@
             @click="goNext"
           >
             Next card
-          </UButton>
+          </AppButton>
 
-          <UButton
+          <AppButton
             color="secondary"
             variant="subtle"
             icon="i-lucide-user-plus"
@@ -180,10 +180,10 @@
             @click="cast()"
           >
             Cast to board
-          </UButton>
+          </AppButton>
 
           <!-- For what doesn't stay, such as instants and sorceries (#175). -->
-          <UButton
+          <AppButton
             color="info"
             variant="subtle"
             icon="i-lucide-skull"
@@ -194,9 +194,9 @@
             @click="castToGraveyard"
           >
             Cast to graveyard
-          </UButton>
+          </AppButton>
 
-          <UButton
+          <AppButton
             color="error"
             variant="ghost"
             icon="i-lucide-x"
@@ -207,7 +207,7 @@
             @click="clear"
           >
             Clear
-          </UButton>
+          </AppButton>
         </div>
       </div>
     </template>
@@ -255,9 +255,9 @@ import {
   type CardAspect,
 } from '~/features/battlefield/cardFaces';
 import { undoAction } from '~/composables/useActionToast';
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import USkeleton from '@nuxt/ui/components/Skeleton.vue';
 import USlideover from '@nuxt/ui/components/Slideover.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';
@@ -710,7 +710,7 @@ watch(ghost, (at, before) => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 /* Takes all the height the buttons leave, not a fixed share of it, so the
    card is as big as the panel allows (#176). */
 .on-deck-display {

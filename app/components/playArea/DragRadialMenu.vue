@@ -25,7 +25,7 @@
         <title>{{ segment.label }}</title>
       </path>
     </svg>
-    <UIcon
+    <AppIcon
       v-for="segment in layout.segments"
       :key="segment.mode"
       :name="segment.icon"
@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import { computed } from 'vue';
 import {
   dragMenu,
@@ -144,7 +144,7 @@ const layout = computed(() => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .drag-radial-menu {
   position: absolute;
   z-index: 1000000; /* Above every stack's z-order index. */

@@ -1,5 +1,5 @@
 <template>
-  <UButton
+  <AppButton
     variant="solid"
     color="neutral"
     size="xl"
@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import UButton from '@nuxt/ui/components/Button.vue';
+import AppButton from '~/components/shared/AppButton.vue';
 import { useBattlefieldStore } from '~/features/battlefield';
 
 /**

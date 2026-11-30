@@ -42,7 +42,7 @@
             >
               {{ powerToughness(token) }}
             </span>
-            <UIcon
+            <AppIcon
               v-else-if="creating === token.id"
               name="i-lucide-loader-circle"
               class="size-5 animate-spin"
@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { useOnline } from '@vueuse/core';

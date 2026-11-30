@@ -10,7 +10,7 @@
     description="Settings are automatically saved to this device"
   >
     <template #title>
-      <UIcon
+      <AppIcon
         name="i-lucide-settings"
         class="size-5"
       />
@@ -253,7 +253,7 @@
             :id="`settings-${item.slot}`"
             class="flex items-center gap-2 rounded-lg bg-elevated px-3 py-2 text-lg font-semibold"
           >
-            <UIcon
+            <AppIcon
               :name="item.icon"
               class="size-5 text-primary"
             />
@@ -296,7 +296,7 @@ import { useBoardColors } from '~/features/boardBackground/useBoardColors';
 import SettingsEmblemStylePicker from '~/components/settings/EmblemStylePicker.vue';
 import SettingsSection from '~/components/settings/SettingsSection.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
+import AppIcon from '~/components/shared/AppIcon';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
 import UModal from '@nuxt/ui/components/Modal.vue';
 import USelect from '@nuxt/ui/components/Select.vue';
