@@ -65,7 +65,6 @@ import {
   BOARD_COLORS,
   DARK_PALETTE,
   EMBLEM_STYLES,
-  LIGHT_PALETTE,
   emblemPreview,
   emblemStyleName,
   svgDataUri,
@@ -82,19 +81,15 @@ const smallScreen = useSmallScreen();
 const settings = useSettingsStore();
 const open = ref(false);
 
-// Drawn only while the list is open, in the colors of the theme showing:
-// Nuxt UI puts `dark` on <html>.
+// Drawn only while the list is open.
 const rows = computed(() => {
   if (!open.value) return [];
-  const palette = document.documentElement.classList.contains('dark')
-    ? DARK_PALETTE
-    : LIGHT_PALETTE;
   return EMBLEM_STYLES.map(({ id, name }) => ({
     id,
     name,
     previews: BOARD_COLORS.map((key) => ({
       key,
-      src: svgDataUri(emblemPreview(id, key, palette)),
+      src: svgDataUri(emblemPreview(id, key, DARK_PALETTE)),
     })),
   }));
 });

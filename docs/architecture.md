@@ -14,7 +14,7 @@ stores and is saved to `localStorage`. Cloudflare Pages serves the static build 
 | UI kit      | Nuxt UI through its Vite plugin, with no auto-imports, component registration or router                                                                    |
 | State       | Pinia setup stores                                                                                                                                         |
 | Utilities   | VueUse                                                                                                                                                     |
-| Styling     | Tailwind v4 (`app/assets/css/main.css`), a `mana-font` subset (`npm run fonts:mana`)                                                                       |
+| Styling     | Tailwind v4 (`app/assets/css/main.css`), dark only (#303), a `mana-font` subset (`npm run fonts:mana`)                                                     |
 | Card data   | The [Scryfall API](https://scryfall.com/docs/api), called directly from the browser                                                                        |
 | Persistence | `localStorage`, serialized with [devalue](https://github.com/Rich-Harris/devalue); past games in IndexedDB via [idb](https://github.com/jakearchibald/idb) |
 
@@ -302,14 +302,13 @@ The themed background (#246, on by default) replaces the grid lines in the same 
   into a small PNG (one pixel per 16 board px) that the browser scales up, not drawn as SVG or canvas gradients:
   the browser dithers those, and once the image is scaled the noise smears into faint stripes.
   The **Color wash** setting (`boardSpotlightsEnabled`, off by default) leaves them out.
-- **Themes**: the palettes come in a light and a dark version (`colors.ts`, `spotlights.ts`). Only the theme that
-  shows is built, which halves the work and the memory; Board watches `<html>` for Nuxt UI's `dark` class, and a
-  switch rebuilds the background like a settings change.
+- **Palette**: one set of colors (`DARK_PALETTE` in `colors.ts`, `DARK_SPOTLIGHTS` in `spotlights.ts`), since the
+  app is dark only (#303).
 
 `useBoardBackground` sets the tiles as CSS variables on a wrapper around the backdrop, not through `:style`: Vue
 re-sets every property of a bound style each render, and the board renders on every frame of a pan. Pan and zoom
 only change `--x`, `--y` and `--s`, set once on a wrapper the layers inherit them from; the tiles are rebuilt only
-when the selection or theme changes.
+when the selection changes.
 
 The backdrop fades out while a new background is built and its images decoded, then fades back in once they're
 set (`shown`), so a build never shows half-done; that covers the first load too. Spotlight images are blob URLs,
@@ -709,6 +708,9 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
 - **Installed, the page runs under the notch** (`viewport-fit=cover`, status bar `black-translucent`). Anything
   fixed to a screen edge adds `env(safe-area-inset-*)` to its offset, as the corner buttons do.
 - **The mount element keeps `class="isolate"`** (`index.html`). Nuxt UI's overlays rely on it for stacking.
+- **`<html>` keeps `class="dark"`** (`index.html`), and Nuxt UI's `colorMode` is off (`vite.config.ts`): the app is
+  dark only (#303). `main.css` sets Nuxt UI's colors to their dark values itself; the class is for the `dark:`
+  classes inside Nuxt UI's components. Don't write `dark:` variants in `app/`.
 - **Board card sizes are CSS variables** (`--card-short-side`, `--card-long-side` in `main.css`), scaled per
   stack. Layout maths for attachments lives in `BoardCardStack.vue`'s styles.
 

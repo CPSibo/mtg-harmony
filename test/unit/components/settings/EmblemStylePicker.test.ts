@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import EmblemStylePicker from '~/components/settings/EmblemStylePicker.vue';
+import { DARK_PALETTE } from '~/features/boardBackground';
 import { useSettingsStore } from '~/stores/settings';
 import { mountInApp, unmountAll } from '../../fixtures/mount';
 
@@ -48,6 +49,16 @@ describe('EmblemStylePicker', () => {
         /^data:image\/svg\+xml,/,
       );
     }
+  });
+
+  // #303: one dark theme, whatever is on <html>.
+  it('draws the previews in the dark palette', async () => {
+    document.documentElement.classList.remove('dark');
+    mountInApp(EmblemStylePicker);
+    button().click();
+    await settle();
+    const src = radios()[0]!.querySelector('img')!.getAttribute('src')!;
+    expect(decodeURIComponent(src)).toContain(DARK_PALETTE.ink.W);
   });
 
   it('picks a style and closes the list', async () => {

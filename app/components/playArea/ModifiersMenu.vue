@@ -40,14 +40,12 @@
         :class="[
           'pt-counters col-span-full flex flex-col items-center gap-2 rounded-md border p-4 transition-colors',
           ptCounters !== 0
-            ? 'border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/20'
-            : 'border-neutral-200 dark:border-neutral-700',
+            ? 'border-primary-400 bg-primary-900/20'
+            : 'border-neutral-700',
         ]"
       >
         <div class="flex items-center gap-3">
-          <span
-            class="flex items-center gap-1 text-neutral-700 dark:text-neutral-300"
-          >
+          <span class="flex items-center gap-1 text-neutral-300">
             <span class="ms ms-counter-minus ms-2x" />
             -1/-1
           </span>
@@ -63,9 +61,7 @@
                 battlefield.setModifierCount(card, PT_COUNTERS, value ?? 0)
             "
           />
-          <span
-            class="flex items-center gap-1 text-neutral-700 dark:text-neutral-300"
-          >
+          <span class="flex items-center gap-1 text-neutral-300">
             +1/+1
             <span class="ms ms-counter-plus ms-2x" />
           </span>
@@ -81,8 +77,8 @@
         :class="[
           'modifier-card flex flex-col items-center gap-1 rounded-md border p-4 text-center transition-colors',
           getModCount(modifier.key) > 0
-            ? 'border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/20'
-            : 'border-neutral-200 dark:border-neutral-700',
+            ? 'border-primary-400 bg-primary-900/20'
+            : 'border-neutral-700',
         ]"
       >
         <SharedModifierSymbol
@@ -90,7 +86,7 @@
           class="ms-2x"
         />
 
-        <span class="truncate text-neutral-700 dark:text-neutral-300">
+        <span class="truncate text-neutral-300">
           {{ modifier.name }}
         </span>
 

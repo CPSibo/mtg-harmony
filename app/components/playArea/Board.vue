@@ -154,7 +154,6 @@ import { storeToRefs } from 'pinia';
 import {
   useDevicePixelRatio,
   useEventListener,
-  useMutationObserver,
   useWindowSize,
 } from '@vueuse/core';
 import {
@@ -748,17 +747,9 @@ const backdropStyle = computed(() => {
 // The themed background's tiles and spotlights (#246), rebuilt only when its
 // settings change; it reads the pan and zoom from the variables above. The
 // backdrop fades out while they're built and back in once they're set. The
-// lattice is rendered for the zoom and pixel ratio once the zoom rests, in
-// the colors of the theme that shows: Nuxt UI puts `dark` on <html>.
+// lattice is rendered for the zoom and pixel ratio once the zoom rests.
 const backgroundVarsEl = useTemplateRef('backgroundVars');
 const { pixelRatio } = useDevicePixelRatio();
-const root = document.documentElement;
-const dark = ref(root.classList.contains('dark'));
-useMutationObserver(
-  root,
-  () => (dark.value = root.classList.contains('dark')),
-  { attributeFilter: ['class'] },
-);
 const boardColors = useBoardColors();
 const background = useBoardBackground(
   () => backgroundVarsEl.value,
@@ -767,7 +758,6 @@ const background = useBoardBackground(
   () => settings.boardSpotlightsEnabled,
   {
     resolution: () => scale.value * pixelRatio.value,
-    dark: () => dark.value,
     emblems: () => settings.boardEmblemStyle,
   },
 );
@@ -1221,7 +1211,7 @@ const showCardModifiers = (card: BoardCard) => {
 }
 
 /* The themed background (#246) replaces the grid lines with spotlights under
-   the lattice tiles, built in the colors of the theme that shows. */
+   the lattice tiles. */
 .board-backdrop--themed {
   background-image: var(--spots);
   background-size: calc(var(--spots-width) * var(--s))

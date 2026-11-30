@@ -42,15 +42,13 @@ const smallScreen = useSmallScreen();
 const bigMenus = computed(() => inputMode.isTouch || smallScreen.value);
 const menuSize = computed(() => (bigMenus.value ? 'xl' : 'md'));
 /**
- * The panel stands out from the board in both themes: Nuxt UI's default is
- * the board's own `bg-default` with a faint ring. In light, a stronger ring
- * and shadow set the white panel off; in dark, it's raised a step. Either
- * way the hover highlight is `bg-accented`, as Nuxt UI's `bg-elevated/50`
- * barely shows on the raised panel.
+ * The panel stands out from the board: Nuxt UI's default is the board's own
+ * `bg-default` with a faint ring, so it's raised a step, with a stronger ring
+ * and a shadow. The hover highlight is `bg-accented`, as Nuxt UI's
+ * `bg-elevated/50` barely shows on the raised panel.
  */
 const PANEL = {
-  content:
-    'dark:bg-elevated ring-accented shadow-xl shadow-black/25 dark:shadow-black/50',
+  content: 'bg-elevated ring-accented shadow-xl shadow-black/50',
   item: 'data-highlighted:before:bg-accented data-[state=open]:before:bg-accented',
 };
 const menuUi = computed(() =>

@@ -8,9 +8,13 @@ import {
   type MockInstance,
 } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
-import type { BoardColor } from '~/features/boardBackground/colors';
+import {
+  DARK_PALETTE,
+  type BoardColor,
+} from '~/features/boardBackground/colors';
 import type { EmblemStyle } from '~/features/boardBackground/emblems';
 import { bitmapUrl, rasterUrl } from '~/features/boardBackground/images';
+import { buildTile, svgUrl } from '~/features/boardBackground/tile';
 import { useBoardBackground } from '~/features/boardBackground/useBoardBackground';
 
 // happy-dom has no canvas or image decoding: stand in for both. Tiles are
@@ -54,7 +58,6 @@ function setup({
   lodFadeMs = 0,
   settleMs = 0,
   detail = 1,
-  night = false,
   style = 'deco' as EmblemStyle,
 } = {}) {
   const el = document.createElement('div');
@@ -62,7 +65,6 @@ function setup({
   const colors = ref<BoardColor[]>(picked);
   const spotlights = ref(wash);
   const resolution = ref(detail);
-  const dark = ref(night);
   const emblems = ref<EmblemStyle>(style);
   const scope = effectScope();
   const bg = scope.run(() =>
@@ -76,7 +78,6 @@ function setup({
         resolution: () => resolution.value,
         settleMs,
         lodFadeMs: () => lodFadeMs,
-        dark: () => dark.value,
         emblems: () => emblems.value,
       },
     ),
@@ -87,7 +88,6 @@ function setup({
     colors,
     spotlights,
     resolution,
-    dark,
     emblems,
     scope,
     bg,
@@ -108,7 +108,7 @@ describe('useBoardBackground', () => {
     scope.stop();
   });
 
-  it('builds only the theme that shows', async () => {
+  it('builds the tiles once', async () => {
     const { bg, scope } = setup({ picked: ['W', 'U'] });
     await vi.waitFor(() => expect(bg.shown.value).toBe(true));
     expect(vi.mocked(rasterUrl)).toHaveBeenCalledTimes(1);
@@ -116,18 +116,14 @@ describe('useBoardBackground', () => {
     scope.stop();
   });
 
-  it('rebuilds in the other theme’s colors when the theme changes', async () => {
-    const { el, dark, bg, scope } = setup({ picked: ['W', 'U'] });
+  // #303: one dark theme, whatever the OS is set to.
+  it('draws the lattice in the dark palette', async () => {
+    const { bg, scope } = setup({ picked: ['W', 'U'] });
     await vi.waitFor(() => expect(bg.shown.value).toBe(true));
-    const light = tile(el);
-    const lightSvg = vi.mocked(rasterUrl).mock.calls[0]![0];
-    dark.value = true;
-    await vi.waitFor(() => expect(tile(el)).not.toBe(light));
-    expect(vi.mocked(rasterUrl).mock.calls.at(-1)![0]).not.toBe(lightSvg);
-    expect(revoke).toHaveBeenCalledWith(light.slice(5, -2));
+    expect(vi.mocked(rasterUrl).mock.calls[0]![0]).toBe(
+      svgUrl(buildTile(['W', 'U'], DARK_PALETTE, 'deco').svg),
+    );
     scope.stop();
-    el.removeAttribute('style');
-    expect(leaked(el)).toEqual([]);
   });
 
   // #250

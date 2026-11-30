@@ -139,7 +139,7 @@ const PREVIEW_STRENGTH = 0.85;
 
 /**
  * One medallion on its own, for the emblem style picker (#250): the motif
- * inside its ring, in the theme's colors but stronger than on the board.
+ * inside its ring, in the board's colors but stronger than on the board.
  */
 export function emblemPreview(
   style: EmblemStyle,

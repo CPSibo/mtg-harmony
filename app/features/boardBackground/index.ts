@@ -13,7 +13,6 @@ export {
 export {
   spotlightTile,
   DARK_SPOTLIGHTS,
-  LIGHT_SPOTLIGHTS,
   type SpotlightTile,
 } from './spotlights';
 export { shuffleLayout, seededRandom } from './shuffle';
