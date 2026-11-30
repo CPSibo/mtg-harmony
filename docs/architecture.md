@@ -724,9 +724,17 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   the confirms. The content mounts only while open. Closing calls `close()` at once, so the page is usable while it
   fades out (`dialog.css`: transitions with `allow-discrete`, `@starting-style`). Its default classes are in
   `@layer components`, so a dialog's `ui` and `class` utilities win without merging class lists.
-- **Inside a modal dialog, portals go into it.** It provides Nuxt UI's `portalTargetInjectionKey`, so selects,
-  menus and tooltips in it render inside the dialog, not behind it. The toaster's portal follows the modal dialog
+- **Inside a modal dialog, portals go into it.** It provides Nuxt UI's `portalTargetInjectionKey`, so selects
+  and tooltips in it render inside the dialog, not behind it. The toaster's portal follows the modal dialog
   opened last (`topModalLayer` in `dialogLayers.ts`), so toasts stay visible and clickable over it.
+- **Menus are `AppMenu`, on the Popover API** (#306): `popover="auto"` gives the top layer, above an open modal, and
+  light dismiss. It follows the ARIA menu pattern (arrow keys, Home and End, typeahead, Escape, focus back to the
+  trigger) and keeps its keys from the app's shortcuts. It opens from the element in its slot, or with `open()` at
+  an element (the board's one copy menu, #302) or at a point (the board menu). There are no submenus. Items render
+  only while it's open. `utils/positionMenu.ts` places it, from `getBoundingClientRect()`, which includes the
+  board's transform: flipped to the side with more room, shifted into the viewport, its height capped. It moves
+  again on `resize` only: a press outside (a pan or a pinch) or the wheel outside (a zoom) closes it. Not floating-ui (18 kB at startup), and not CSS anchor
+  positioning, which too few iOS devices had in November 2026.
 - **`AppButton` copies `UButton`'s classes** for the colors, variants and sizes the app uses. Each color sets
   `--btn` and the variants paint with it; neutral uses the grays. Buttons that share edges sit in a wrapper with
   the `*:not-only:first:rounded-e-none …` classes, in place of `UFieldGroup`.

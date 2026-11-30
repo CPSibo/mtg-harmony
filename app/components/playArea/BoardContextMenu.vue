@@ -1,28 +1,20 @@
 <template>
   <!-- The board decides when the menu opens (see `createMenuGesture`), then
-       opens it here at a point. The trigger is a hidden point of its own:
-       made the board, Reka's own long press would fight the pan. Reka puts
-       its own ref on the trigger, so ours goes on the element around it. -->
-  <div
-    ref="anchor"
-    class="board-menu-anchor"
-    aria-hidden="true"
-  >
-    <UContextMenu
-      :items="items"
-      :size="menuSize"
-      :ui="menuUi"
-      @update:open="setOpened"
-    >
-      <span class="board-menu-trigger" />
-    </UContextMenu>
-  </div>
+       opens it here at a point. -->
+  <AppMenu
+    ref="menu"
+    :groups="groups"
+    label="Board"
+    :size="bigMenus ? 'xl' : 'md'"
+    :roomy="bigMenus"
+    raised
+  />
 </template>
 
 <script setup lang="ts">
-import UContextMenu from '@nuxt/ui/components/ContextMenu.vue';
 import type { Position } from '@vueuse/core';
 import { computed, useTemplateRef } from 'vue';
+import AppMenu from '~/components/shared/AppMenu.vue';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { boardMenuGroups } from '~/features/battlefield/contextMenu';
 import {
@@ -37,30 +29,15 @@ const battlefield = useBattlefieldStore();
 const registry = useWidgetRegistry();
 const inputMode = useInputModeStore();
 const smallScreen = useSmallScreen();
+const menu = useTemplateRef('menu');
 
 // Big enough for a finger, as the selection bar's menus (#237).
 const bigMenus = computed(() => inputMode.isTouch || smallScreen.value);
-const menuSize = computed(() => (bigMenus.value ? 'xl' : 'md'));
-/**
- * The panel stands out from the board: Nuxt UI's default is the board's own
- * `bg-default` with a faint ring, so it's raised a step, with a stronger ring
- * and a shadow. The hover highlight is `bg-accented`, as Nuxt UI's
- * `bg-elevated/50` barely shows on the raised panel.
- */
-const PANEL = {
-  content: 'bg-elevated ring-accented shadow-xl shadow-black/50',
-  item: 'data-highlighted:before:bg-accented data-[state=open]:before:bg-accented',
-};
-const menuUi = computed(() =>
-  bigMenus.value ? { ...PANEL, item: `${PANEL.item} py-3` } : PANEL,
-);
-
-const anchor = useTemplateRef('anchor');
 
 /** The board point the menu opened at, for Cast here. Read only on select. */
 let at: Position | undefined;
 
-const items = computed(() =>
+const groups = computed(() =>
   boardMenuGroups(registry.allCommands).map((group) =>
     group.map(({ cmd, label }) => ({
       label: label ?? commandLabel(cmd),
@@ -71,38 +48,14 @@ const items = computed(() =>
   ),
 );
 
-/** Opens the menu at a screen point. */
-function open(screen: Position) {
+/**
+ * Opens the menu at a screen point. From the keyboard, the first item takes
+ * focus, as the menu pattern has it.
+ */
+function open(screen: Position, fromKeyboard = false) {
   at = battlefield.boardPointFromScreen(screen) ?? undefined;
-  // Reka opens a context menu where its `contextmenu` event says.
-  anchor.value?.firstElementChild?.dispatchEvent(
-    new MouseEvent('contextmenu', {
-      bubbles: true,
-      cancelable: true,
-      clientX: screen.x,
-      clientY: screen.y,
-    }),
-  );
+  void menu.value?.open(screen, fromKeyboard ? 'first' : 'menu');
 }
 
-// Only read on demand, by the board's `contextmenu` guard: not reactive.
-let opened = false;
-const setOpened = (value: boolean) => (opened = value);
-
-defineExpose({ open, isOpen: () => opened });
+defineExpose({ open, isOpen: () => menu.value?.isOpen() ?? false });
 </script>
-
-<style scoped>
-.board-menu-anchor {
-  position: fixed;
-  inset: 0 auto auto 0;
-  width: 0;
-  height: 0;
-}
-
-.board-menu-trigger {
-  display: block;
-  width: 0;
-  height: 0;
-}
-</style>

@@ -22,12 +22,12 @@
           :key="cmd.id"
         >
           <!-- A command with choices (Copy's modes) opens them as a menu. -->
-          <UDropdownMenu
+          <AppMenu
             v-if="cmd.choices"
-            :items="choiceItems(cmd)"
-            :content="{ side: 'bottom' }"
-            :size="menuSize"
-            :ui="menuUi"
+            :groups="[choiceItems(cmd)]"
+            :size="bigMenus ? 'xl' : 'md'"
+            align="center"
+            :roomy="bigMenus"
           >
             <AppButton
               :icon="cmd.icon"
@@ -37,7 +37,7 @@
               :title="commandLabel(cmd)"
               :aria-label="commandLabel(cmd)"
             />
-          </UDropdownMenu>
+          </AppMenu>
           <AppButton
             v-else
             :icon="cmd.icon"
@@ -49,12 +49,12 @@
             @click="registry.run(cmd)"
           />
         </template>
-        <UDropdownMenu
+        <AppMenu
           v-if="menu.length"
-          :items="menu"
-          :content="{ side: 'bottom' }"
-          :size="menuSize"
-          :ui="menuUi"
+          :groups="menu"
+          :size="bigMenus ? 'xl' : 'md'"
+          align="center"
+          :roomy="bigMenus"
         >
           <AppButton
             icon="i-lucide-ellipsis"
@@ -64,7 +64,7 @@
             title="More"
             aria-label="More"
           />
-        </UDropdownMenu>
+        </AppMenu>
         <AppButton
           icon="i-lucide-x"
           color="neutral"
@@ -81,7 +81,7 @@
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
+import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
 import { computed } from 'vue';
 import LayoutSelectButton from '~/components/layout/SelectButton.vue';
 import { useSelectionStore } from '~/features/battlefield';
@@ -98,11 +98,9 @@ const inputMode = useInputModeStore();
 const smallScreen = useSmallScreen();
 /**
  * Menu entries big enough for a finger on touch or a small screen (#237):
- * Nuxt UI's largest size, and about 48px tall.
+ * the largest size, and about 48px tall.
  */
 const bigMenus = computed(() => inputMode.isTouch || smallScreen.value);
-const menuSize = computed(() => (bigMenus.value ? 'xl' : 'md'));
-const menuUi = computed(() => (bigMenus.value ? { item: 'py-3' } : {}));
 
 const registry = useWidgetRegistry();
 
@@ -116,25 +114,29 @@ const shown = computed(() => selection.mode || selection.size > 0);
 const buttons = computed(() =>
   registry.selectionCommands.filter((c) => c.bar === 'button'),
 );
-const choiceItems = (cmd: WidgetCommand) =>
+const choiceItems = (cmd: WidgetCommand): AppMenuItem[] =>
   (cmd.choices ?? []).map((c) => ({
     label: c.label,
     icon: c.icon,
     onSelect: () => registry.run(cmd, c),
   }));
-const menu = computed(() =>
-  registry.selectionCommands
-    .filter((c) => c.bar === 'menu')
-    .map((c) =>
-      c.choices
-        ? { label: commandLabel(c), icon: c.icon, children: choiceItems(c) }
-        : {
-            label: commandLabel(c),
-            icon: c.icon,
-            onSelect: () => registry.run(c),
-          },
-    ),
-);
+/**
+ * The "More…" menu: the commands without choices, then a group of choices
+ * for each command with them. Menus have no submenus (#306).
+ */
+const menu = computed(() => {
+  const cmds = registry.selectionCommands.filter((c) => c.bar === 'menu');
+  return [
+    cmds
+      .filter((c) => !c.choices)
+      .map<AppMenuItem>((c) => ({
+        label: commandLabel(c),
+        icon: c.icon,
+        onSelect: () => registry.run(c),
+      })),
+    ...cmds.filter((c) => c.choices).map(choiceItems),
+  ].filter((group) => group.length);
+});
 
 /** Clears the selection and leaves selection mode. */
 function clear() {

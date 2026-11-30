@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
 import UButton from '@nuxt/ui/components/Button.vue';
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
+import AppMenu from '~/components/shared/AppMenu.vue';
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import BoardCardStackActions from '~/components/playArea/BoardCardStackActions.vue';
@@ -33,10 +33,8 @@ describe('a stack’s action buttons', () => {
   // #302: the board holds the one copy menu.
   it('mounts no menu of its own', async () => {
     const { wrapper } = await mountActions();
-    expect(wrapper.findAllComponents(UDropdownMenu)).toHaveLength(0);
-    expect(
-      wrapper.findAllComponents({ name: 'DropdownMenuRoot' }),
-    ).toHaveLength(0);
+    expect(wrapper.findAllComponents(AppMenu)).toHaveLength(0);
+    expect(document.querySelector('[role=menu]')).toBeNull();
   });
 
   it('uses plain buttons, not Nuxt UI’s', async () => {

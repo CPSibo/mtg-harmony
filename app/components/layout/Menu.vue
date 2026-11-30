@@ -1,12 +1,12 @@
 <template>
-  <UDropdownMenu
-    :items="items"
-    size="xl"
-    :content="{
-      align: 'start',
-      side: 'bottom',
-      sideOffset: 8,
+  <AppMenu
+    :groups="groups"
+    :heading="{
+      label: 'MTG Harmony',
+      icon: 'i-lucide-flame',
+      color: 'primary',
     }"
+    size="xl"
   >
     <AppButton
       icon="i-lucide-menu"
@@ -15,31 +15,22 @@
       size="xl"
       title="Open menu"
     />
-  </UDropdownMenu>
+  </AppMenu>
 </template>
 
 <script setup lang="ts">
 import { useEventLogStore } from '~/features/eventLog';
 import { devToolsOpen } from '~/features/devTools/state';
 import AppButton from '~/components/shared/AppButton.vue';
-import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
+import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
 import { useFullscreen } from '@vueuse/core';
 import { computed } from 'vue';
-import type { DropdownMenuItem } from '@nuxt/ui';
 
 const eventLog = useEventLogStore();
 const fullscreen = useFullscreen();
 // Rebuilt only when fullscreen toggles (its icon); nothing else in it changes,
 // so it isn't a deep ref.
-const items = computed<DropdownMenuItem[][]>(() => [
-  [
-    {
-      label: 'MTG Harmony',
-      icon: 'i-lucide-flame',
-      color: 'primary',
-      type: 'label',
-    },
-  ],
+const groups = computed<AppMenuItem[][]>(() => [
   [
     {
       label: 'Settings',
@@ -50,7 +41,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
     {
       label: 'Event log',
       icon: 'i-lucide-scroll-text',
-      color: 'neutral',
       onSelect: () => eventLog.openWindow(),
     },
     {
@@ -58,7 +48,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
       icon: fullscreen.isFullscreen.value
         ? 'i-lucide-shrink'
         : 'i-lucide-expand',
-      color: 'neutral',
       onSelect: () => fullscreen.toggle(),
     },
     // Only in builds not from main (#268).
@@ -67,7 +56,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
           {
             label: 'Dev tools',
             icon: 'i-lucide-wrench',
-            color: 'neutral' as const,
             onSelect: () => (devToolsOpen.value = true),
           },
         ]
@@ -97,16 +85,12 @@ const items = computed<DropdownMenuItem[][]>(() => [
     {
       label: 'About',
       icon: 'i-lucide-info',
-      color: 'neutral',
       onSelect: () => emit('openAboutRequested'),
     },
     {
       label: 'Feedback',
       icon: 'i-lucide-bug',
-      color: 'neutral',
-      to: 'https://github.com/cpsibo/mtg-harmony/issues',
-      external: true,
-      target: '_blank',
+      href: 'https://github.com/cpsibo/mtg-harmony/issues',
     },
   ],
 ]);
