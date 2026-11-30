@@ -15,14 +15,6 @@
       @pointerdown="onPointerDown"
       @click="onClick"
     >
-      <!-- Where menus inside it and, for a modal, the toasts portal to. The
-           first child, so `divide-y` borders don't shift; draws nothing. -->
-      <div
-        ref="layer"
-        data-slot="layer"
-        class="contents"
-      />
-
       <template v-if="$slots.content">
         <div
           v-if="hasTitle || hasDescription"
@@ -123,6 +115,15 @@
           />
         </div>
       </template>
+
+      <!-- Where menus inside it and, for a modal, the toasts portal to. Last,
+           so they paint above everything in the dialog: its icons are masks,
+           which stack like positioned elements, in tree order. -->
+      <div
+        ref="layer"
+        data-slot="layer"
+        class="contents"
+      />
     </dialog>
   </Teleport>
 </template>

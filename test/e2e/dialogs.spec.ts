@@ -183,3 +183,33 @@ test('a menu inside a modal dialog opens above it', async ({ page }) => {
   await option.click();
   await expect(settings).toBeVisible();
 });
+
+// A menu portals into the dialog; it must paint above the dialog's own
+// positioned buttons, not under them.
+test('a menu in card details is drawn above the dialog', async ({ page }) => {
+  const boardCard = await castOne(page);
+  await boardCard.focus();
+  await boardCard.press('Enter');
+  const details = page.getByRole('dialog', { name: 'Card details' });
+  await details.getByRole('button', { name: 'Copy' }).click();
+  // A modal menu turns pointer events off outside it, which would hide from
+  // elementFromPoint what paints over it. Hit-test everything, as painted.
+  await page.addStyleTag({
+    content: 'dialog[open] * { pointer-events: auto !important; }',
+  });
+
+  for (const name of ['Copy card', 'Copy card + counters', 'Copy everything']) {
+    const item = page.getByRole('menuitem', { name, exact: true });
+    await expect(item).toBeVisible();
+    const box = (await item.boundingBox())!;
+    // Across its width, its icon included: covered anywhere is wrong.
+    const xs = [0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 0.95].map(
+      (f) => box.x + box.width * f,
+    );
+    const onTop = await page.evaluate(
+      `${JSON.stringify(xs)}.every((x) =>
+        !!document.elementFromPoint(x, ${box.y + box.height / 2})?.closest('[role=menuitem]'))`,
+    );
+    expect(onTop, name).toBe(true);
+  }
+});

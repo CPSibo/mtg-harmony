@@ -24,6 +24,12 @@
     transition-timing-function: var(--ease-out);
     transition-behavior: allow-discrete;
 
+    /* The portal layer comes last (AppDialog.vue) but isn't a part: no
+       divider under the part before it. */
+    & > :has(+ [data-slot='layer']:last-child) {
+      border-bottom-width: 0;
+    }
+
     /* `flex` would show a closed dialog. */
     &:not([open]) {
       display: none;
