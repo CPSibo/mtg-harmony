@@ -150,3 +150,19 @@
     @apply py-3;
   }
 }
+
+/* Nuxt UI's opening motion (#310); only a fade with reduced motion. */
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

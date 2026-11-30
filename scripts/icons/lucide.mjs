@@ -1,7 +1,7 @@
-// Writes app/assets/css/icons.css: one class per Lucide icon the app and
-// Nuxt UI use (`.i-lucide-copy`), drawn as a mask on the text color. They ship
-// in the bundle (#100) as CSS rather than JS (#304). Run with
-// `npm run icons:lucide` after adding an icon.
+// Writes app/assets/css/icons.css: one class per Lucide icon the app uses
+// (`.i-lucide-copy`), drawn as a mask on the text color. They ship in the
+// bundle (#100) as CSS rather than JS (#304). Run with `npm run icons:lucide`
+// after adding an icon.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -26,12 +26,9 @@ export function usedIcons(dir, ext) {
   return names;
 }
 
-/** The app's icons plus Nuxt UI's defaults (close buttons, chevrons, …). */
+/** The app's icons. */
 export function neededIcons() {
-  return new Set([
-    ...usedIcons(join(root, 'app'), ['.vue', '.ts']),
-    ...usedIcons(join(root, 'node_modules/@nuxt/ui/dist/shared'), ['.mjs']),
-  ]);
+  return usedIcons(join(root, 'app'), ['.vue', '.ts']);
 }
 
 /**

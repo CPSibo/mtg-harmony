@@ -129,7 +129,6 @@
 <script setup lang="ts">
 import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
 import AppButton from '~/components/shared/AppButton.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import AppInputNumber from '~/components/shared/AppInputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';

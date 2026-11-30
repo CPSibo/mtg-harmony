@@ -11,15 +11,14 @@ stores and is saved to `localStorage`. Cloudflare Pages serves the static build 
 | Piece       | Choice                                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Framework   | Vue 3 (`<script setup>`, TypeScript), mounted from `app/main.ts` into `index.html`                                                                           |
-| UI kit      | Nuxt UI through its Vite plugin, with no auto-imports, component registration or router                                                                      |
+| UI          | The app's own components in `components/shared/` (dialogs, menus, combobox, toasts, form controls), on the platform's `<dialog>` and Popover API (#300)      |
 | State       | Pinia setup stores                                                                                                                                           |
 | Utilities   | VueUse                                                                                                                                                       |
 | Styling     | Tailwind v4 (`app/assets/css/main.css`), dark only (#303), Lucide icons as CSS classes (`npm run icons:lucide`), a `mana-font` subset (`npm run fonts:mana`) |
 | Card data   | The [Scryfall API](https://scryfall.com/docs/api), called directly from the browser                                                                          |
 | Persistence | `localStorage`, serialized with [devalue](https://github.com/Rich-Harris/devalue); past games in IndexedDB via [idb](https://github.com/jakearchibald/idb)   |
 
-Every component, composable and Vue API is imported explicitly. `~` points to `app/`. See `AGENTS.md` for the
-import gotchas (`ULink`, `$fetch`).
+Every component, composable and Vue API is imported explicitly. `~` points to `app/`.
 
 `App.vue` is the whole page: the board, the corner buttons, the command palette, the Add Card window, and the
 confirmation dialogs. Settings, About and the confirmation dialogs are loaded lazily with `defineAsyncComponent`;
@@ -87,10 +86,10 @@ The flow:
 1. A feature builds its widget from its store (`createAddCardWidget(store)`).
 2. A small component (`AddCardWidgetComponent.vue`) registers it with `useWidgetRegistry()` on mount and
    unregisters it on unmount.
-3. `register()` binds each command's `kbds` with `useShortcuts` (`composables/useShortcuts.ts`, #308), in Nuxt UI's
-   `defineShortcuts` syntax. Chords use a dash: `b-a` means "b, then a" within 800 ms. Modifiers use an underscore:
-   `meta_shift_z` (`meta` is Ctrl off a Mac). Space is `space`. Keys typed into a text field or editable text are
-   ignored. It returns the function that unregisters them.
+3. `register()` binds each command's `kbds` with `useShortcuts` (`composables/useShortcuts.ts`, #308), in the syntax
+   of Nuxt UI's `defineShortcuts`, which it replaced. Chords use a dash: `b-a` means "b, then a" within 800 ms.
+   Modifiers use an underscore: `meta_shift_z` (`meta` is Ctrl off a Mac). Space is `space`. Keys typed into a text
+   field or editable text are ignored. It returns the function that unregisters them.
 4. The registry's `paletteGroups` turns every widget into a group of `AppCombobox` items. The palette
    (`features/palette/components/FloatingBar.vue`) opens with `/` or the search button at the top of the screen.
 
@@ -721,13 +720,14 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   fixed to a screen edge adds `env(safe-area-inset-*)` to its offset, as the corner buttons do.
 - **The mount element keeps `class="isolate"`** (`index.html`). The toasts and the non-modal dialogs teleport to the
   body and rely on it for stacking.
-- **`<html>` keeps `class="dark"`** (`index.html`), and Nuxt UI's `colorMode` is off (`vite.config.ts`): the app is
-  dark only (#303). `main.css` sets Nuxt UI's colors to their dark values itself; the class is for the `dark:`
-  classes inside Nuxt UI's components. Don't write `dark:` variants in `app/`.
-- **Icons are CSS classes, Nuxt UI's too** (#304). `npm run icons:lucide` writes `icons.css`, a class per Lucide
-  icon. Nuxt UI's components still take `icon: 'i-lucide-…'` strings: the `own-icons` plugin in `vite.config.ts`
-  points their `Icon.vue` at `AppIcon`, which renders the class, and empties their Iconify plugin. An icon can't be
-  restyled through its SVG (`stroke-width`); `.icon-heavy` is a thicker-stroke version of the modifier symbols.
+- **The app is dark only** (#303). `main.css` defines the theme (#310): the named colors (`primary` is fuchsia,
+  `neutral` zinc) and the semantic ones (`text-muted`, `bg-elevated`, `ring-accented`…) in `@theme` blocks, from
+  `--ui-*` values on `:root` at their dark values, with `color-scheme: dark`. There's no `dark` class or
+  `dark:` variant.
+- **Icons are CSS classes** (#304). `npm run icons:lucide` writes `icons.css`, a class per Lucide icon used in
+  `app/`. Menu items, toasts and widget commands take `icon: 'i-lucide-…'` strings, or a component such as
+  `manaIcon`'s; `AppIcon` renders either. An icon can't be restyled through its SVG (`stroke-width`); `.icon-heavy`
+  is a thicker-stroke version of the modifier symbols.
 - **Dialogs are `AppDialog`, a native `<dialog>`** (#305), with `UModal`'s props, slots and `ui` keys. Modal ones open
   with `showModal()`: the top layer, an inert page behind, Escape through `cancel`, a backdrop click to dismiss, and
   focus back to the opener. `modal: false` (Add Card, the palette, On-deck, dev tools) uses `show()`, and
@@ -735,16 +735,15 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   the confirms. The content mounts only while open. Closing calls `close()` at once, so the page is usable while it
   fades out (`dialog.css`: transitions with `allow-discrete`, `@starting-style`). Its default classes are in
   `@layer components`, so a dialog's `ui` and `class` utilities win without merging class lists.
-- **Inside a modal dialog, portals go into it.** It provides Nuxt UI's `portalTargetInjectionKey`, so selects
-  and tooltips in it render inside the dialog, not behind it. The toaster's portal follows the modal dialog
-  opened last (`topModalLayer` in `dialogLayers.ts`), so toasts stay visible and clickable over it.
-- **Toasts are `AppToaster`** (#308), on a module-level store: `useToast().add({...})` takes Nuxt UI's options
-  (`title`, `description`, `icon`, `color`, `duration`, `close`, `actions`). Adding one under an id already showing
+- **Toasts follow the modal dialog opened last.** A modal makes the page behind it inert, so the toaster's
+  portal moves into it (`topModalLayer` in `dialogLayers.ts`), and toasts stay visible and clickable over it.
+  Menus need no portal: they're in the top layer.
+- **Toasts are `AppToaster`** (#308), on a module-level store: `useToast().add({...})` takes the options Nuxt UI's
+  did (`title`, `description`, `icon`, `color`, `duration`, `close`, `actions`). Adding one under an id already showing
   replaces it, pulses it and restarts its time. The newest five show, at the bottom right. They wait while
   hovered, focused or in a background window; Escape closes the focused one; an action closes its toast. The
   list is a polite live region, and an error toast is an `alert`, so screen readers read each as it comes. There is no swipe to dismiss
-  and no F8 hotkey. The motion is in `toast.css`, on a `TransitionGroup`; UApp's own toaster is off
-  (`:toaster="null"`).
+  and no F8 hotkey. The motion is in `toast.css`, on a `TransitionGroup`.
 - **Menus are `AppMenu`, on the Popover API** (#306): `popover="auto"` gives the top layer, above an open modal, and
   light dismiss. It follows the ARIA menu pattern (arrow keys, Home and End, typeahead, Escape, focus back to the
   trigger) and keeps its keys from the app's shortcuts. It opens from the element in its slot, or with `open()` at
@@ -753,7 +752,7 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   board's transform: flipped to the side with more room, shifted into the viewport, its height capped. It moves
   again on `resize` only: a press outside (a pan or a pinch) or the wheel outside (a zoom) closes it. Not floating-ui (18 kB at startup), and not CSS anchor
   positioning, which too few iOS devices had in November 2026.
-- **`AppButton` copies `UButton`'s classes** for the colors, variants and sizes the app uses. Each color sets
+- **`AppButton` has Nuxt UI's `UButton` classes** for the colors, variants and sizes the app uses. Each color sets
   `--btn` and the variants paint with it; neutral uses the grays. Buttons that share edges sit in a wrapper with
   the `*:not-only:first:rounded-e-none …` classes, in place of `UFieldGroup`.
 - **Board card sizes are CSS variables** (`--card-short-side`, `--card-long-side` in `main.css`), scaled per

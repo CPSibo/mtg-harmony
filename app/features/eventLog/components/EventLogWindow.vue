@@ -186,7 +186,6 @@ import AppButton from '~/components/shared/AppButton.vue';
 import AppInput from '~/components/shared/AppInput.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import { useToast } from '~/composables/useToast';
 import { refDebounced } from '@vueuse/core';

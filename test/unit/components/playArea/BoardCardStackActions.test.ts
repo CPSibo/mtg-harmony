@@ -1,8 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
-import UButton from '@nuxt/ui/components/Button.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';
 import AppMenu from '~/components/shared/AppMenu.vue';
-import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import BoardCardStackActions from '~/components/playArea/BoardCardStackActions.vue';
 import { useBattlefieldStore } from '~/features/battlefield';
@@ -37,10 +35,8 @@ describe('a stack’s action buttons', () => {
     expect(document.querySelector('[role=menu]')).toBeNull();
   });
 
-  it('uses plain buttons, not Nuxt UI’s', async () => {
+  it('uses plain buttons', async () => {
     const { wrapper } = await mountActions();
-    expect(wrapper.findAllComponents(UButton)).toHaveLength(0);
-    expect(wrapper.findAllComponents(UIcon)).toHaveLength(0);
     expect(wrapper.findAll('button')).toHaveLength(4);
   });
 

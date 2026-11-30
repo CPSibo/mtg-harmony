@@ -2,8 +2,8 @@ import type { Component } from 'vue';
 import type { Position } from '@vueuse/core';
 
 /**
- * An Iconify name (`i-lucide-…`), or a component, such as a mana symbol from
- * `manaIcon` (#237). Nuxt UI renders either.
+ * A Lucide class (`i-lucide-…`), or a component, such as a mana symbol from
+ * `manaIcon` (#237). `AppIcon` renders either.
  */
 export type WidgetIcon = string | Component;
 

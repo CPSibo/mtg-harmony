@@ -293,7 +293,6 @@ import SettingsBoardColorPicker from '~/components/settings/BoardColorPicker.vue
 import { useBoardColors } from '~/features/boardBackground/useBoardColors';
 import SettingsEmblemStylePicker from '~/components/settings/EmblemStylePicker.vue';
 import SettingsSection from '~/components/settings/SettingsSection.vue';
-// Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import AppInputNumber from '~/components/shared/AppInputNumber.vue';
 import AppDialog from '~/components/shared/AppDialog.vue';

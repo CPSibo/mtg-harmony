@@ -6,7 +6,6 @@ import './assets/css/main.css';
 import './assets/css/icons.css';
 import './assets/css/mana-overrides.css';
 
-import ui from '@nuxt/ui/vue-plugin';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './App.vue';
@@ -15,7 +14,7 @@ import { showStartupFailure } from './startupRecovery';
 import { claimSaves, showOpenElsewhere, TAB_LOCK } from './tabOwnership';
 import { flushSaves, stopSaving } from './composables/useLocalStorage';
 
-const app = createApp(App).use(createPinia()).use(ui);
+const app = createApp(App).use(createPinia());
 
 // A store that can't read its saved data throws while the app starts. Show
 // a way out instead of a blank page (#154). Errors after startup are only
