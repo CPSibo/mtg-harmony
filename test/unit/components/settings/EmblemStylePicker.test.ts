@@ -11,6 +11,12 @@ const radios = () => [
   ...document.querySelectorAll<HTMLButtonElement>('[role="radio"]'),
 ];
 
+/** Waits for every style to load and draw its previews (#325). */
+const previewsDrawn = () =>
+  vi.waitFor(() =>
+    expect(document.querySelectorAll('[role="radio"] img')).toHaveLength(54),
+  );
+
 /** Waits for the list to open or close; the modal animates. */
 async function settle() {
   for (let i = 0; i < 5; i++) await nextTick();
@@ -41,6 +47,7 @@ describe('EmblemStylePicker', () => {
       'Mana symbols, coin',
     ]);
     expect(radios()[6]!.getAttribute('aria-checked')).toBe('true');
+    await previewsDrawn();
     expect(radios()[0]!.getAttribute('aria-checked')).toBe('false');
     for (const radio of radios()) {
       const previews = radio.querySelectorAll('img');
@@ -57,6 +64,7 @@ describe('EmblemStylePicker', () => {
     mountInApp(EmblemStylePicker);
     button().click();
     await settle();
+    await previewsDrawn();
     const src = radios()[0]!.querySelector('img')!.getAttribute('src')!;
     expect(decodeURIComponent(src)).toContain(DARK_PALETTE.ink.W);
   });

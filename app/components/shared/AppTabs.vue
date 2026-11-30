@@ -62,7 +62,7 @@ import AppIcon from '~/components/shared/AppIcon';
  * item's panel is the slot named by its `slot`.
  */
 
-export interface AppTabsItem {
+interface AppTabsItem {
   label: string;
   icon?: string;
   slot: string;

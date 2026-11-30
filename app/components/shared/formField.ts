@@ -7,7 +7,7 @@ import {
 } from 'vue';
 
 /** What an `AppFormField` tells the control inside it (#309). */
-export interface FormFieldContext {
+interface FormFieldContext {
   /** The control's id, which the field's label points at. */
   id: string;
   /** The description's id, for `aria-describedby`. */

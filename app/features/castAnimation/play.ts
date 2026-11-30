@@ -185,7 +185,7 @@ async function land(target: HTMLElement, landing: CastLanding) {
 }
 
 /** `inner`'s shape, as big as fits in `outer` and centered in it. */
-export function fitInside(inner: ScreenRect, outer: ScreenRect): ScreenRect {
+function fitInside(inner: ScreenRect, outer: ScreenRect): ScreenRect {
   const scale =
     inner.width && inner.height
       ? Math.min(outer.width / inner.width, outer.height / inner.height)

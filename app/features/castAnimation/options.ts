@@ -5,12 +5,7 @@ export const CAST_FLIGHTS = ['off', 'tilt', 'arc'] as const;
 export type CastFlight = (typeof CAST_FLIGHTS)[number];
 
 /** What happens where a cast card lands (#124). */
-export const CAST_LANDINGS = [
-  'none',
-  'sparkle',
-  'ring',
-  'sparkleRing',
-] as const;
+const CAST_LANDINGS = ['none', 'sparkle', 'ring', 'sparkleRing'] as const;
 export type CastLanding = (typeof CAST_LANDINGS)[number];
 
 export const CAST_FLIGHT_DEFAULT: CastFlight = 'tilt';

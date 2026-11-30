@@ -11,7 +11,7 @@ export type MenuPress = Pick<
   'pointerId' | 'pointerType' | 'button' | 'ctrlKey' | 'clientX' | 'clientY'
 >;
 
-export interface MenuGestureOptions {
+interface MenuGestureOptions {
   /** Opens the menu at a screen point. */
   open: (at: Position) => void;
   /** Whether the menu may open at all, say not while attaching. */
@@ -129,7 +129,7 @@ export function createMenuGesture({
 }
 
 /** A command in the board menu, under the name it has there. */
-export interface BoardMenuItem {
+interface BoardMenuItem {
   cmd: WidgetCommand;
   label?: string;
 }

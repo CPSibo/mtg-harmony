@@ -7,10 +7,10 @@ import type { ScryfallCard } from '~/types/Scryfall';
  * be cast as a creature later. Not a zone system: each value is its own
  * decision, and only what a mechanic needs is here.
  */
-export type Presence = 'battlefield' | 'adventure';
+type Presence = 'battlefield' | 'adventure';
 
 /** Where the card is: unset is on the battlefield. */
-export function presenceOf(card: BoardCard): Presence {
+function presenceOf(card: BoardCard): Presence {
   return card.presence ?? 'battlefield';
 }
 

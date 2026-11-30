@@ -5,7 +5,7 @@ import type { Position } from '@vueuse/core';
  * A Lucide class (`i-lucide-…`), or a component, such as a mana symbol from
  * `manaIcon` (#237). `AppIcon` renders either.
  */
-export type WidgetIcon = string | Component;
+type WidgetIcon = string | Component;
 
 export interface WidgetCommand {
   id: string;

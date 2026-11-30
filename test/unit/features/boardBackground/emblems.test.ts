@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import b from 'mana-font/svg/b.svg?raw';
 import c from 'mana-font/svg/c.svg?raw';
 import g from 'mana-font/svg/g.svg?raw';
@@ -12,8 +12,12 @@ import {
   emblemBody,
   emblemStyleName,
   isEmblemStyle,
+  loadEmblemStyles,
 } from '~/features/boardBackground/emblems';
 import { glyphPath } from '~/features/boardBackground/emblems/mana';
+
+// The drawing code loads on demand (#325).
+beforeAll(() => loadEmblemStyles());
 
 const KEYS: MotifKey[] = ['W', 'U', 'B', 'R', 'G', 'C', 'N'];
 
@@ -47,10 +51,10 @@ describe('emblem styles', () => {
     },
   );
 
-  it('draws each emblem once and keeps it', () => {
-    const style = EMBLEM_STYLES.find((s) => s.id === 'knot')!;
+  it('draws each emblem once and keeps it', async () => {
+    const draw = await EMBLEM_STYLES.find((s) => s.id === 'knot')!.load();
     expect(emblemBody('knot', 'W')).toBe(emblemBody('knot', 'W'));
-    expect(emblemBody('knot', 'W')).toBe(style.draw('W'));
+    expect(emblemBody('knot', 'W')).toBe(draw('W'));
   });
 
   it('tells a style from anything else', () => {

@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
   DARK_PALETTE,
   type BoardColor,
 } from '~/features/boardBackground/colors';
-import { emblemBody } from '~/features/boardBackground/emblems';
+import {
+  emblemBody,
+  loadEmblemStyles,
+} from '~/features/boardBackground/emblems';
 import {
   buildTile,
   CELL,
@@ -12,6 +15,9 @@ import {
   svgDataUri,
   svgUrl,
 } from '~/features/boardBackground/tile';
+
+// The drawing code loads on demand (#325).
+beforeAll(() => loadEmblemStyles());
 
 /** Each placed motif: the cell center it's drawn at, and its key. */
 function placed(svg: string) {

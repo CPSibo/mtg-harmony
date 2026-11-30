@@ -26,7 +26,7 @@ import {
   type EmblemStyle,
 } from '~/features/boardBackground/emblems';
 import { prefersReducedData } from '~/utils/saveData';
-export interface AppSettings {
+interface AppSettings {
   /** Whether the Screen Wake Lock API is requested. */
   wakeLockEnabled: boolean;
 

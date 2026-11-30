@@ -23,5 +23,6 @@ export {
   EMBLEM_STYLES,
   emblemStyleName,
   isEmblemStyle,
+  loadEmblemStyles,
   type EmblemStyle,
 } from './emblems';

@@ -15,7 +15,7 @@ export const ARCHIVE_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
  * About 100 long games. The log window holds them all in memory while it's
  * open, so not more (#173).
  */
-export const ARCHIVE_MAX_ENTRIES = 100_000;
+const ARCHIVE_MAX_ENTRIES = 100_000;
 
 const DB_NAME = 'mtg-harmony';
 /**
@@ -65,7 +65,7 @@ async function open(): Promise<IDBPDatabase<ArchiveSchema> | null> {
  * there never will be an archive. `failed`: there is one, but this write
  * didn't land (storage full, a transient error), so it's worth retrying.
  */
-export type ArchiveResult = 'archived' | 'unavailable' | 'failed';
+type ArchiveResult = 'archived' | 'unavailable' | 'failed';
 
 /**
  * Adds `entries` to the archive, one record per game, then drops games past

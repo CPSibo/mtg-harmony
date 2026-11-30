@@ -15,7 +15,7 @@ export interface Rect {
   bottom: number;
 }
 
-export interface MenuPlacement {
+interface MenuPlacement {
   /** An element's rect, or a point (a context menu opens at the pointer). */
   anchor: Rect | { x: number; y: number };
   /** The menu's natural size. */

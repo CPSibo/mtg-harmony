@@ -1,9 +1,9 @@
 import { useLocalStorage } from '~/composables/useLocalStorage';
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
-export type InputMode = 'touch' | 'cursor';
+type InputMode = 'touch' | 'cursor';
 
-export interface InputModeState {
+interface InputModeState {
   inputMode: InputMode;
 }
 

@@ -23,7 +23,7 @@ import { useSettingsStore } from '~/stores/settings';
 import type { BoardCard } from '~/types/PlayArea';
 import type { Position } from '@vueuse/core';
 
-export interface DiscordFetcherStore {
+interface DiscordFetcherStore {
   queue: BoardCard[];
   current: BoardCard | null;
   stepsBack: number;

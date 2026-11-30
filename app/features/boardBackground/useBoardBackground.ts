@@ -1,7 +1,11 @@
 import { refDebounced } from '@vueuse/core';
 import { computed, onScopeDispose, readonly, ref, watch, type Ref } from 'vue';
 import { DARK_PALETTE, type BoardColor } from './colors';
-import { DEFAULT_EMBLEM_STYLE, type EmblemStyle } from './emblems';
+import {
+  DEFAULT_EMBLEM_STYLE,
+  loadEmblemStyles,
+  type EmblemStyle,
+} from './emblems';
 import { bitmapUrl, preloadImages, rasterUrl } from './images';
 import { DARK_SPOTLIGHTS, spotlightTile } from './spotlights';
 import { buildTile, svgUrl } from './tile';
@@ -9,15 +13,15 @@ import { buildTile, svgUrl } from './tile';
 /** How long the backdrop takes to fade out; `.board-layer--hidden` matches it. */
 export const FADE_OUT_MS = 150;
 /** How long the zoom must rest before the tiles are rendered for it again. */
-export const SETTLE_MS = 300;
+const SETTLE_MS = 300;
 /** The largest a rendered tile gets, in pixels a side. */
-export const MAX_TILE_PX = 4096;
+const MAX_TILE_PX = 4096;
 /** How long one level of detail crossfades into the next; `.board-tile--in` matches it. */
 export const LOD_FADE_MS = 300;
 /** How many levels of detail are kept for the selection, to zoom back to without rendering. */
-export const MAX_LEVELS = 6;
+const MAX_LEVELS = 6;
 
-export interface BoardBackgroundOptions {
+interface BoardBackgroundOptions {
   /** How long to wait for the fade out before swapping. */
   fadeOutMs?: () => number;
   /** Device px per board px, which the tiles are rendered for: zoom × pixel ratio. */
@@ -30,7 +34,7 @@ export interface BoardBackgroundOptions {
   emblems?: () => EmblemStyle;
 }
 
-export interface BoardBackground {
+interface BoardBackground {
   /** Whether the themed background is what's set, rather than the grid. */
   themed: Readonly<Ref<boolean>>;
   /** False while the backdrop should be faded out: while loading or swapping. */
@@ -49,7 +53,7 @@ export interface BoardBackground {
  * so a zoom re-renders them only now and then, and they're never scaled down
  * by more than √2.
  */
-export function detailStep(resolution: number): number {
+function detailStep(resolution: number): number {
   return Math.SQRT2 ** Math.ceil(2 * Math.log2(Math.max(resolution, 1 / 64)));
 }
 
@@ -273,6 +277,8 @@ async function build(selection: string, detail: number): Promise<Built> {
   const [style, colors = '', wash] = selection.split(' ');
   const washed = wash === '+';
   const picked = [...colors] as BoardColor[];
+  // Only the style shown loads its drawing code (#325).
+  await loadEmblemStyles([style as EmblemStyle]);
   const tile = buildTile(picked, DARK_PALETTE, style as EmblemStyle);
   const lattice: Lattice = { svg: svgUrl(tile.svg), size: tile.size, detail };
   const s = washed ? spotlightTile(picked, DARK_SPOTLIGHTS) : null;

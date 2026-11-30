@@ -10,7 +10,7 @@ export type ExportRange = 'game' | 'today' | 'all';
 export type ExportCards = 'cast' | 'fetched' | 'all';
 export type ExportFormat = 'text' | 'csv';
 
-export interface ExportOptions {
+interface ExportOptions {
   range: ExportRange;
   cards: ExportCards;
   /** The current game, for `range: 'game'`. */

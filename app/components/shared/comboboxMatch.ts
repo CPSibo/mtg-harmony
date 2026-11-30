@@ -5,7 +5,7 @@
  */
 
 /** Where a match is in a text, `end` exclusive. */
-export interface MatchRange {
+interface MatchRange {
   start: number;
   end: number;
 }
@@ -104,19 +104,19 @@ export function matchText(
   return match;
 }
 
-export interface MatchableItem {
+interface MatchableItem {
   label: string;
   description?: string;
 }
 
-export interface MatchableGroup<T> {
+interface MatchableGroup<T> {
   id: string;
   items: T[];
   /** Already searched elsewhere (Add Card's results are Scryfall's): kept as is. */
   ignoreFilter?: boolean;
 }
 
-export interface FilteredGroup<T, G> {
+interface FilteredGroup<T, G> {
   group: G;
   items: { item: T; match: ItemMatch | undefined }[];
 }

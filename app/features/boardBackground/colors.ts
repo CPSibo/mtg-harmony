@@ -24,9 +24,6 @@ export const BOARD_COLOR_NAMES: Readonly<Record<BoardColor, string>> =
     C: 'Colorless',
   });
 
-export const isBoardColor = (v: unknown): v is BoardColor =>
-  typeof v === 'string' && (BOARD_COLORS as readonly string[]).includes(v);
-
 /** The valid colors in `list`, once each, in board order. */
 export function normalizeBoardColors(list: readonly unknown[]): BoardColor[] {
   return BOARD_COLORS.filter((c) => list.includes(c));
