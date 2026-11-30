@@ -28,7 +28,7 @@ let visibility: DocumentVisibilityState = 'visible';
 
 describe('NewGamePrompt (#171)', () => {
   beforeEach(() => {
-    // Only the clock: Vue and Nuxt UI keep their real timers.
+    // Only the clock: Vue keeps its real timers.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 7, 20, 0) });
     visibility = 'visible';
     vi.spyOn(document, 'visibilityState', 'get').mockImplementation(

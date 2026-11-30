@@ -39,8 +39,7 @@ async function openSettings(page: Page) {
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings).toBeVisible();
-  // While a menu is open or closing, Reka turns pointer events off on the
-  // body, the dialog's included.
+  // Picking an item closes the menu as the dialog opens.
   await expect(page.getByRole('menu')).toBeHidden();
   return settings;
 }
