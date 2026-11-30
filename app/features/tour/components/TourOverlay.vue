@@ -10,7 +10,7 @@
       ref="root"
       popover="manual"
       class="tour"
-      :class="{ 'pass-through': step === 'board' }"
+      :class="{ 'pass-through': step === 'board', busy: session.busy.value }"
     >
       <svg
         v-if="step && step !== 'board'"
@@ -50,7 +50,7 @@
           :width="hole.right - hole.left"
           :height="hole.bottom - hole.top"
           rx="8"
-          class="ring"
+          class="tour-ring"
           :class="{ primary: hole.primary }"
         />
       </svg>
@@ -211,15 +211,22 @@ function targets(id: TourStepId | null): Target[] {
         ...one('[data-tour="cast-to-board"]', true),
       ];
     case 'cardButtons': {
-      const actions = cardEl(session.swordId.value)
+      const card = cardEl(session.swordId.value);
+      const actions = card
         ?.closest('[data-stack-id]')
         ?.querySelector('.stack-actions');
-      return actions
-        ? [...actions.querySelectorAll('button')].map((el) => ({
+      return card && actions
+        ? [card, ...actions.querySelectorAll('button')].map((el) => ({
             el,
-            primary: el.getAttribute('aria-label') === 'Card details',
+            primary: false,
           }))
         : [];
+    }
+    case 'detailsButton': {
+      const button = cardEl(session.swordId.value)
+        ?.closest('[data-stack-id]')
+        ?.querySelector('.stack-actions [aria-label="Card details"]');
+      return button ? [{ el: button, primary: true }] : [];
     }
     case 'details':
       return [
@@ -246,6 +253,7 @@ const SIDES: Partial<Record<TourStepId, Side>> = {
   onDeckButton: 'bottom',
   cast: 'right',
   cardButtons: 'top',
+  detailsButton: 'top',
   details: 'bottom',
   attach: 'bottom',
   menuButton: 'bottom',
@@ -438,10 +446,11 @@ useEventListener(
   { capture: true },
 );
 
-// Unmounted mid-tour (Reset app, say): put everything back all the same.
+// Unmounted mid-tour (Reset app, say): put everything back all the same,
+// without a toast of its own.
 onBeforeUnmount(() => {
   document.documentElement.classList.remove('tour-board-step');
-  if (step.value) session.finish();
+  if (step.value) session.finish({ quiet: true });
 });
 </script>
 
@@ -464,6 +473,16 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
+/* While a move plays out the overlay steps aside, still catching presses. */
+.tour > * {
+  transition: opacity 150ms;
+}
+
+.tour.busy > * {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .tour-bubble {
   position: fixed;
   display: flex;
@@ -479,13 +498,13 @@ onBeforeUnmount(() => {
   pointer-events: auto;
 }
 
-.ring {
+.tour-ring {
   fill: none;
   stroke: var(--ui-primary);
   stroke-width: 2px;
 }
 
-.ring.primary {
+.tour-ring.primary {
   stroke-width: 3px;
   animation: pulse 1.4s ease-in-out infinite;
 }
@@ -498,7 +517,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring.primary {
+  .tour-ring.primary {
     animation: none;
   }
 }

@@ -32,6 +32,11 @@ describe('IntroModal (#110)', () => {
     ).toContain('Discord, Lord of Disharmony');
   });
 
+  it('opens with Take the tour focused, not the link', async () => {
+    await mountIntro();
+    expect(buttonNamed('Take the tour').hasAttribute('autofocus')).toBe(true);
+  });
+
   it('Skip closes it for good', async () => {
     const tour = await mountIntro();
 

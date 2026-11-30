@@ -4,6 +4,7 @@ export type TourStepId =
   | 'cast'
   | 'board'
   | 'cardButtons'
+  | 'detailsButton'
   | 'details'
   | 'attach'
   | 'menuButton'
@@ -33,11 +34,21 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'cardButtons',
-    text: () => "A card's buttons: tap, details, copy and remove.",
+    // On a touch screen they always show.
+    text: (touch) =>
+      touch
+        ? 'Each card has buttons beside it: tap, details, copy and remove.'
+        : 'Hover a card to show its buttons: tap, details, copy and remove.',
+  },
+  {
+    id: 'detailsButton',
+    text: (touch) =>
+      `Open its details, or double-${touch ? 'tap' : 'click'} the card.`,
   },
   {
     id: 'details',
-    text: () => 'Counters, keywords, attaching and more.',
+    text: () =>
+      'Counters, keywords and more. Attach to… puts it on another card.',
   },
   {
     id: 'attach',

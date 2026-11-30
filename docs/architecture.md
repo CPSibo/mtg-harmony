@@ -670,8 +670,9 @@ skipping the tour. The intro opens on every visit until then. **Tour** in the me
 palette start it again. All three are disabled offline, with a tooltip, since the demo cards come from Scryfall.
 The idle New game prompt waits until the intro and tour are gone.
 
-The tour is eight steps, each one short line, walking the usual route: the On-deck button, Cast, the board, a
-card's buttons, its details, attaching, the menu button and the menu's Tour item. `IntroModal.vue` and
+The tour is nine steps, each one short line, walking the usual route: the On-deck button, Cast, the board, hovering
+a card for its buttons, Card details, what's in the details, attaching, the menu button and the menu's Tour item.
+The intro opens with **Take the tour** focused. `IntroModal.vue` and
 `TourOverlay.vue` load on first use.
 
 The overlay is a `popover="manual"` covering the page, in the top layer above On-deck, the menu and the details
@@ -699,13 +700,15 @@ gets there from wherever the last step left off. So Back and Skip work from any 
   (`components/playArea/forcedHover.ts`) shows its stack buttons as if hovered.
 - **Details and attaching** go through `boardHandle` (`components/playArea/boardHandle.ts`), which Board.vue fills
   in: the tour opens the sword's details, then starts attaching it, with the student's attach overlay forced on.
-  Next attaches it, off the record.
+  Next attaches it, off the record, with the app's attach slide (`playMoveAnimation`, unless motion is off). While
+  it plays the session is `busy`: the overlay fades out, still catching presses, and Next and Back wait.
 - **The menu** steps point at the menu button, then open the menu through `appMenu`
   (`components/layout/appMenu.ts`) and outline Tour. A press on the overlay light-dismisses the menu, so the overlay
   opens it again while the step shows.
 - **Finishing or skipping** removes the demo cards (off the record), closes whatever is open, restores On-deck and
   whether its panel was open, glides the view back to where it started if it moved (`glideTo`, from
-  `usePanAndZoom`), and marks the tour seen.
+  `usePanAndZoom`), marks the tour seen, and says so in a toast ("Tour over"). Taken down by Reset app, it ends
+  quietly (`finish({ quiet: true })`), as Reset app has its own toast.
 
 ## Dev tools
 

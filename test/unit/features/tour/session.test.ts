@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { flushSaves } from '~/composables/useLocalStorage';
 import { appMenu } from '~/components/layout/appMenu';
@@ -18,6 +19,15 @@ import { putOnBoard } from '../../fixtures/board';
 vi.mock('~/features/tour/demo', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/features/tour/demo')>()),
   fetchDemoCards: vi.fn(),
+}));
+
+// The attach slide: resolved at once unless a test holds it.
+const playMoveAnimation = vi.fn(async (..._args: unknown[]) => {});
+vi.mock('~/features/castAnimation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/features/castAnimation')>()),
+  measureCards: (ids: readonly string[]) =>
+    new Map(ids.map((id) => [id, { x: 0, y: 0, width: 1, height: 1 }])),
+  playMoveAnimation: (...args: unknown[]) => playMoveAnimation(...args),
 }));
 
 const toastAdd = vi.fn();
@@ -92,7 +102,10 @@ async function startedSession() {
 /** A session moved on to `id`. */
 async function sessionAt(id: TourStepId) {
   const session = await startedSession();
-  while (session.step.value !== id) session.next();
+  while (session.step.value !== id) {
+    session.next();
+    await flushPromises();
+  }
   return session;
 }
 
@@ -104,6 +117,8 @@ describe('tour session (#110)', () => {
       sword: makeScryfallCard({ name: SWORD }),
     });
     toastAdd.mockClear();
+    playMoveAnimation.mockReset();
+    playMoveAnimation.mockResolvedValue(undefined);
     fetchMany.mockClear();
     onDeckOpen.value = false;
     forcedHover.value = null;
@@ -111,12 +126,13 @@ describe('tour session (#110)', () => {
     boardHandle.value = null;
   });
 
-  it('has eight steps, each pressing the button it points at', () => {
+  it('has nine steps, each pressing the button it points at', () => {
     expect(TOUR_STEPS.map((s) => s.id)).toEqual([
       'onDeckButton',
       'cast',
       'board',
       'cardButtons',
+      'detailsButton',
       'details',
       'attach',
       'menuButton',
@@ -164,6 +180,15 @@ describe('tour session (#110)', () => {
     expect(useBattlefieldStore().canUndo).toBe(false);
   });
 
+  it('keeps the buttons showing to point at Card details', async () => {
+    const { state } = fakeBoard();
+
+    await sessionAt('detailsButton');
+
+    expect(forcedHover.value).toBe(cardNamed(SWORD)!.id);
+    expect(state.details).toBeNull();
+  });
+
   it("opens the sword's details on Next", async () => {
     const { handle } = fakeBoard();
 
@@ -201,6 +226,35 @@ describe('tour session (#110)', () => {
     expect(board.canUndo).toBe(false);
   });
 
+  it('slides the sword onto the student, busy until it lands', async () => {
+    fakeBoard();
+    let land!: () => void;
+    playMoveAnimation.mockReturnValue(
+      new Promise<void>((resolve) => (land = resolve)),
+    );
+    const session = await sessionAt('attach');
+
+    session.next();
+    await flushPromises();
+
+    expect(session.step.value).toBe('menuButton');
+    expect(layout()).toEqual([[STUDENT, SWORD]]);
+    expect(playMoveAnimation).toHaveBeenCalledWith(
+      expect.any(Map),
+      cardNamed(STUDENT)!.id,
+      true,
+    );
+    expect(session.busy.value).toBe(true);
+    // Next and Back wait for it.
+    session.next();
+    session.back();
+    expect(session.step.value).toBe('menuButton');
+
+    land();
+    await flushPromises();
+    expect(session.busy.value).toBe(false);
+  });
+
   it('opens the menu on its last step', async () => {
     fakeBoard();
     const menu = fakeMenu();
@@ -229,6 +283,10 @@ describe('tour session (#110)', () => {
     expect(session.step.value).toBe('details');
     expect(board.isAttaching).toBe(false);
     expect(state.details?.scryfallInfo.name).toBe(SWORD);
+
+    session.back();
+    expect(session.step.value).toBe('detailsButton');
+    expect(state.details).toBeNull();
 
     session.back();
     expect(session.step.value).toBe('cardButtons');
@@ -273,6 +331,19 @@ describe('tour session (#110)', () => {
     expect(onDeckOpen.value).toBe(false);
     expect(tour.seen).toBe(true);
     expect(tour.running).toBe(false);
+    expect(toastAdd).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Tour over' }),
+    );
+  });
+
+  it('ends quietly when told to, as when Reset app takes it down', async () => {
+    fakeBoard();
+    const session = await sessionAt('board');
+
+    session.finish({ quiet: true });
+
+    expect(layout()).toEqual([]);
+    expect(toastAdd).not.toHaveBeenCalled();
   });
 
   it('skipping mid-attach cleans up the same way', async () => {
@@ -345,6 +416,7 @@ describe('tour session (#110)', () => {
       expect(saved, `at ${session.step.value}`).not.toContain(SWORD);
       if (session.step.value === 'menu') break;
       session.next();
+      await flushPromises();
     }
     expect(localStorage.getItem('mtg-harmony_battlefield')).toContain('Mine');
   });

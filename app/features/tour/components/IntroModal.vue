@@ -38,8 +38,10 @@
       >
         Skip
       </AppButton>
+      <!-- Focus starts here, not on the link above (#110). -->
       <AppButton
         icon="i-lucide-graduation-cap"
+        autofocus
         :disabled="!online"
         :title="online ? undefined : TOUR_OFFLINE_MESSAGE"
         @click="tour.start()"
