@@ -34,6 +34,10 @@
       v-model:open="aboutOpen"
     />
 
+    <!-- The intro on a first visit, and the tour (#110): loaded when they open. -->
+    <IntroModal v-if="introLoaded" />
+    <TourOverlay v-if="tour.running" />
+
     <DevToolbox v-if="DevToolbox && devToolsLoaded" />
   </main>
   <AppToaster />
@@ -41,7 +45,7 @@
 
 <script setup lang="ts">
 import { useToast } from '~/composables/useToast';
-import { useEventListener, useFullscreen } from '@vueuse/core';
+import { useEventListener, useFullscreen, useOnline } from '@vueuse/core';
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import GlobalButtons from '~/components/layout/GlobalButtons.vue';
 import AppToaster from '~/components/shared/AppToaster.vue';
@@ -60,6 +64,7 @@ import {
 } from '~/features/eventLog';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { devToolsOpen } from '~/features/devTools/state';
+import { useTourStore } from '~/features/tour';
 import { useWidget } from '~/features/widgets';
 import { useInputModeStore } from '~/stores/inputMode';
 import { useUpdateCheck } from '~/pwa/updateCheck';
@@ -107,6 +112,19 @@ const AboutModal = defineAsyncComponent(
 );
 const SettingsModal = defineAsyncComponent(
   () => import('~/components/settings/SettingsModal.vue'),
+);
+const IntroModal = defineAsyncComponent(
+  () => import('~/features/tour/components/IntroModal.vue'),
+);
+const TourOverlay = defineAsyncComponent(
+  () => import('~/features/tour/components/TourOverlay.vue'),
+);
+
+const tour = useTourStore();
+const online = useOnline();
+// Kept once loaded, for its close animation.
+const introLoaded = computed(
+  (was: boolean | undefined) => !!was || tour.introOpen,
 );
 
 onMounted(removeRetiredStorage);
@@ -181,6 +199,14 @@ useWidget({
       icon: 'i-lucide-expand',
       toast: () => `Fullscreen ${fullscreen.isFullscreen.value ? 'off' : 'on'}`,
       execute: () => void fullscreen.toggle(),
+    },
+    {
+      id: 'app.tour',
+      label: 'Take the tour',
+      icon: 'i-lucide-graduation-cap',
+      // Its demo card comes from Scryfall (#110).
+      enabled: () => online.value && !tour.running,
+      execute: () => tour.start(),
     },
     {
       id: 'app.about',

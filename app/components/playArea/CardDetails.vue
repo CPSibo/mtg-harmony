@@ -193,6 +193,7 @@
           size="xl"
           :disabled="!!offBattlefield"
           :title="offBattlefield"
+          data-tour="counters"
           @click="() => emit('showCardModifiers', card!)"
         >
           <span class="ms ms-ability-first-strike ms-2x" />
@@ -275,6 +276,7 @@
           size="xl"
           :disabled="!!offBattlefield"
           :title="offBattlefield"
+          data-tour="attach-to"
           @click="startAttaching"
         >
           Attach to...

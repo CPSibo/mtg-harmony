@@ -245,3 +245,35 @@ describe('undo and redo (#215)', () => {
     expect(board.canRedo).toBe(false);
   });
 });
+
+describe('off the record (#110)', () => {
+  it('leaves neither a log entry nor an undo step', () => {
+    const board = useBattlefieldStore();
+    const stack = board.offTheRecord(() =>
+      board.castCard(makeScryfallCard({ name: 'Demo' })),
+    );
+    expect(stack.primary.scryfallInfo.name).toBe('Demo');
+    expect(layout().map((s) => s.primary)).toEqual(['Demo']);
+    expect(types()).toEqual([]);
+    expect(board.canUndo).toBe(false);
+  });
+
+  it('keeps the undo and redo steps from before', () => {
+    const board = useBattlefieldStore();
+    board.castCard(makeScryfallCard({ name: 'Kept' }));
+    board.castCard(makeScryfallCard({ name: 'Undone' }));
+    board.undo();
+
+    const stack = board.offTheRecord(() =>
+      board.castCard(makeScryfallCard({ name: 'Demo' })),
+    );
+    board.offTheRecord(() => board.removeCard(stack.primary));
+
+    expect(types()).toEqual(['cast']);
+    expect(board.redo()).toBe(true);
+    expect(layout().map((s) => s.primary)).toEqual(['Kept', 'Undone']);
+    expect(board.undo()).toBe(true);
+    expect(board.undo()).toBe(true);
+    expect(layout()).toEqual([]);
+  });
+});

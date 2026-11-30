@@ -4,6 +4,7 @@
     color="primary"
     size="xl"
     title="Show on-deck card"
+    data-tour="on-deck-button"
     icon="i-lucide-scan-search"
     aria-haspopup="dialog"
     :aria-expanded="drawerIsOpen"
@@ -22,6 +23,7 @@
     description="Fetch random non-land, paper cards"
     :modal="false"
     :dismissible="false"
+    data-tour="on-deck"
     :ui="{
       content: 'border-primary-900! border-r-3',
       body: 'flex flex-col',
@@ -180,6 +182,7 @@
             :disabled="!card?.id"
             size="xl"
             class="md:col-span-2"
+            data-tour="cast-to-board"
             @click="cast()"
           >
             Cast to board
@@ -281,12 +284,14 @@ import {
 import { useDragToCast } from '~/composables/useDragToCast';
 import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { OFFLINE_MESSAGE, useDiscordFetcherStore } from '..';
+import { onDeckOpen } from '../state';
 import { useWidget } from '~/features/widgets';
 
 const toast = useToast();
 const battlefield = useBattlefieldStore();
 
-const drawerIsOpen = ref(false);
+// Shared, so the tour can open it (#110).
+const drawerIsOpen = onDeckOpen;
 
 const discordFetchStore = useDiscordFetcherStore();
 const { card, canGoPrevious, nextNeedsNetwork } =

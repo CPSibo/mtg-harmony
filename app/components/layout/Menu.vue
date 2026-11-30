@@ -1,5 +1,6 @@
 <template>
   <AppMenu
+    ref="menu"
     :groups="groups"
     :heading="{
       label: 'MTG Harmony',
@@ -14,6 +15,7 @@
       color="info"
       size="xl"
       title="Open menu"
+      data-tour="menu-button"
     />
   </AppMenu>
 </template>
@@ -23,13 +25,29 @@ import { useEventLogStore } from '~/features/eventLog';
 import { devToolsOpen } from '~/features/devTools/state';
 import AppButton from '~/components/shared/AppButton.vue';
 import AppMenu, { type AppMenuItem } from '~/components/shared/AppMenu.vue';
-import { useFullscreen } from '@vueuse/core';
-import { computed } from 'vue';
+import { appMenu } from '~/components/layout/appMenu';
+import { TOUR_OFFLINE_MESSAGE, useTourStore } from '~/features/tour';
+import { useFullscreen, useOnline } from '@vueuse/core';
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 
 const eventLog = useEventLogStore();
+const tour = useTourStore();
 const fullscreen = useFullscreen();
-// Rebuilt only when fullscreen toggles (its icon); nothing else in it changes,
-// so it isn't a deep ref.
+const online = useOnline();
+
+// The tour opens it to point at its items (#110).
+const menu = useTemplateRef('menu');
+onMounted(() => {
+  appMenu.value = {
+    open: () => void menu.value?.open(),
+    close: () => menu.value?.close(false),
+    isOpen: () => !!menu.value?.isOpen(),
+  };
+});
+onBeforeUnmount(() => (appMenu.value = null));
+
+// Rebuilt only when fullscreen toggles (its icon) or the connection comes
+// and goes (Tour); nothing else in it changes, so it isn't a deep ref.
 const groups = computed<AppMenuItem[][]>(() => [
   [
     {
@@ -42,6 +60,14 @@ const groups = computed<AppMenuItem[][]>(() => [
       label: 'Event log',
       icon: 'i-lucide-scroll-text',
       onSelect: () => eventLog.openWindow(),
+    },
+    // Disabled offline: its demo card comes from Scryfall (#110).
+    {
+      label: 'Tour',
+      icon: 'i-lucide-graduation-cap',
+      disabled: !online.value,
+      title: online.value ? undefined : TOUR_OFFLINE_MESSAGE,
+      onSelect: () => tour.start(),
     },
     {
       label: 'Fullscreen',

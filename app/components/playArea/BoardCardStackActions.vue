@@ -2,6 +2,10 @@
   <div
     class="stack-actions flex-col gap-4 flex"
     :class="{ 'is-touch': isTouch }"
+    :data-forced-hover="
+      (forcedHover === stack.primary.id && !battlefield.isAttaching) ||
+      undefined
+    "
     @click.capture="selection.setMode(false)"
   >
     <StackActionButton
@@ -50,6 +54,7 @@
 
 <script setup lang="ts">
 import StackActionButton from '~/components/playArea/StackActionButton.vue';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { useInputModeStore } from '~/stores/inputMode';
 import { storeToRefs } from 'pinia';
 import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
@@ -84,8 +89,10 @@ const selection = useSelectionStore();
 
   /* Hidden but still in the tab order, so Tab can reach a card's actions
      (#170). The container keeps its pointer events, so hovering where the
-     actions sit shows them. */
-  &:not(.is-touch):not([data-menu-open]) > * {
+     actions sit shows them. The tour shows them too, pointing at them
+     (#110). One :not() list, so the rule stays weaker than the hover rule
+     below. */
+  &:not(.is-touch, [data-menu-open], [data-forced-hover]) > * {
     opacity: 0;
     pointer-events: none;
   }

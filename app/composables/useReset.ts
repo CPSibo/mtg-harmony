@@ -5,6 +5,7 @@ import { useSettingsStore } from '~/stores/settings';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { useDiscordFetcherStore } from '~/features/discordFetcher';
 import { useEventLogStore, type GameMarkerReason } from '~/features/eventLog';
+import { useTourStore } from '~/features/tour';
 
 /**
  * The menu's three levels of reset, each with one toast. Clear board only
@@ -21,6 +22,7 @@ export function useReset() {
   const inputMode = useInputModeStore();
   const discordFetchStore = useDiscordFetcherStore();
   const log = useEventLogStore();
+  const tour = useTourStore();
 
   function clearBoard() {
     battlefield.clearBoard();
@@ -46,6 +48,7 @@ export function useReset() {
     discordFetchStore.reset();
     settingsStore.reset();
     inputMode.reset();
+    tour.reset();
     log.reset();
     battlefield.clearHistory();
     toast.add({ title: 'App reset', color: 'info' });

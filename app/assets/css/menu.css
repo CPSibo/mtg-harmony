@@ -86,6 +86,11 @@
         background: color-mix(in oklab, var(--app-menu-color) 10%, transparent);
       }
     }
+
+    /* Listed but unavailable (#110), as a disabled button looks. */
+    &[aria-disabled='true'] {
+      @apply opacity-75 cursor-not-allowed;
+    }
   }
 
   /* The colors an item or the heading can have. */

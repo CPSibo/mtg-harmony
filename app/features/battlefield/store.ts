@@ -1188,6 +1188,20 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     return !!last;
   }
 
+  /**
+   * Runs `action` without a trace (#110): whatever it logs is taken back out,
+   * and undo and redo stay as they were. For the tour's demo card.
+   */
+  function offTheRecord<R>(action: () => R): R {
+    const undoBefore = undoSteps.value;
+    const redoBefore = redoSteps.value;
+    const { result, entries } = log.capture(action);
+    log.drop(entries);
+    undoSteps.value = undoBefore;
+    redoSteps.value = redoBefore;
+    return result;
+  }
+
   /** Forgets every step, for a new game: undo stays within a game. */
   function clearHistory() {
     undoSteps.value = [];
@@ -1209,13 +1223,28 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     setCenter(fresh.center);
   }
 
+  /**
+   * Stacks left out of saves (#110): the tour's demo card, so a reload
+   * mid-tour doesn't keep it. Not reactive: only `save` reads it.
+   */
+  const unsavedStacks = new Set<string>();
+
+  /** Leaves a stack out of saves, or puts it back in. */
+  function setSaved(id: string, saved: boolean) {
+    if (saved) unsavedStacks.delete(id);
+    else unsavedStacks.add(id);
+    save();
+  }
+
   function save() {
     const { save: persist } = useLocalStorage();
+    const saved = <T>(list: T[], id: (item: T) => string) =>
+      unsavedStacks.size ? list.filter((x) => !unsavedStacks.has(id(x))) : list;
     persist(
       STORAGE_KEY,
       {
-        stacks: stacks.value,
-        zOrder: zOrder.value,
+        stacks: saved(stacks.value, (s) => s.id),
+        zOrder: saved(zOrder.value, (id) => id),
         center: center.value,
         snapScale: snapScale.value,
       },
@@ -1272,6 +1301,8 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
     undo,
     redo,
+    offTheRecord,
+    setSaved,
     canUndo,
     canRedo,
     clearHistory,

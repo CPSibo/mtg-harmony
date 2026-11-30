@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 import { usePanAndZoom } from '~/composables/usePanAndZoom';
 
@@ -175,5 +175,42 @@ describe('usePanAndZoom views (#218)', () => {
     const center = boardPoint(pz, screenCenter().x, screenCenter().y);
     expect(center.x).toBeCloseTo(2500);
     expect(center.y).toBeCloseTo(2500);
+  });
+
+  describe('gliding to a view (#110)', () => {
+    it('slides there over time, reporting the end once', async () => {
+      const ends: unknown[] = [];
+      const pz = effectScope().run(() =>
+        usePanAndZoom({
+          size: { width: 5000, height: 5000 },
+          onEnd: (p) => ends.push(p),
+        }),
+      )!;
+      const target = {
+        x: pz.position.value.x - 200,
+        y: pz.position.value.y - 100,
+        scale: 1,
+      };
+
+      pz.glideTo(target, 100);
+      // Not there at once: it slides.
+      expect(pz.scale.value).not.toBe(1);
+
+      await vi.waitFor(() => expect(pz.scale.value).toBe(1));
+      expect(pz.position.value).toEqual({ x: target.x, y: target.y });
+      expect(ends).toHaveLength(1);
+    });
+
+    it('jumps there with no duration, as under reduced motion', () => {
+      const pz = setup();
+      const target = {
+        x: pz.position.value.x + 50,
+        y: pz.position.value.y,
+        scale: 2,
+      };
+      pz.glideTo(target, 0);
+      expect(pz.scale.value).toBe(2);
+      expect(pz.position.value).toEqual({ x: target.x, y: target.y });
+    });
   });
 });

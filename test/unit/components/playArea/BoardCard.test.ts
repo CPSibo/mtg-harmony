@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 import BoardCard from '~/components/playArea/BoardCard.vue';
 import { BADGES_HELD } from '~/components/playArea/badgesHeld';
+import { forcedHover } from '~/components/playArea/forcedHover';
 import { createBoardCard, useBattlefieldStore } from '~/features/battlefield';
 import { useSettingsStore } from '~/stores/settings';
 import { putOnBoard } from '../../fixtures/board';
@@ -257,5 +258,32 @@ describe('BoardCard: progress badges (#273)', () => {
     expect(
       badge('Solved')?.querySelector('[class*="i-lucide-"]'),
     ).not.toBeNull();
+  });
+});
+
+describe('BoardCard: forced hover for the tour (#110)', () => {
+  afterEach(() => {
+    unmountAll();
+    forcedHover.value = null;
+  });
+
+  it('shows the attach overlay on a target the tour points at', async () => {
+    const board = useBattlefieldStore();
+    const sword = putOnBoard(
+      board,
+      createBoardCard(makeScryfallCard({ name: 'Sword' })),
+    ).primary;
+    const student = putOnBoard(
+      board,
+      createBoardCard(makeScryfallCard({ name: 'Student' })),
+    ).primary;
+    mountCard(student);
+    board.startAttaching(sword);
+    await nextTick();
+    expect(document.querySelector('.attach-overlay')).toBeNull();
+
+    forcedHover.value = student.id;
+    await nextTick();
+    expect(document.querySelector('.attach-overlay')).not.toBeNull();
   });
 });
