@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Start a new game?"
     description="It's been over 2 hours since anything happened."
@@ -43,12 +43,12 @@
         New game
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useDocumentVisibility } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useReset } from '~/composables/useReset';

@@ -1,5 +1,7 @@
 <template>
-  <UApp>
+  <!-- While a modal dialog is open the rest of the page is inert and under
+       it, so the toasts move into it (#305). -->
+  <UApp :toaster="{ portal: topModalLayer ?? true }">
     <UMain class="w-svw h-svh min-h-0">
       <div class="h-full w-full">
         <PlayAreaBoard />
@@ -7,7 +9,7 @@
 
       <GlobalButtons
         @open-settings-requested="openSettings"
-        @open-about-requested="aboutModal.open()"
+        @open-about-requested="aboutOpen = true"
         @clear-board-requested="showConfirmClearBoard = true"
         @new-game-requested="showConfirmNewGame = true"
         @reset-all-requested="showConfirmResetAppData = true"
@@ -25,6 +27,16 @@
       <EventLogWindow v-if="eventLogLoaded" />
       <NewGamePrompt />
 
+      <!-- Loaded the first time they open. -->
+      <SettingsModal
+        v-if="settingsLoaded"
+        v-model:open="settingsOpen"
+      />
+      <AboutModal
+        v-if="aboutLoaded"
+        v-model:open="aboutOpen"
+      />
+
       <DevToolbox v-if="DevToolbox && devToolsLoaded" />
     </UMain>
   </UApp>
@@ -33,10 +45,11 @@
 <script setup lang="ts">
 import UApp from '@nuxt/ui/components/App.vue';
 import UMain from '@nuxt/ui/components/Main.vue';
-import { useOverlay, useToast } from '@nuxt/ui/composables';
+import { useToast } from '@nuxt/ui/composables';
 import { useEventListener, useFullscreen } from '@vueuse/core';
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import GlobalButtons from '~/components/layout/GlobalButtons.vue';
+import { topModalLayer } from '~/components/shared/dialogLayers';
 import PlayAreaBoard from '~/components/playArea/Board.vue';
 import {
   flushSaves,
@@ -121,12 +134,17 @@ onSaveError(() =>
   }),
 );
 
-const overlay = useOverlay();
-const settingsModal = overlay.create(SettingsModal);
-const aboutModal = overlay.create(AboutModal);
+const settingsOpen = ref(false);
+const aboutOpen = ref(false);
+const settingsLoaded = computed(
+  (was: boolean | undefined) => !!was || settingsOpen.value,
+);
+const aboutLoaded = computed(
+  (was: boolean | undefined) => !!was || aboutOpen.value,
+);
 
 function openSettings() {
-  settingsModal.open();
+  settingsOpen.value = true;
 }
 
 const showConfirmClearBoard = ref(false);
@@ -173,7 +191,7 @@ useWidget({
       id: 'app.about',
       label: 'About',
       icon: 'i-lucide-info',
-      execute: () => aboutModal.open(),
+      execute: () => (aboutOpen.value = true),
     },
     ...(__DEV_TOOLS__
       ? [

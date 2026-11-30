@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-if="!!card"
     v-model:open="open"
     :ui="{
@@ -126,7 +126,7 @@
         Save & close
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -135,7 +135,7 @@ import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { computed } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';

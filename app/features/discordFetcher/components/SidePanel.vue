@@ -1,30 +1,33 @@
 <template>
-  <USlideover
+  <AppButton
+    variant="solid"
+    color="primary"
+    size="xl"
+    title="Show on-deck card"
+    icon="i-lucide-scan-search"
+    aria-haspopup="dialog"
+    :aria-expanded="drawerIsOpen"
+    @click="drawerIsOpen = !drawerIsOpen"
+  >
+    <!-- An icon only on phones, where the top row is short of room (#240). -->
+    <span class="max-sm:sr-only">On-deck</span>
+  </AppButton>
+
+  <!-- Not modal, so the board stays usable beside it. Closing hands focus
+       back to the button only if focus was still in the panel (#229). -->
+  <AppDialog
     v-model:open="drawerIsOpen"
     side="left"
     title="On-deck"
     description="Fetch random non-land, paper cards"
     :modal="false"
     :dismissible="false"
-    :content="{ onCloseAutoFocus: keepFocusElsewhere }"
     :ui="{
-      overlay: 'bg-elevated',
       content: 'border-primary-900! border-r-3',
       body: 'flex flex-col',
     }"
     @after:enter="fullyOpen = true"
   >
-    <AppButton
-      variant="solid"
-      color="primary"
-      size="xl"
-      title="Show on-deck card"
-      icon="i-lucide-scan-search"
-    >
-      <!-- An icon only on phones, where the top row is short of room (#240). -->
-      <span class="max-sm:sr-only">On-deck</span>
-    </AppButton>
-
     <template #body>
       <!-- A press anywhere in the panel keeps it open after a cast. -->
       <div
@@ -211,7 +214,7 @@
         </div>
       </div>
     </template>
-  </USlideover>
+  </AppDialog>
 
   <SharedCardLightbox
     v-if="imageUri"
@@ -259,7 +262,7 @@ import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import USkeleton from '@nuxt/ui/components/Skeleton.vue';
-import USlideover from '@nuxt/ui/components/Slideover.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import SharedCardLightbox from '~/components/shared/CardLightbox.vue';
 import SharedCardText from '~/components/shared/CardText.vue';
 import DiscordFetcherCastHalfModal from '~/features/discordFetcher/components/CastHalfModal.vue';
@@ -281,7 +284,6 @@ import { useDragToCast } from '~/composables/useDragToCast';
 import { useBattlefieldStore, useSelectionStore } from '~/features/battlefield';
 import { OFFLINE_MESSAGE, useDiscordFetcherStore } from '..';
 import { useWidget } from '~/features/widgets';
-import { keepFocusElsewhere } from '~/utils/keepFocusElsewhere';
 
 const toast = useToast();
 const battlefield = useBattlefieldStore();

@@ -1,7 +1,7 @@
 <template>
   <!-- Which door a Room cast to the board opens (#145). Closing it any other
        way leaves both locked, as for a Room that enters without being cast. -->
-  <UModal
+  <AppDialog
     :open="!!card"
     title="Which door opens?"
     :description="card?.scryfallInfo.name"
@@ -61,12 +61,12 @@
         Keep both locked
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { computed } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';
 import { manaSymbols } from '~/utils/manaSymbols';

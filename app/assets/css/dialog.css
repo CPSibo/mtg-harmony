@@ -1,0 +1,144 @@
+/*
+ * AppDialog's look (#305): Nuxt UI's modal and slideover, less the light
+ * theme. In the components layer, so a dialog's own `ui` or `class` utilities
+ * always win over these defaults, without merging class lists.
+ */
+@layer components {
+  /*
+   * Opening and closing are transitions. `close()` runs as soon as it starts
+   * closing, so the page behind is usable again at once, as it was with Reka;
+   * `display` and `overlay` (allow-discrete) keep it shown, and in the top
+   * layer where supported, until it has faded out.
+   */
+  .app-dialog {
+    position: fixed;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+    color: var(--ui-text);
+    @apply bg-default flex flex-col divide-y divide-default focus:outline-none;
+    transition-property: opacity, scale, translate, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+
+    /* `flex` would show a closed dialog. */
+    &:not([open]) {
+      display: none;
+    }
+
+    &::backdrop {
+      @apply bg-elevated/75;
+      transition-property: opacity, display, overlay;
+      transition-duration: 200ms;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+    &:not([open])::backdrop {
+      opacity: 0;
+    }
+    @starting-style {
+      &[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Centered, at most the height of the screen. Not centered with a
+     transform: that would make the dialog the box toasts inside it are
+     placed against. */
+  .app-dialog-window {
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    width: calc(100vw - 2rem);
+    max-width: var(--container-lg);
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    @apply rounded-lg shadow-lg ring ring-default sm:max-h-[calc(100dvh-4rem)];
+  }
+
+  /* Grows in and shrinks out; `scale` is none at rest, for the same reason. */
+  .app-dialog-window,
+  .app-dialog-fullscreen {
+    &:not([open]) {
+      opacity: 0;
+      scale: 0.95;
+    }
+    @starting-style {
+      &[open] {
+        opacity: 0;
+        scale: 0.95;
+      }
+    }
+  }
+
+  .app-dialog-fullscreen {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The whole window scrolls, not only its body. */
+  .app-dialog-scrollable {
+    overflow-y: auto;
+  }
+
+  /* The slideover: full height, sliding in from one side. */
+  .app-dialog-side {
+    inset-block: 0;
+    width: 100%;
+    height: 100dvh;
+    @apply sm:max-w-md sm:ring ring-default sm:shadow-lg;
+  }
+  .app-dialog-left {
+    left: 0;
+    right: auto;
+
+    &:not([open]) {
+      translate: -100% 0;
+    }
+    @starting-style {
+      &[open] {
+        translate: -100% 0;
+      }
+    }
+  }
+  .app-dialog-right {
+    right: 0;
+    left: auto;
+
+    &:not([open]) {
+      translate: 100% 0;
+    }
+    @starting-style {
+      &[open] {
+        translate: 100% 0;
+      }
+    }
+  }
+
+  .app-dialog-header {
+    @apply flex items-center gap-1.5 p-4 sm:px-6 min-h-(--ui-header-height);
+  }
+  .app-dialog-title {
+    @apply text-highlighted font-semibold;
+  }
+  .app-dialog-description {
+    @apply mt-1 text-muted text-sm;
+  }
+  .app-dialog-close {
+    @apply absolute top-4 end-4;
+  }
+  .app-dialog-body {
+    @apply flex-1 p-4 sm:p-6;
+  }
+  .app-dialog:not(.app-dialog-scrollable) > .app-dialog-body {
+    overflow-y: auto;
+  }
+  .app-dialog-footer {
+    @apply flex items-center gap-1.5 p-4 sm:px-6;
+  }
+}

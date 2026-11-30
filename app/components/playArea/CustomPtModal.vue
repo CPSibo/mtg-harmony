@@ -3,7 +3,7 @@
        a finger, or by typing a number, X or *. Each change applies at once. -->
   <!-- Turning custom P/T off waits for the window to close, so its rows
        don't vanish while it fades. -->
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Power and toughness"
     :description="card?.scryfallInfo.name"
@@ -126,13 +126,13 @@
         Done
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
 import UInput from '@nuxt/ui/components/Input.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { reactive } from 'vue';
 import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import { useBattlefieldStore } from '~/features/battlefield';

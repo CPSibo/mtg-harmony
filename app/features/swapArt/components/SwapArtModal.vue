@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Swap art"
     :fullscreen="smallScreen"
@@ -67,14 +67,14 @@
         class="self-center"
       />
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import { isLandscapeFace } from '~/features/battlefield/cardFaces';
 import UInput from '@nuxt/ui/components/Input.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import UPagination from '@nuxt/ui/components/Pagination.vue';
 import { refDebounced } from '@vueuse/core';

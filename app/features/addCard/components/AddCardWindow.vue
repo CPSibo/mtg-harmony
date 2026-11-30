@@ -1,10 +1,10 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="addCardStore.addCardWindowIsOpen"
     :ui="{ body: 'flex flex-row gap-3' }"
     title="Add card"
     :modal="false"
-    class="min-w-[50svw] top-2 translate-none -translate-x-1/2!"
+    class="min-w-[50svw] top-2 bottom-auto"
     @update:open="
       () => {
         searchTerm = '';
@@ -13,7 +13,6 @@
   >
     <template #content>
       <UCommandPalette
-        ref="palette"
         v-model:search-term="searchTerm"
         :loading="status === 'pending'"
         :groups="groups"
@@ -122,7 +121,7 @@
         </template>
       </UCommandPalette>
     </template>
-  </UModal>
+  </AppDialog>
 
   <SharedCastDragGhost
     v-if="dragged"
@@ -142,11 +141,10 @@ import { useResultAspects } from '../resultAspects';
 import { useToast } from '@nuxt/ui/composables';
 import UCommandPalette from '@nuxt/ui/components/CommandPalette.vue';
 import AppButton from '~/components/shared/AppButton.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { refDebounced, useOnline } from '@vueuse/core';
 import type { Position } from '@vueuse/core';
-import { computed, ref, shallowRef, toRef, useTemplateRef, watch } from 'vue';
-import { useCloseOnTouchOutside } from '~/composables/useCloseOnTouchOutside';
+import { computed, ref, shallowRef, watch } from 'vue';
 import type { CommandPaletteItem } from '@nuxt/ui';
 import { useAddCard } from '..';
 import { pickImageUri } from '~/composables/useScryfall';
@@ -169,12 +167,6 @@ import {
 
 const addCardStore = useAddCard();
 const settings = useSettingsStore();
-
-const palette = useTemplateRef<{ $el: Element }>('palette');
-useCloseOnTouchOutside(
-  toRef(addCardStore, 'addCardWindowIsOpen'),
-  () => palette.value?.$el,
-);
 
 const searchTerm = ref('');
 const searchTermDebounced = refDebounced(searchTerm, 500);
