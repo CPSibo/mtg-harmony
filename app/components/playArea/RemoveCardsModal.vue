@@ -1,6 +1,7 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
+    role="alertdialog"
     :ui="{
       title: 'flex items-center gap-2',
       header: 'bg-error/45 text-xl',
@@ -45,7 +46,7 @@
         Remove {{ what }}
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -53,7 +54,7 @@ import { cardsLabel, useActionToast } from '~/composables/useActionToast';
 import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { computed } from 'vue';
 import { useRemoveAllAnimation } from '~/features/castAnimation';
 import type { BoardCard } from '~/types/PlayArea';

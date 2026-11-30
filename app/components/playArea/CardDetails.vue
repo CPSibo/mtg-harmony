@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-if="!!card"
     v-model:open="open"
     :ui="{
@@ -384,7 +384,7 @@
         </AppButton>
       </div>
     </template>
-  </UModal>
+  </AppDialog>
 
   <PlayAreaRemoveCardsModal
     v-model:open="showConfirmRemove"
@@ -409,7 +409,7 @@
 import AppButton from '~/components/shared/AppButton.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import USeparator from '@nuxt/ui/components/Separator.vue';
 import { useToast } from '@nuxt/ui/composables';

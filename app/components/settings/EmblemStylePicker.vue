@@ -9,7 +9,7 @@
     @click="open = true"
   />
 
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Emblem style"
     :fullscreen="smallScreen"
@@ -51,14 +51,14 @@
         </button>
       </div>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { computed, ref } from 'vue';
 import {

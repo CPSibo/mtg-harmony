@@ -108,7 +108,7 @@ test('the palette fetches, casts and runs board commands', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Selecting');
 
   await run('Clear board');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
 });
 
 test('shortcuts fetch, cast and zoom to fit', async ({ page }) => {
@@ -751,7 +751,7 @@ test('the stack remove button confirms before removing', async ({ page }) => {
   const boardCard = page.locator('.board-card').getByRole('img', {
     name: card.name,
   });
-  const confirm = page.getByRole('dialog', { name: 'Confirm' });
+  const confirm = page.getByRole('alertdialog', { name: 'Confirm' });
 
   await boardCard.hover();
   await page.getByRole('button', { name: 'Remove card' }).click();
@@ -782,7 +782,7 @@ test('a stack’s remove button leaves the selection alone', async ({ page }) =>
 
   await primaries.nth(1).getByRole('img').hover();
   await stacks.nth(1).getByRole('button', { name: 'Remove card' }).click();
-  const confirm = page.getByRole('dialog', { name: 'Confirm' });
+  const confirm = page.getByRole('alertdialog', { name: 'Confirm' });
   await expect(confirm).toContainText(`Do you want to remove ${card.name}`);
   await confirm.getByRole('button', { name: `Remove ${card.name}` }).click();
 
@@ -800,7 +800,7 @@ test('a removed card comes back with Undo, its toast or Ctrl+Z', async ({
   const boardCard = page.locator('.board-card').getByRole('img', {
     name: card.name,
   });
-  const confirm = page.getByRole('dialog', { name: 'Confirm' });
+  const confirm = page.getByRole('alertdialog', { name: 'Confirm' });
   // The top row's, not a toast's.
   const undo = page.locator('button[title="Undo"]');
   async function remove() {

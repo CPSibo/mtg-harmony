@@ -1,6 +1,6 @@
 <template>
   <!-- Not modal, so the board and On-deck stay usable beside it. -->
-  <USlideover
+  <AppDialog
     v-model:open="devToolsOpen"
     side="right"
     title="Dev tools"
@@ -13,11 +13,11 @@
       <!-- One section per tool. -->
       <OnDeckQueueTool />
     </template>
-  </USlideover>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
-import USlideover from '@nuxt/ui/components/Slideover.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import OnDeckQueueTool from './OnDeckQueueTool.vue';
 import { devToolsOpen } from '../state';
 </script>

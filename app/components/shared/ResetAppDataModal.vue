@@ -1,6 +1,7 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
+    role="alertdialog"
     :ui="{
       title: 'flex items-center gap-2 text-inverted',
       description: 'text-inverted',
@@ -47,14 +48,14 @@
         Confirm
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useReset } from '~/composables/useReset';
 const reset = useReset();
 

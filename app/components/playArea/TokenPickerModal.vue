@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Create token"
     :fullscreen="smallScreen"
@@ -51,13 +51,13 @@
         </li>
       </ul>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { useOnline } from '@vueuse/core';
 import { computed, onScopeDispose, ref, watch } from 'vue';

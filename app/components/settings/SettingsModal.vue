@@ -1,7 +1,7 @@
 <template>
-  <UModal
+  <AppDialog
+    v-model:open="open"
     :fullscreen="smallScreen"
-    :close="{ onClick: () => emit('close', false) }"
     :ui="{
       title: 'flex items-center gap-2',
       body: 'flex flex-col gap-6',
@@ -286,7 +286,7 @@
         MTG Harmony {{ APP_VERSION }}
       </p>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -298,7 +298,7 @@ import SettingsSection from '~/components/settings/SettingsSection.vue';
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import USelect from '@nuxt/ui/components/Select.vue';
 import USlider from '@nuxt/ui/components/Slider.vue';
 import { MAX_POINTER_EASE_MS } from '~/composables/pointerSmoothing';
@@ -321,7 +321,7 @@ import {
   MIN_CAST_DURATION_MS,
 } from '~/features/castAnimation';
 
-const emit = defineEmits<{ close: [boolean] }>();
+const open = defineModel<boolean>('open', { default: false });
 
 const settingsStore = useSettingsStore();
 const smallScreen = useSmallScreen();

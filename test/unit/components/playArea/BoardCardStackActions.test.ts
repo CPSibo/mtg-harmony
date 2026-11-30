@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
 import UButton from '@nuxt/ui/components/Button.vue';
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import UIcon from '@nuxt/ui/runtime/vue/components/Icon.vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import BoardCardStackActions from '~/components/playArea/BoardCardStackActions.vue';
@@ -27,7 +27,7 @@ describe('a stack’s action buttons', () => {
 
   it('mounts no confirm dialog of its own', async () => {
     const { wrapper } = await mountActions();
-    expect(wrapper.findAllComponents(UModal)).toHaveLength(0);
+    expect(wrapper.findAllComponents(AppDialog)).toHaveLength(0);
   });
 
   // #302: the board holds the one copy menu.

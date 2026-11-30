@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     title="Export log"
     description="Copy or download events from the log"
@@ -56,12 +56,12 @@
         Download
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useToast } from '@nuxt/ui/composables';
 import { computed, ref, type Ref } from 'vue';
 import {

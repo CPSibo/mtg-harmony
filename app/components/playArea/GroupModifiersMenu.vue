@@ -1,5 +1,5 @@
 <template>
-  <UModal
+  <AppDialog
     v-model:open="open"
     :ui="{
       body: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 auto-rows-max',
@@ -109,14 +109,14 @@
         Done
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import SharedModifierSymbol from '~/components/shared/ModifierSymbol.vue';
 import AppButton from '~/components/shared/AppButton.vue';
 import UInputNumber from '@nuxt/ui/components/InputNumber.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { ref, watch } from 'vue';
 import { useBattlefieldStore } from '~/features/battlefield';

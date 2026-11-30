@@ -1,44 +1,44 @@
 <template>
-  <UModal
+  <AppButton
+    icon="i-lucide-search"
+    aria-label="Search commands"
+    title="Search commands"
+    aria-haspopup="dialog"
+    :aria-expanded="open"
+    class="sm:fixed sm:top-[calc(0.5rem+env(safe-area-inset-top))] sm:left-1/2 sm:-translate-x-1/2 max-sm:px-3"
+    color="neutral"
+    variant="subtle"
+    @click="
+      () => {
+        open = true;
+      }
+    "
+  >
+    <!-- In the middle of the top row; on phones, in the row after On-deck,
+         without the key hint (#240). -->
+    <template #trailing>
+      <UKbd
+        value="/"
+        class="max-sm:hidden"
+      />
+    </template>
+  </AppButton>
+
+  <!-- Not modal: an outside press or Escape closes it. Closing after a
+       command mustn't send focus back to the search button, or the window
+       the command opened would see focus leave and close. -->
+  <AppDialog
     v-model:open="open"
+    title="Search commands"
     :modal="false"
-    :content="{
-      // Closing after a command mustn't send focus back to the search
-      // button: the window the command opened would see focus leave and close.
-      onCloseAutoFocus: (e: Event) => e.preventDefault(),
-    }"
-    :ui="{
-      content: 'top-2 translate-none -translate-x-1/2!',
-    }"
+    :return-focus="false"
+    :ui="{ content: 'top-2 bottom-auto' }"
     @update:open="
       () => {
         searchTerm = '';
       }
     "
   >
-    <AppButton
-      icon="i-lucide-search"
-      aria-label="Search commands"
-      title="Search commands"
-      class="sm:fixed sm:top-[calc(0.5rem+env(safe-area-inset-top))] sm:left-1/2 sm:-translate-x-1/2 max-sm:px-3"
-      color="neutral"
-      variant="subtle"
-      @click="
-        () => {
-          open = true;
-        }
-      "
-    >
-      <!-- In the middle of the top row; on phones, in the row after On-deck,
-           without the key hint (#240). -->
-      <template #trailing>
-        <UKbd
-          value="/"
-          class="max-sm:hidden"
-        />
-      </template>
-    </AppButton>
-
     <template #content>
       <div
         ref="content"
@@ -55,13 +55,13 @@
       <!-- A picked command runs and the palette gets out of its way, so a
            window it opens (like Add Card) isn't left stacked under it. -->
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
 import UKbd from '@nuxt/ui/components/Kbd.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { defineShortcuts } from '@nuxt/ui/composables';
 import {
   computed,
@@ -70,7 +70,6 @@ import {
   useTemplateRef,
   watch,
 } from 'vue';
-import { useCloseOnTouchOutside } from '~/composables/useCloseOnTouchOutside';
 import { useWidgetRegistry } from '~/features/widgets';
 import { whenIdle } from '~/utils/whenIdle';
 
@@ -93,10 +92,9 @@ const groups = computed(() => registry.paletteGroups);
 
 const searchTerm = ref('');
 
-// The palette's own `$el` can be a text node, so the touch and focus checks
-// test against this wrapper (`display: contents`, so layout is unchanged).
+// The palette's own `$el` can be a text node, so the focus check tests
+// against this wrapper (`display: contents`, so layout is unchanged).
 const content = useTemplateRef('content');
-useCloseOnTouchOutside(open, content);
 
 // Let go of focus as soon as the palette starts closing (#230). Its search box
 // stays on screen while it animates out, and a press on the board doesn't take

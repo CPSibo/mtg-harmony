@@ -1,7 +1,7 @@
 <template>
   <!-- A card image as big as the screen allows, for reading it (#176). Any
        tap closes it. -->
-  <UModal
+  <AppDialog
     v-model:open="open"
     :title="alt"
     description="Tap anywhere to close"
@@ -23,11 +23,11 @@
         @click="open = false"
       />
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import SharedCardImage from '~/components/shared/CardImage.vue';
 
 defineProps<{

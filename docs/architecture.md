@@ -22,7 +22,8 @@ Every component, composable and Vue API is imported explicitly. `~` points to `a
 import gotchas (`ULink`, `$fetch`).
 
 `App.vue` is the whole page: the board, the corner buttons, the command palette, the Add Card window, and the
-confirmation dialogs. Settings and the confirmation dialogs are loaded lazily with `defineAsyncComponent`.
+confirmation dialogs. Settings, About and the confirmation dialogs are loaded lazily with `defineAsyncComponent`;
+Settings and About mount the first time they open.
 
 `App.vue` also runs `useKeepScreenAwake`, which holds a screen wake lock while **Keep screen awake** is on. Browsers
 drop the lock when the page is hidden or on battery saver, and may refuse a request made without a recent tap. So it
@@ -707,7 +708,8 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   app has no browser navigation.
 - **Installed, the page runs under the notch** (`viewport-fit=cover`, status bar `black-translucent`). Anything
   fixed to a screen edge adds `env(safe-area-inset-*)` to its offset, as the corner buttons do.
-- **The mount element keeps `class="isolate"`** (`index.html`). Nuxt UI's overlays rely on it for stacking.
+- **The mount element keeps `class="isolate"`** (`index.html`). Nuxt UI's menus and toasts, and the non-modal
+  dialogs, teleport to the body and rely on it for stacking.
 - **`<html>` keeps `class="dark"`** (`index.html`), and Nuxt UI's `colorMode` is off (`vite.config.ts`): the app is
   dark only (#303). `main.css` sets Nuxt UI's colors to their dark values itself; the class is for the `dark:`
   classes inside Nuxt UI's components. Don't write `dark:` variants in `app/`.
@@ -715,6 +717,16 @@ Offline (VueUse `useOnline`), the parts that need Scryfall say so instead of fai
   icon. Nuxt UI's components still take `icon: 'i-lucide-…'` strings: the `own-icons` plugin in `vite.config.ts`
   points their `Icon.vue` at `AppIcon`, which renders the class, and empties their Iconify plugin. An icon can't be
   restyled through its SVG (`stroke-width`); `.icon-heavy` is a thicker-stroke version of the modifier symbols.
+- **Dialogs are `AppDialog`, a native `<dialog>`** (#305), with `UModal`'s props, slots and `ui` keys. Modal ones open
+  with `showModal()`: the top layer, an inert page behind, Escape through `cancel`, a backdrop click to dismiss, and
+  focus back to the opener. `modal: false` (Add Card, the palette, On-deck, dev tools) uses `show()`, and
+  `AppDialog` closes it on an outside press or Escape itself. `side` makes a slideover; `role="alertdialog"` marks
+  the confirms. The content mounts only while open. Closing calls `close()` at once, so the page is usable while it
+  fades out (`dialog.css`: transitions with `allow-discrete`, `@starting-style`). Its default classes are in
+  `@layer components`, so a dialog's `ui` and `class` utilities win without merging class lists.
+- **Inside a modal dialog, portals go into it.** It provides Nuxt UI's `portalTargetInjectionKey`, so selects,
+  menus and tooltips in it render inside the dialog, not behind it. The toaster's portal follows the modal dialog
+  opened last (`topModalLayer` in `dialogLayers.ts`), so toasts stay visible and clickable over it.
 - **`AppButton` copies `UButton`'s classes** for the colors, variants and sizes the app uses. Each color sets
   `--btn` and the variants paint with it; neutral uses the grays. Buttons that share edges sit in a wrapper with
   the `*:not-only:first:rounded-e-none …` classes, in place of `UFieldGroup`.

@@ -1,7 +1,7 @@
 <template>
-  <UModal
+  <AppDialog
+    v-model:open="open"
     :fullscreen="smallScreen"
-    :close="{ onClick: () => emit('close', false) }"
     :ui="{
       title: 'flex items-center gap-2',
       body: 'flex flex-col gap-5 text-sm',
@@ -92,18 +92,18 @@
         <p class="text-muted select-text">Version {{ APP_VERSION }}</p>
       </section>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // Nuxt UI's plain-Vue Icon; components/Icon.vue is the Nuxt-only variant.
 import AppIcon from '~/components/shared/AppIcon';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { useSmallScreen } from '~/composables/useSmallScreen';
 import { APP_VERSION } from '~/utils/appVersion';
 
 const smallScreen = useSmallScreen();
-const emit = defineEmits<{ close: [boolean] }>();
+const open = defineModel<boolean>('open', { default: false });
 
 const FAN_CONTENT_POLICY =
   'https://company.wizards.com/en/legal/fancontentpolicy';

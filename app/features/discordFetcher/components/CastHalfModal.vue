@@ -1,7 +1,7 @@
 <template>
   <!-- Which half of a split or adventure card On-deck casts (#271), asked as it's cast,
        like a Room's doors (#145). Closing it any other way casts nothing. -->
-  <UModal
+  <AppDialog
     :open="!!card"
     title="Which half is cast?"
     :description="card?.name"
@@ -50,12 +50,12 @@
         Cancel
       </AppButton>
     </template>
-  </UModal>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import AppButton from '~/components/shared/AppButton.vue';
-import UModal from '@nuxt/ui/components/Modal.vue';
+import AppDialog from '~/components/shared/AppDialog.vue';
 import { computed } from 'vue';
 import { castChoices, type CardAspect } from '~/features/battlefield/cardFaces';
 import type { ScryfallCard } from '~/types/Scryfall';
