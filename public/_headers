@@ -6,12 +6,13 @@
 # Security headers for every response (#157).
 # - CSP: only this site's own scripts, styles and fonts; card images from
 #   Scryfall's image hosts, plus blob: for the board background tile the app
-#   draws itself; API calls to Scryfall only. Inline styles stay allowed for
-#   Vue's and Nuxt UI's style bindings. test/e2e/csp.spec.ts enforces this
+#   draws itself; API calls to Scryfall only. No inline styles (#311): the
+#   app's stylesheets are files, and Vue's :style bindings set styles through
+#   the CSSOM, which CSP doesn't block. test/e2e/csp.spec.ts enforces this
 #   policy while running the main flows and fails on any violation (#291).
 # - Permissions-Policy: the app only uses the screen wake lock.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.scryfall.io; font-src 'self'; connect-src 'self' https://api.scryfall.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://*.scryfall.io; font-src 'self'; connect-src 'self' https://api.scryfall.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: screen-wake-lock=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
