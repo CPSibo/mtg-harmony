@@ -155,17 +155,22 @@ export function isTokenPrinting(info: ScryfallCard): boolean {
  * The Scryfall ID stays on `scryfallInfo.id`. A Room starts with both doors
  * locked, as one that enters without being cast does (#145).
  */
-export function createBoardCard(card: ScryfallCard): BoardCard {
+export function createBoardCard(
+  card: ScryfallCard,
+  flipped = false,
+): BoardCard {
   const scryfallCard = cardData(card);
   const created: BoardCard = {
     ...(isRoom(scryfallCard) && { lockedDoors: [0, 1] }),
     id: randomUUID(),
     scryfallInfo: scryfallCard,
     modifiers: new Map<ModifierKey, number>(
-      entersPrepared(scryfallCard) ? [[PREPARED, 1]] : [],
+      !flipped && entersPrepared(scryfallCard) ? [[PREPARED, 1]] : [],
     ),
     tapped: false,
     faceNumber: 0,
+    // Before the counters below, which go by the face that's up (#342).
+    ...(flipped && { flipped }),
   };
   setPrintedCounters(created);
   // A Saga enters with a lore counter, a Class at level 1 (#273).
