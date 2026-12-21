@@ -44,7 +44,7 @@ export function useReset() {
   }
 
   function resetAppData() {
-    battlefield.clearBoard();
+    battlefield.reset();
     discordFetchStore.reset();
     settingsStore.reset();
     inputMode.reset();
