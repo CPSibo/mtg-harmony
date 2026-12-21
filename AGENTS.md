@@ -56,13 +56,14 @@ another bump.
 Every PR to `dev` bumps the version in `package.json` exactly once, from `dev`'s version, with
 `npm version <x.y.z> --no-git-tag-version` (it updates the lockfile too). CI's `version` job fails otherwise.
 
-| Change                                                              | Before 1.0 | From 1.0 |
-| ------------------------------------------------------------------- | ---------- | -------- |
-| No change to intended behavior (fixes, refactors, docs, tests, CI)  | patch      | patch    |
-| A behavior change or addition                                       | patch      | minor    |
-| A breaking change (e.g. saved data or settings that no longer load) | minor      | major    |
+| Change                                                              | Bump  |
+| ------------------------------------------------------------------- | ----- |
+| No change to intended behavior (fixes, refactors, docs, tests, CI)  | patch |
+| A behavior change or addition                                       | minor |
+| A breaking change (e.g. saved data or settings that no longer load) | major |
 
-The owner decides when the version becomes 1.0.0; don't bump to it otherwise.
+mtg-harmony.com has had users since 1.0.0, so a change to a saved shape needs a migration (see Stores and persistence in
+[docs/architecture.md](docs/architecture.md)).
 
 Open branches can bump from the same version. Git merges the identical lines without a conflict, so the second PR
 would land without a bump. Re-bump whenever you merge `dev` in. The `version` job only re-runs on a push, so update
@@ -165,7 +166,7 @@ There are no auto-imports. Import every component, composable and Vue API explic
   `bug`, `docs`, `chore`, `refactor`, `test`.
 - GitHub deletes a PR's remote branch when it merges. Local branches are cleaned up in step 1 of the work cycle.
 - Cloudflare Pages builds through its git integration: `main` deploys to mtg-harmony.com, `dev` to
-  dev.mtg-harmony.com. Neither has users yet, so work targets `dev` only; the owner releases to `main`.
+  dev.mtg-harmony.com. Work targets `dev` only; the owner releases to `main`, which has users.
 - Work items are GitHub issues, grouped by milestone and labeled by type and `area:*`.
 
 ## Owner decisions (don't relitigate)
