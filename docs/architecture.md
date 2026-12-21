@@ -90,7 +90,8 @@ The flow:
 3. `register()` binds each command's `kbds` with `useShortcuts` (`composables/useShortcuts.ts`, #308), in the syntax
    of Nuxt UI's `defineShortcuts`, which it replaced. Chords use a dash: `b-a` means "b, then a" within 800 ms.
    Modifiers use an underscore: `meta_shift_z` (`meta` is Ctrl off a Mac). Space is `space`. Keys typed into a text
-   field or editable text are ignored. It returns the function that unregisters them.
+   field or editable text are ignored, and so is every key while a modal dialog is open (#341). It returns the
+   function that unregisters them.
 4. The registry's `paletteGroups` turns every widget into a group of `AppCombobox` items. The palette
    (`features/palette/components/FloatingBar.vue`) opens with `/` or the search button at the top of the screen.
 
@@ -334,7 +335,8 @@ revoked once replaced. With reduced motion there's no fade, only the wait.
 - Mouse: drag to pan, wheel to zoom around the cursor. Trackpad pinch arrives as a wheel event with `ctrlKey`.
 - Touch: one finger pans, two fingers pinch-zoom around their midpoint. Lifting one finger mid-pinch resumes the
   pan with the other.
-- Position and scale are clamped so the canvas always fills the window. Scale is capped at 3.
+- Position and scale are clamped so the canvas always fills the window, again when the window is resized or turned
+  (#341). Scale is capped at 3.
 - When a pan or zoom ends, the visible center is written to the battlefield store, and new stacks appear there.
   It isn't written on every frame: that was too slow.
 - The board's size, the gesture state and the speeds are plain variables; only `position`, `scale` and
@@ -344,8 +346,8 @@ revoked once replaced. With reduced motion there's no fade, only the wait.
 ### Dragging stacks (`useScaledDraggable`)
 
 Each stack (`BoardCardStack.vue`) uses `useBoardDraggable`. A capture-phase `pointerdown` on the stack starts a
-drag; window listeners exist only while it lasts, so idle stacks cost nothing per pointer move. It divides pointer movement by the
-board's scale, snaps to `snapScale` (0, off, by default; turning it on uses 10) and clamps the stack inside the canvas. Stacks are placed with
+drag; window listeners exist only while it lasts, so idle stacks cost nothing per pointer move. It follows the board
+point under the pointer (`boardPoint`), so a wheel zoom mid-drag keeps the card there (#341), snaps to `snapScale` (0, off, by default; turning it on uses 10) and clamps the stack inside the canvas. Stacks are placed with
 `transform: translate()`, not `left`/`top`, so a move skips layout; the clamp bounds are measured once when a drag
 starts; and a dragged stack is its own GPU layer. On drop it calls
 `battlefield.setStackPosition()`. It reads the board's scale from the store (`boardScale()`) as the drag moves,

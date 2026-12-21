@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { effectScope } from 'vue';
+import { effectScope, nextTick } from 'vue';
 import { usePanAndZoom } from '~/composables/usePanAndZoom';
 
 function setup() {
@@ -212,5 +212,51 @@ describe('usePanAndZoom views (#218)', () => {
       expect(pz.scale.value).toBe(2);
       expect(pz.position.value).toEqual({ x: target.x, y: target.y });
     });
+  });
+});
+
+describe('usePanAndZoom, from the 1.0 review (#341)', () => {
+  it.each([0.5, 1.5, 3])('reports the center of the view at %s×', (scale) => {
+    const pz = setup();
+    pz.glideTo({ x: -1000, y: -900, scale }, 0);
+    const middle = boardPoint(
+      pz,
+      window.innerWidth / 2,
+      window.innerHeight / 2,
+    );
+    expect(pz.center().x).toBeCloseTo(middle.x);
+    expect(pz.center().y).toBeCloseTo(middle.y);
+  });
+
+  it('keeps panning from where a wheel zoom mid-pan left it', () => {
+    const pz = setup();
+    pz.onMouseDown(mouse(400, 300));
+    pz.onMouseMove(mouse(390, 300));
+    pz.onWheel(wheel(390, 300));
+    const zoomed = { ...pz.position.value };
+    pz.onMouseMove(mouse(385, 302));
+    expect(pz.position.value.x).toBeCloseTo(zoomed.x - 5);
+    expect(pz.position.value.y).toBeCloseTo(zoomed.y + 2);
+  });
+
+  it('keeps the board filling a window that grows', async () => {
+    const { innerWidth, innerHeight } = window;
+    const pz = setup();
+    pz.panBy(-1e6, -1e6);
+    try {
+      Object.assign(window, { innerWidth: 6000, innerHeight: 5500 });
+      window.dispatchEvent(new Event('resize'));
+      await nextTick();
+      expect(pz.scale.value).toBeGreaterThanOrEqual(6000 / 5000);
+      expect(
+        pz.position.value.x + 5000 * pz.scale.value,
+      ).toBeGreaterThanOrEqual(6000);
+      expect(
+        pz.position.value.y + 5000 * pz.scale.value,
+      ).toBeGreaterThanOrEqual(5500);
+    } finally {
+      Object.assign(window, { innerWidth, innerHeight });
+      window.dispatchEvent(new Event('resize'));
+    }
   });
 });
