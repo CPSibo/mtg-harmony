@@ -131,6 +131,31 @@ describe('SidePanel (#171)', () => {
     expect(document.body.textContent).not.toContain('Cast to board');
   });
 
+  // #343: they skipped a card, while the panel's own buttons were disabled.
+  it('turns its commands off while the next card loads', async () => {
+    let arrive!: () => void;
+    const store = useDiscordFetcherStore();
+    await openPanel();
+    buttonNamed('Next card').click();
+    await flushPromises();
+    vi.spyOn(store, 'next').mockReturnValue(
+      new Promise((resolve) => (arrive = () => resolve({ success: true }))),
+    );
+    const applies = () =>
+      ['onDeck.cast', 'onDeck.castToGraveyard', 'onDeck.clear'].map((id) =>
+        useWidgetRegistry().allCommands.find((c) => c.id === id)!.enabled!(),
+      );
+    expect(applies()).toEqual([true, true, true]);
+
+    buttonNamed('Next card').click();
+    await flushPromises();
+    expect(applies()).toEqual([false, false, false]);
+
+    arrive();
+    await flushPromises();
+    expect(applies()).toEqual([true, true, true]);
+  });
+
   describe('after a cast from the open panel', () => {
     const isOpen = () => document.body.textContent!.includes('Cast to board');
 
@@ -601,6 +626,21 @@ describe('SidePanel split cards (#271)', () => {
     expect(useBattlefieldStore().stacks).toHaveLength(1);
     expect(toasts.at(-1)?.title).toBe('Cast Fire and Ice to the board');
   });
+
+  // #343: the toast came before a half was picked, even if none ever was.
+  it.each(['onDeck.cast', 'onDeck.castToGraveyard'])(
+    "%s doesn't say it cast a card while asking which half",
+    async (id) => {
+      await showSplit();
+
+      const registry = useWidgetRegistry();
+      registry.run(registry.allCommands.find((c) => c.id === id)!);
+      await flushPromises();
+
+      expect(document.body.textContent).toContain('Which half is cast?');
+      expect(toasts).toEqual([]);
+    },
+  );
 
   it('casts nothing when the window is cancelled', async () => {
     await showSplit();

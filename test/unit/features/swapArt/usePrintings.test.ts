@@ -137,6 +137,33 @@ describe('usePrintings (#114)', () => {
 
   // #163: paging past what's loaded while a request was pending never
   // requested the next page, so the pager waits for each request.
+  // #343: Last page fetched one more request's worth, so it could be empty.
+  it('fetches as many times as a far page needs', async () => {
+    const PER_REQUEST = 175;
+    const all = Array.from({ length: 700 }, (_, i) => printing(i));
+    const fetch = stubFetch((url) => {
+      const n = Number(url.searchParams.get('page') ?? 1);
+      return Promise.resolve(
+        jsonResponse(200, {
+          data: all.slice((n - 1) * PER_REQUEST, n * PER_REQUEST),
+          total_cards: all.length,
+          has_more: n * PER_REQUEST < all.length,
+          next_page: `https://api.scryfall.com/cards/search?q=x&page=${n + 1}`,
+        }),
+      );
+    });
+    const p = usePrintings({ name: 'Forest' }, ref(''));
+    await vi.waitFor(() => expect(p.status.value).toBe('success'));
+
+    p.page.value = p.pageCount.value;
+    await nextTick();
+    expect(p.canPage.value).toBe(false);
+    await vi.waitFor(() => expect(p.status.value).toBe('success'));
+
+    expect(p.visible.value.at(-1)?.collectorNumber).toBe('699');
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
   it("doesn't let the grid page while a request is pending", async () => {
     let resolve!: (r: Response) => void;
     stubFetch(() => new Promise((r) => (resolve = r)));
