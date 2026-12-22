@@ -129,4 +129,21 @@ describe('event log archive', () => {
 
     expect(await archiveEntries([entry('game-a', 1)])).toBe('failed');
   });
+
+  // #343: any failure to open counted as no IndexedDB, and dropped the game.
+  it.each([
+    ['UnknownError', 'failed'],
+    ['QuotaExceededError', 'failed'],
+    ['SecurityError', 'unavailable'],
+    ['InvalidStateError', 'unavailable'],
+  ])('an open that fails with %s is %s', async (name, expected) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+      throw new DOMException('No', name);
+    });
+
+    expect(await archiveEntries([entry('game-a', 1)])).toBe(expected);
+    expect(await loadArchive()).toBeNull();
+    await expect(clearArchive()).resolves.toBeUndefined();
+  });
 });

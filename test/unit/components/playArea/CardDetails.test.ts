@@ -285,3 +285,47 @@ describe('CardDetails: adventures (#270)', () => {
     expect(() => buttonNamed('Go on an adventure')).toThrow();
   });
 });
+
+// #342: details showed the front's text for a card on its back.
+describe('CardDetails: a card on its back', () => {
+  afterEach(unmountAll);
+
+  async function openDetails(
+    info: Parameters<typeof makeScryfallCard>[0],
+    shownAs: 'art' | 'text',
+  ) {
+    const card = createBoardCard(makeScryfallCard(info));
+    card.flipped = true;
+    card.shownAs = shownAs;
+    putOnBoard(useBattlefieldStore(), card);
+    mountInApp(CardDetails, { props: { card, open: true } });
+    await flushPromises();
+    return document.body.textContent;
+  }
+
+  it('shows no text beside a face-down card', async () => {
+    const text = await openDetails(
+      { type_line: 'Creature — Secret', oracle_text: 'Hidden words.' },
+      'art',
+    );
+    expect(text).not.toContain('Hidden words.');
+    expect(text).not.toContain('Creature — Secret');
+  });
+
+  it("shows a double-faced card's back as text", async () => {
+    const image_uris = { border_crop: 'https://img.example/face.jpg' };
+    const text = await openDetails(
+      {
+        layout: 'transform',
+        image_uris: undefined,
+        card_faces: [
+          { name: 'Day', oracle_text: 'Front words.', image_uris },
+          { name: 'Night', oracle_text: 'Back words.', image_uris },
+        ],
+      },
+      'text',
+    );
+    expect(text).toContain('Back words.');
+    expect(text).not.toContain('Front words.');
+  });
+});

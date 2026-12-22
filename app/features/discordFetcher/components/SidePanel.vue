@@ -273,7 +273,14 @@ import { useSettingsStore } from '~/stores/settings';
 import { useToast } from '~/composables/useToast';
 import { storeToRefs } from 'pinia';
 import { useOnline, type Position } from '@vueuse/core';
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onScopeDispose,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import {
   castSource,
   playRevealAnimation,
@@ -576,6 +583,15 @@ const graveyardNow = () => {
   afterCast(nextCard);
 };
 
+/** The card can be cast or cleared, as the panel's buttons go (#343). */
+const canAct = () => !!card.value?.id && !loading.value;
+
+/** What a cast command says; nothing yet if it asks for a half first (#343). */
+const castToast = (to: 'board' | 'graveyard') =>
+  card.value && !asksHalf(card.value.scryfallInfo)
+    ? `Cast ${card.value.scryfallInfo.name} to the ${to}`
+    : '';
+
 // The panel's actions in the palette (#218). Next and Previous open the panel
 // to show the card (#237); the rest work with it closed, and a cast then has
 // no flight from the panel.
@@ -635,8 +651,8 @@ useWidget({
       label: 'Cast On-deck card to board',
       icon: 'i-lucide-user-plus',
       kbds: 'o-c',
-      enabled: () => !!card.value?.id,
-      toast: () => `Cast ${card.value?.scryfallInfo.name} to the board`,
+      enabled: canAct,
+      toast: () => castToast('board'),
       execute: () => cast(),
       // From the board menu, where it opened (#244).
       executeAt: (at) => cast(at),
@@ -646,15 +662,15 @@ useWidget({
       label: 'Cast On-deck card to graveyard',
       icon: 'i-lucide-skull',
       kbds: 'o-g',
-      enabled: () => !!card.value?.id,
-      toast: () => `Cast ${card.value?.scryfallInfo.name} to the graveyard`,
+      enabled: canAct,
+      toast: () => castToast('graveyard'),
       execute: castToGraveyard,
     },
     {
       id: 'onDeck.clear',
       label: 'Clear On-deck card',
       icon: 'i-lucide-x',
-      enabled: () => !!card.value?.id,
+      enabled: canAct,
       toast: () => 'Cleared the On-deck card',
       execute: () => {
         if (card.value) clear();
@@ -687,6 +703,12 @@ const stopHideTimer = () => {
   clearTimeout(hideTimer);
   hideTimer = undefined;
 };
+
+// The open state is shared, so a timer left running would close the next panel.
+onScopeDispose(() => {
+  stopHold();
+  stopHideTimer();
+});
 
 watch(ghost, (at, before) => {
   if (!at) {

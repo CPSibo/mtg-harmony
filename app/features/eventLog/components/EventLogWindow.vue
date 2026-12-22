@@ -301,14 +301,14 @@ const shown = computed(() =>
 /** What was recorded together shows as one row (#221). */
 const rows = computed(() => groupRows(shown.value));
 
-const today = new Date().toDateString();
 function formatTime(at: number) {
   const date = new Date(at);
   const time = date.toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   });
-  return date.toDateString() === today
+  // The day it is now: the window can stay open past midnight (#343).
+  return date.toDateString() === new Date().toDateString()
     ? time
     : `${date.toLocaleDateString()} ${time}`;
 }

@@ -30,7 +30,13 @@ export const MODIFIERS = [
     counter: true,
   },
   { key: 'stun', name: 'Stun', symbol: 'ms ms-counter-stun' },
-  { key: 'goad', name: 'Goad', symbol: 'ms ms-counter-goad' },
+  // Being goaded is a state, not a counter, whatever the symbol's name (#342).
+  {
+    key: 'goad',
+    name: 'Goad',
+    symbol: 'ms ms-counter-goad',
+    counter: false,
+  },
   // Preparation cards' spell can be cast while prepared (#146). Mana has no
   // prepared symbol; Learn's book suits the Strixhaven cards.
   { key: 'prepared', name: 'Prepared', symbol: 'ms ms-ability-learn' },
@@ -106,8 +112,8 @@ export function modifierByKey(key: string): Modifier | undefined {
 
 /**
  * Whether a modifier is a counter, which proliferate adds to (#222).
- * Keywords aren't, and nor is Prepared, a state rather than a counter. A
- * counter without an `ms-counter-` symbol says so with `counter`.
+ * Keywords aren't, and nor are Prepared and Goad, states rather than counters.
+ * One whose symbol doesn't tell (`ms-counter-`) says so with `counter`.
  */
 export function isCounter(key: ModifierKey): boolean {
   const modifier = byKey.get(key)!;

@@ -277,3 +277,82 @@ describe('off the record (#110)', () => {
     expect(layout()).toEqual([]);
   });
 });
+
+// #340: these showed an Undo button without always recording a step, so it
+// took back the action before.
+describe('undoing adventure actions (#340)', () => {
+  const makeAdventurer = () =>
+    makeScryfallCard({
+      name: 'Giant // Stomp',
+      layout: 'adventure',
+      card_faces: [
+        { name: 'Giant', type_line: 'Creature — Giant' },
+        { name: 'Stomp', type_line: 'Instant — Adventure' },
+      ],
+    });
+
+  it('takes back casting the creature, and only that', () => {
+    const board = useBattlefieldStore();
+    const giant = board.castCard(makeAdventurer(), 'cast', undefined, {
+      flipped: false,
+      turned: false,
+      spell: true,
+    }).primary;
+    board.castCreature(board.stacks[0]!.primary);
+    board.setModifierCount(board.stacks[0]!.primary, 'plus-one', 2);
+
+    board.undo();
+    expect(board.stacks).toHaveLength(1);
+    expect(board.stacks[0]!.primary.id).toBe(giant.id);
+    expect(board.stacks[0]!.primary.presence).toBe('adventure');
+    // Off the battlefield, it has no counters.
+    expect(board.stacks[0]!.primary.modifiers.size).toBe(0);
+    expect(types()).toEqual(['cast']);
+
+    board.redo();
+    expect(board.stacks[0]!.primary.presence).toBeUndefined();
+    expect(board.stacks[0]!.primary.modifiers.get('plus-one')).toBe(2);
+    expect(types()).toEqual(['cast', 'cast']);
+  });
+
+  it('takes back going on an adventure, with what the card lost', () => {
+    const board = useBattlefieldStore();
+    const host = putOnBoard(
+      board,
+      makeCard({ scryfallInfo: makeAdventurer() }),
+    );
+    const aura = putOnBoard(board, makeCard({ name: 'Aura' }));
+    board.dropCardOn(aura.primary, host, 'attach');
+    board.setModifierCount(host.primary, 'plus-one', 3);
+    board.toggleCustomPt(host.primary);
+    board.toggleTapped(host.primary);
+
+    board.sendOnAdventure(host.primary);
+    expect(board.stacks).toHaveLength(2);
+    board.undo();
+
+    const giant = board.stacks[0]!;
+    expect([...giant.attachments].map((c) => c.scryfallInfo.name)).toEqual([
+      'Aura',
+    ]);
+    expect(giant.primary.presence).toBeUndefined();
+    expect(giant.primary.tapped).toBe(true);
+    expect(giant.primary.modifiers.get('plus-one')).toBe(3);
+    expect(giant.primary.customPt).toEqual({ power: 1, toughness: 1 });
+
+    board.redo();
+    expect(giant.primary.presence).toBe('adventure');
+    expect(giant.primary.tapped).toBe(false);
+    expect(giant.primary.modifiers.size).toBe(0);
+    expect(giant.primary.customPt).toBeUndefined();
+  });
+
+  it('is a step for a lone card too', () => {
+    const board = useBattlefieldStore();
+    const giant = board.castCard(makeAdventurer()).primary;
+    board.sendOnAdventure(board.stacks[0]!.primary);
+    board.undo();
+    expect(board.stacks[0]?.primary.id).toBe(giant.id);
+    expect(board.stacks[0]!.primary.presence).toBeUndefined();
+  });
+});

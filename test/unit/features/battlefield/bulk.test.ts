@@ -90,6 +90,15 @@ describe('acting on several stacks (#222)', () => {
     expect(Object.fromEntries(b!.modifiers)).toEqual({ loyalty: 4 });
   });
 
+  // #342: being goaded isn't a counter, though its symbol says it is.
+  it('leaves Goad alone when it proliferates', () => {
+    const battlefield = useBattlefieldStore();
+    const card = stacks(1)[0]!.primary;
+    battlefield.setModifierCount(card, 'goad', 1);
+    battlefield.proliferate([card]);
+    expect(card.modifiers.get('goad')).toBe(1);
+  });
+
   it('brings stacks to the front, keeping their order', () => {
     const battlefield = useBattlefieldStore();
     const [a, b, c] = stacks(3);

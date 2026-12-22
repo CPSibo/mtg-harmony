@@ -47,6 +47,28 @@ describe('useReset', () => {
     expect(toastAdd).toHaveBeenCalledOnce();
   });
 
+  // #340: snapping is a setting, not part of a game.
+  it('only reset app turns grid snapping off', () => {
+    const board = useBattlefieldStore();
+    board.snapScale = 25;
+    useReset().clearBoard();
+    useReset().newGame();
+    expect(board.snapScale).toBe(25);
+
+    useReset().resetAppData();
+    expect(board.snapScale).toBe(0);
+  });
+
+  // The view doesn't move, so what's saved as its center mustn't either.
+  it('no reset loses the center of the view (#340)', () => {
+    const board = useBattlefieldStore();
+    board.setCenter({ x: 700, y: 800 });
+    useReset().clearBoard();
+    useReset().newGame();
+    useReset().resetAppData();
+    expect(board.center).toEqual({ x: 700, y: 800 });
+  });
+
   it('reset app resets settings and empties the log, with one toast', () => {
     const settings = useSettingsStore();
     settings.imagesEnabled = !settings.imagesEnabled;
