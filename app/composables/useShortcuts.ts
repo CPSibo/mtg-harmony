@@ -1,11 +1,12 @@
 import { useEventListener } from '@vueuse/core';
+import { topModalLayer } from '~/components/shared/dialogLayers';
 
 /**
  * The app's keyboard shortcuts (#308), in Nuxt UI's `defineShortcuts` syntax:
  * `'/'` is one key, `'b-a'` a chord of two keys pressed one after the other
  * (within 800 ms), `'meta_shift_z'` a key with modifiers. `meta` is Ctrl off
- * a Mac, and Space is `space`. Keys typed into a field are its own. Returns
- * the function that unregisters them.
+ * a Mac, and Space is `space`. Keys typed into a field are its own, and none
+ * run while a modal dialog covers the page (#341). Returns the function that unregisters them.
  */
 export function useShortcuts(
   config: Record<string, (e: KeyboardEvent) => void>,
@@ -30,7 +31,8 @@ export function useShortcuts(
   let last: { key: string; at: number } | null = null;
 
   return useEventListener(window, 'keydown', (e: KeyboardEvent) => {
-    if (!e.key || typing(document.activeElement)) return void (last = null);
+    if (!e.key || topModalLayer.value || typing(document.activeElement))
+      return void (last = null);
     const key = e.key === ' ' ? 'space' : e.key.toLowerCase();
     const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
     const now = Date.now();
