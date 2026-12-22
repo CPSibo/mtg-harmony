@@ -273,7 +273,14 @@ import { useSettingsStore } from '~/stores/settings';
 import { useToast } from '~/composables/useToast';
 import { storeToRefs } from 'pinia';
 import { useOnline, type Position } from '@vueuse/core';
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onScopeDispose,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import {
   castSource,
   playRevealAnimation,
@@ -696,6 +703,12 @@ const stopHideTimer = () => {
   clearTimeout(hideTimer);
   hideTimer = undefined;
 };
+
+// The open state is shared, so a timer left running would close the next panel.
+onScopeDispose(() => {
+  stopHold();
+  stopHideTimer();
+});
 
 watch(ghost, (at, before) => {
   if (!at) {
