@@ -214,8 +214,7 @@ watch([…state], save);  // On every change; deep only where data changes in pl
 
 - **Versions (#154).** Every save is stamped with its store's `SAVE_VERSION` (`useLocalStorage().save(key,
 value, version)`), and `load(key, version)` ignores, with a warning, a save of any other version or none. A
-  store that changes its saved shape bumps its version, and either lets old saves go or migrates them before
-  loading. Archived games carry `RECORD_VERSION` the same way; `loadArchive()` skips other versions.
+  store that changes its saved shape bumps its version and migrates older saves before loading. Archived games carry `RECORD_VERSION` the same way; `loadArchive()` skips other versions.
 - **What `load()` checks.** Each top-level field's type, and every board card and stack: a stack needs an ID,
   a position, a valid primary card and `Set`s of attachments and unders; a card needs an ID, Scryfall data with
   an ID and name that `cardData()` can trim, `tapped`, `faceNumber` and a `Map` of modifiers. A malformed stack
@@ -247,7 +246,7 @@ points to its stack (`BoardCard.stack`), and the stack points back to the card. 
 board has the same object graph it was saved with.
 
 Retired keys are listed in `RETIRED_STORAGE_KEYS` and deleted on startup (`removeRetiredStorage()` in `App.vue`).
-Until v1 there are no users to protect, so a key or stored shape can change without migrating old saves.
+Since 1.0.0 there are users with saved data, so a key or stored shape that changes needs a migration.
 
 Saves are debounced per key: a burst of changes writes once, 200 ms after the last one, with the latest state.
 `App.vue` writes any pending saves straight away when the page is hidden (`pagehide`, `visibilitychange`), so the
@@ -662,7 +661,7 @@ Settings' footer and the About dialog show the build's version, `v<version> (<sh
 (`__APP_VERSION__`, `__APP_COMMIT__`, declared in `app/env.d.ts`).
 
 Every PR to `dev` bumps the version once; `AGENTS.md` (Versioning) has the rule, and CI's `version` job
-(`scripts/version/check.mjs`) enforces it. The version stays below 1.0.0 until the owner calls 1.0 done.
+(`scripts/version/check.mjs`) enforces it.
 
 There is no changelog file: GitHub releases are the changelog, with notes generated from the merged PRs and grouped
 by the PRs' labels (`.github/release.yml`). An unlabeled PR lands under "Other changes". To release, release `dev`
