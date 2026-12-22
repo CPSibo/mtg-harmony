@@ -403,6 +403,29 @@ describe('arranging stacks in a line (#222)', () => {
     expect(targets[1]!.position.x).toBeGreaterThan(1100);
   });
 
+  // #342: sorting by exact height first shuffled a slightly uneven row.
+  it.each(['row', 'grid'] as const)(
+    'keeps uneven rows in left-to-right order in a %s',
+    (shape) => {
+      const battlefield = useBattlefieldStore();
+      const targets = stacks(4);
+      const at = [
+        [1000, 912],
+        [1200, 906],
+        [1000, 1212],
+        [1200, 1200],
+      ] as const;
+      targets.forEach((s, i) =>
+        battlefield.setStackPosition(s, { x: at[i]![0], y: at[i]![1] }),
+      );
+      battlefield.arrangeInLine(targets, shape);
+      const order = [...targets].sort(
+        (a, b) => a.position.y - b.position.y || a.position.x - b.position.x,
+      );
+      expect(order.map((s) => s.id)).toEqual(targets.map((s) => s.id));
+    },
+  );
+
   it('keeps an arrangement on the board', () => {
     const battlefield = useBattlefieldStore();
     const targets = stacks(3);

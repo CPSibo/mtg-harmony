@@ -85,6 +85,34 @@ describe('Sagas', () => {
     expect(card.modifiers.get('lore')).toBe(2);
   });
 
+  // #342: Add Card can put a double-faced Saga down on its creature side.
+  it('enter without a lore counter on a back that is no Saga', () => {
+    const image_uris = { border_crop: 'https://img.example/face.jpg' };
+    const info = makeScryfallCard({
+      layout: 'transform',
+      image_uris: undefined,
+      card_faces: [
+        {
+          name: 'Fable',
+          type_line: 'Enchantment — Saga',
+          oracle_text: 'I — Make a Goblin.\nII — Rummage.\nIII — Transform.',
+          image_uris,
+        },
+        { name: 'Reflection', type_line: 'Creature — Goblin', image_uris },
+      ],
+    });
+    const board = useBattlefieldStore();
+    const front = board.castCard(info, 'added').primary;
+    const back = board.castCard(info, 'added', undefined, {
+      flipped: true,
+      turned: false,
+    }).primary;
+
+    expect(front.modifiers.get('lore')).toBe(1);
+    expect(back.flipped).toBe(true);
+    expect(back.modifiers.size).toBe(0);
+  });
+
   it('leave lore counters on other cards as counts', () => {
     expect(progressLabel(klass(), 'lore', 2)).toBeUndefined();
   });

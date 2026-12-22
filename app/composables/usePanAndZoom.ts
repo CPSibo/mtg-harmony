@@ -28,10 +28,11 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
   const DEFAULT_SCALE = 1.5;
   const scale = ref(DEFAULT_SCALE);
   const position = ref<Position>(centeredOn(size.width / 2, size.height / 2));
-  // Read when a gesture ends, not reacted to, so a function (#105).
+  // The board point mid-screen. Read when a gesture ends, not reacted to, so
+  // a function (#105).
   const center = (): Position => ({
-    x: -position.value.x / scale.value + windowWidth.value / 4,
-    y: -position.value.y / scale.value + windowHeight.value / 4,
+    x: (windowWidth.value / 2 - position.value.x) / scale.value,
+    y: (windowHeight.value / 2 - position.value.y) / scale.value,
   });
 
   const smoothing = () => toValue(settings.smoothing) ?? 0;
@@ -110,7 +111,18 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
       position.value = clampPosition(requestedX, requestedY);
     }
 
+    // A pan under way goes on from here, not from where it started (#341).
+    if (isDragging.value) startPan({ x: e.clientX, y: e.clientY });
+
     if (settings.onEnd) settings.onEnd(position.value);
+  }
+
+  /** Starts a pan, or restarts it, with the pointer at `pointer`. */
+  function startPan(pointer: Position) {
+    isDragging.value = true;
+    dragStart = { ...pointer };
+    positionAtDragStart = { ...position.value };
+    panFollower.jump(positionAtDragStart);
   }
 
   // ─── Mouse pan ───────────────────────────────────────────────────────────
@@ -120,10 +132,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
     if (!isEnabled.value) return;
 
     e.preventDefault();
-    isDragging.value = true;
-    dragStart = { x: e.clientX, y: e.clientY };
-    positionAtDragStart = { ...position.value };
-    panFollower.jump(positionAtDragStart);
+    startPan({ x: e.clientX, y: e.clientY });
   }
 
   function onMouseMove(e: MouseEvent) {
@@ -316,10 +325,7 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
 
     if (touchList.length === 1) {
       // Single finger: begin pan
-      isDragging.value = true;
-      dragStart = { ...touchList[0]! };
-      positionAtDragStart = { ...position.value };
-      panFollower.jump(positionAtDragStart);
+      startPan(touchList[0]!);
     } else if (touchList.length === 2) {
       // Two fingers: begin pinch, cancel pan
       panFollower.finish();
@@ -395,12 +401,19 @@ export function usePanAndZoom(settings: PanAndZoomSettings) {
       endPan();
     } else if (touchList.length === 1) {
       // Finger lifted during pinch → resume pan with remaining finger
-      isDragging.value = true;
-      dragStart = { ...touchList[0]! };
-      positionAtDragStart = { ...position.value };
-      panFollower.jump(positionAtDragStart);
+      startPan(touchList[0]!);
     }
   }
+
+  // A window that grows, or a phone turned, may show past the board's edge or
+  // need more zoom to be filled (#341).
+  watch([windowWidth, windowHeight], () => {
+    stopGlide();
+    panFollower.finish();
+    scale.value = clampScale(scale.value);
+    position.value = clampPosition(position.value.x, position.value.y);
+    if (settings.onEnd) settings.onEnd(position.value);
+  });
 
   watch(isDragging, (value) => {
     if (value) return;

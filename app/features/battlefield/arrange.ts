@@ -201,8 +201,25 @@ export function rowBand(row: ArrangeRow, view: Rect, cardHeight: number): Rect {
 }
 
 /**
+ * Items row by row, each left to right. Rows laid by hand are uneven, so an
+ * item is in a row if it starts above the middle of the row's top item (#342).
+ */
+function readingOrder<T extends Pick<ArrangeItem, 'position' | 'size'>>(
+  items: readonly T[],
+): T[] {
+  const rows: T[][] = [];
+  for (const item of [...items].sort((a, b) => a.position.y - b.position.y)) {
+    const top = rows.at(-1)?.[0];
+    if (top && item.position.y < top.position.y + top.size.height / 2)
+      rows.at(-1)!.push(item);
+    else rows.push([item]);
+  }
+  return rows.flatMap((row) => row.sort((a, b) => a.position.x - b.position.x));
+}
+
+/**
  * Top-left corners that lay `items` out in a grid of `columns` from
- * `origin` (#222), in reading order (top to bottom, then left to right).
+ * `origin` (#222), in reading order (`readingOrder`).
  * Every cell is as big as the biggest item, with room for the most any of
  * them reaches either side (#237).
  */
@@ -220,9 +237,7 @@ export function arrangeInGrid(
     most((i) => i.reach?.right ?? 0) +
     gap;
   const cellHeight = Math.max(0, ...items.map((i) => i.size.height)) + gap;
-  const ordered = [...items].sort(
-    (a, b) => a.position.y - b.position.y || a.position.x - b.position.x,
-  );
+  const ordered = readingOrder(items);
   return new Map(
     ordered.map((item, i) => [
       item.id,

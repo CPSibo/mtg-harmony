@@ -601,7 +601,6 @@ describe('battlefield store', () => {
       board.reset();
 
       expect(board.stacks).toEqual([]);
-      expect(board.center).toEqual({ x: 0, y: 0 });
       expect(board.snapScale).toBe(0);
       expect(board.isAttaching).toBe(false);
     });

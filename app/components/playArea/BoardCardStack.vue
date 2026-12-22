@@ -145,6 +145,7 @@ const {
 } = useBoardDraggable(stackEl, {
   // Read when a drag moves, so zooming doesn't re-render every stack.
   scale: () => battlefield.boardScale(),
+  boardPoint: (p) => battlefield.boardPointFromScreen(p),
   snapScale: snapScale,
   // Snap the primary card's corner, not the stack's, so its edges sit on the
   // grid lines whatever the action buttons and unders add around it (#116).
