@@ -45,7 +45,13 @@ import {
   rowBand,
   stackReach,
 } from './arrange';
-import { BOARD_SIZE, findFreeSpot, type Rect } from './placement';
+import {
+  BOARD_SIZE,
+  findFreeSpot,
+  keepOnBoard,
+  stepOnBoard,
+  type Rect,
+} from './placement';
 import { useSettingsStore } from '~/stores/settings';
 import {
   captureLayout,
@@ -353,13 +359,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     }
   }
 
+  /** Puts a card in a new stack, kept whole on the board (#340). */
   function addStackByCard(card: BoardCard, position = center.value) {
     const newStack: BoardCardStack = {
       id: randomUUID(),
       primary: card,
       attachments: new Set<BoardCard>(),
       unders: new Set<BoardCard>(),
-      position: { ...position },
+      position: keepOnBoard(position, NEW_STACK_SIZE),
     };
 
     card.stack = newStack;
@@ -443,10 +450,12 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     });
   }
 
-  /** Empties the board and logs it. */
+  /** Empties the board and logs it. Grid snapping and the view stay (#340). */
   function clearBoard() {
     log.record('boardCleared', {});
-    reset();
+    clearStacks();
+    cancelAttaching();
+    doorChoice.value = null;
   }
 
   /**
@@ -468,7 +477,11 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
       primary,
       attachments: new Set<BoardCard>(),
       unders: new Set<BoardCard>(),
-      position: { x: origin.x + COPY_OFFSET, y: origin.y + COPY_OFFSET },
+      position: stepOnBoard(
+        origin,
+        { x: COPY_OFFSET, y: COPY_OFFSET },
+        whole ? stackSize(source) : NEW_STACK_SIZE,
+      ),
     };
     primary.stack = copy;
 
@@ -567,10 +580,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
     replaceInStack(card, first);
     card.meldedFrom = undefined;
-    addStackByCard(second, {
-      x: stack.position.x + stackSize(stack).width,
-      y: stack.position.y,
-    });
+    addStackByCard(
+      second,
+      stepOnBoard(
+        stack.position,
+        { x: stackSize(stack).width, y: 0 },
+        NEW_STACK_SIZE,
+      ),
+    );
 
     log.record('unmelded', { card, source: first, target: second });
     return halves;
@@ -644,38 +661,29 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
     const xSpacing = 200;
     const ySpacing = 240;
+    // Rows go below the stack, or above it where they'd run off the board
+    // (#340).
+    const lowest = stack.unders.size ? 2 : 1;
+    const down =
+      stack.position.y + lowest * ySpacing + NEW_STACK_SIZE.height <=
+      BOARD_SIZE.height;
 
-    const attachments = Array.from(stack.attachments);
-    for (let index = 0; index < attachments.length; index++) {
-      const attachment = attachments[index]!;
-
-      removeCardFromStack(attachment);
-      const newStack = addStackByCard(attachment);
-      newStack.position = {
-        x:
-          stack.position.x +
-          index * xSpacing -
-          (attachments.length - 1) * (xSpacing / 2),
-        y: stack.position.y + ySpacing,
-      };
-      newStacks.attachmentStacks.push(newStack);
-    }
-
-    const unders = Array.from(stack.unders);
-    for (let index = 0; index < unders.length; index++) {
-      const under = unders[index]!;
-
-      removeCardFromStack(under);
-      const newStack = addStackByCard(under);
-      newStack.position = {
-        x:
-          stack.position.x +
-          index * xSpacing -
-          (unders.length - 1) * (xSpacing / 2),
-        y: stack.position.y + ySpacing * 2,
-      };
-      newStacks.underStacks.push(newStack);
-    }
+    /** Moves `cards` into stacks of their own, centered on the stack. */
+    const spread = (cards: BoardCard[], row: number) => {
+      const width = (cards.length - 1) * xSpacing;
+      // The row moves as a whole to fit, so its cards don't pile up.
+      const { x } = keepOnBoard(
+        { x: stack.position.x - width / 2, y: 0 },
+        { ...NEW_STACK_SIZE, width: width + NEW_STACK_SIZE.width },
+      );
+      const y = stack.position.y + row * ySpacing * (down ? 1 : -1);
+      return cards.map((card, i) => {
+        removeCardFromStack(card);
+        return addStackByCard(card, { x: x + i * xSpacing, y });
+      });
+    };
+    newStacks.attachmentStacks = spread([...stack.attachments], 1);
+    newStacks.underStacks = spread([...stack.unders], 2);
 
     // Its cards land on top, so lift the stack back above them (#126).
     bringToFront(stack);
@@ -1084,7 +1092,7 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
 
   /**
    * Takes an attachment or under off its stack into a stack of its own. An
-   * under lands just below its old stack; an attachment at the board center.
+   * under lands just below its old stack (above it at the board's edge); an attachment at the board center.
    */
   function detach(card: BoardCard) {
     const stack = card.stack;
@@ -1095,12 +1103,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
       addStackByCard(card);
     } else if (stack.unders.delete(card)) {
       card.stack = undefined;
-      addStackByCard(card);
-      // Through the store, so the position change is reactive.
-      stacks.value.at(-1)!.position = {
-        x: stack.position.x,
-        y: stack.position.y + UNDER_TAKE_OUT_OFFSET,
-      };
+      addStackByCard(
+        card,
+        stepOnBoard(
+          stack.position,
+          { x: 0, y: UNDER_TAKE_OUT_OFFSET },
+          NEW_STACK_SIZE,
+        ),
+      );
     }
     // The detached card lands on top; keep its old stack above it (#126).
     bringToFront(stack);
@@ -1216,14 +1226,15 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
     zOrder.value = [];
   }
 
+  /**
+   * Back to a fresh install, for Reset app: no cards, and snapping off. The
+   * view stays where it is, so `center`, which follows it, does too.
+   */
   function reset() {
     clearStacks();
     cancelAttaching();
     doorChoice.value = null;
-
-    const fresh = createDefaults();
-    snapScale.value = fresh.snapScale;
-    setCenter(fresh.center);
+    snapScale.value = createDefaults().snapScale;
   }
 
   /**

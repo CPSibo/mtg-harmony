@@ -1,6 +1,7 @@
 import { toRaw } from 'vue';
 import type { Position } from '@vueuse/core';
 import type { BoardCard, BoardCardStack } from '~/types/PlayArea';
+import { hasAdventure } from './presence';
 
 /** How many steps undo keeps (#215). Older ones are forgotten. */
 export const UNDO_LIMIT = 50;
@@ -26,7 +27,15 @@ export interface BoardLayout {
   zOrder: string[];
   /** Each melded card's halves, which unmeld clears (#143). */
   melds: Map<BoardCard, BoardCard['meldedFrom']>;
+  /** Each adventure card's place, and what it loses by leaving play (#340). */
+  adventures: Map<BoardCard, Permanent>;
 }
+
+/** What `sendOnAdventure` changes on a card. */
+type Permanent = Pick<
+  BoardCard,
+  'presence' | 'tapped' | 'modifiers' | 'customPt'
+>;
 
 const raw = <T extends object>(value: T) => toRaw(value) as T;
 
@@ -35,6 +44,7 @@ export function captureLayout(
   zOrder: readonly string[],
 ): BoardLayout {
   const melds = new Map<BoardCard, BoardCard['meldedFrom']>();
+  const adventures: BoardLayout['adventures'] = new Map();
   const layout = stacks.map((s) => {
     const stack: StackLayout = {
       id: s.id,
@@ -43,22 +53,34 @@ export function captureLayout(
       attachments: [...s.attachments].map(raw),
       unders: [...s.unders].map(raw),
     };
-    for (const card of [stack.primary, ...stack.attachments, ...stack.unders])
+    for (const card of [stack.primary, ...stack.attachments, ...stack.unders]) {
       if (card.meldedFrom) melds.set(card, card.meldedFrom);
+      if (hasAdventure(card.scryfallInfo)) {
+        const { presence, tapped, modifiers, customPt } = card;
+        adventures.set(card, { presence, tapped, modifiers, customPt });
+      }
+    }
     return stack;
   });
-  return { stacks: layout, zOrder: [...zOrder], melds };
+  return { stacks: layout, zOrder: [...zOrder], melds, adventures };
 }
 
 const sameCards = (a: readonly BoardCard[], b: readonly BoardCard[]) =>
   a.length === b.length && a.every((card, i) => card === b[i]);
 
-/** Whether two layouts put the same cards in the same stacks. */
+/**
+ * Whether two layouts put the same cards in the same stacks, and on or off
+ * the battlefield alike.
+ */
 export function sameLayout(a: BoardLayout, b: BoardLayout): boolean {
   if (a.stacks.length !== b.stacks.length) return false;
   if (a.melds.size !== b.melds.size) return false;
   for (const [card, halves] of a.melds)
     if (b.melds.get(card) !== halves) return false;
+  for (const [card, { presence }] of a.adventures) {
+    const now = b.adventures.get(card);
+    if (now && now.presence !== presence) return false;
+  }
   return a.stacks.every((s, i) => {
     const t = b.stacks[i]!;
     return (
@@ -133,6 +155,17 @@ export function restoreLayout(
   for (const card of placed) {
     const halves = layout.melds.get(card);
     if (card.meldedFrom !== halves) wrap(card).meldedFrom = halves;
+    // Back on the battlefield, a card has what it had when it left. On its
+    // adventure it has none of that, whatever it gained since. One that
+    // stays put keeps its state.
+    const was = layout.adventures.get(card);
+    if (was && was.presence !== card.presence)
+      Object.assign(
+        wrap(card),
+        was.presence
+          ? { ...was, tapped: false, modifiers: new Map(), customPt: undefined }
+          : was,
+      );
   }
 
   return { stacks, zOrder: restoredZOrder(layout, zOrder) };

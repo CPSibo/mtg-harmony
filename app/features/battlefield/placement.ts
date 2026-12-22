@@ -15,6 +15,35 @@ const LAYER_OFFSET = 40;
 /** The board canvas, in board pixels. */
 export const BOARD_SIZE = Object.freeze({ width: 5000, height: 5000 });
 
+/** `p`, moved as little as it takes for a stack of `size` to be on the board. */
+export function keepOnBoard(p: Position, size: ElementSize): Position {
+  const clamp = (v: number, hi: number) => Math.min(Math.max(v, 0), hi);
+  return {
+    x: clamp(p.x, BOARD_SIZE.width - size.width),
+    y: clamp(p.y, BOARD_SIZE.height - size.height),
+  };
+}
+
+/**
+ * `from` moved by `by`, or the other way on an axis where that would run off
+ * the board (#340): panning stops at the edge, so a card past it is lost.
+ */
+export function stepOnBoard(
+  from: Position,
+  by: Position,
+  size: ElementSize,
+): Position {
+  const step = (v: number, d: number, hi: number) =>
+    v + d >= 0 && v + d <= hi ? v + d : v - d;
+  return keepOnBoard(
+    {
+      x: step(from.x, by.x, BOARD_SIZE.width - size.width),
+      y: step(from.y, by.y, BOARD_SIZE.height - size.height),
+    },
+    size,
+  );
+}
+
 /** The smallest rect covering all of `rects`, or null for none. */
 export function boundingRect(rects: readonly Rect[]): Rect | null {
   if (!rects.length) return null;
