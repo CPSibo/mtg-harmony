@@ -398,16 +398,14 @@ export const useBattlefieldStore = defineStore('battlefield', () => {
           y: at.y - NEW_STACK_SIZE.height / 2,
         }
       : undefined;
-    const card = createBoardCard(scryfallCard);
+    // On its back, as cast from On-deck (#266), it enters with the back's
+    // counters (#272).
+    const card = createBoardCard(scryfallCard, aspect?.flipped);
     // A cast is a copy, so a token for good. Add Card mirrors physical cards,
     // but for its tokens (#269).
     if (how === 'cast') card.alwaysToken = true;
     else if (!isTokenPrinting(card.scryfallInfo)) card.physical = true;
-    // On its back or turned, as cast from On-deck (#266).
-    if (aspect?.flipped) card.flipped = true;
     if (aspect?.turned) card.turned = true;
-    // On its back, it enters with the back's loyalty or defense (#272).
-    if (aspect?.flipped) setPrintedCounters(card);
     // An Adventure cast goes on its adventure (#270, #271).
     const half = aspect && spellHalf(card.scryfallInfo, aspect);
     if (half?.adventure) card.presence = 'adventure';
