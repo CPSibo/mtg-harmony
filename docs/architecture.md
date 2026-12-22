@@ -227,8 +227,8 @@ value, version)`), and `load(key, version)` ignores, with a warning, a save of a
   archive, then reloads). Errors after startup are only logged.
 - Stores build their defaults from a `createDefaults()` factory where the defaults hold objects or arrays, so no
   two store instances share them.
-- `reset()` returns a store to its defaults. `useReset()` builds the menu's three levels from these: **Clear
-  board** (battlefield, for board wipes), **New game** (plus On-deck's queue and shown card, and a new game in the
+- `reset()` returns a store to its defaults, but for the battlefield's `center`, which follows the view. `useReset()` builds the menu's three levels from these: **Clear
+  board** (the cards on the battlefield, for board wipes; grid snapping stays on, #340), **New game** (plus On-deck's queue and shown card, and a new game in the
   event log) and **Reset app** (plus settings, the input mode, the tour's seen flag and the whole event log). Each shows one toast. Every setting,
   On-deck's batch size, minimum queue and image preload included, lives in `useSettingsStore`, so Reset app
   restores them all (#159); the input mode goes back to its guess from the device.
@@ -474,7 +474,9 @@ Rules the battlefield store enforces:
   card face up. After a cast from an open side pane, the pane stays open for 750 ms so the flip shows, then closes;
   a press in it keeps it open. A full-screen panel closes at once to uncover the cast, and the flip waits for it to
   open again. Reduced motion skips the flip and closes at once.
-- `copyCard(card, mode)` puts a copy in a new stack, 40 px down and right of the source, in front. `card` copies
+- New stacks stay whole on the board (#340), since the pan stops at its edge: `keepOnBoard` clamps them, and copies,
+  exploded rows, taken-out unders and unmelded halves go the other way where they'd run off (`stepOnBoard`).
+- `copyCard(card, mode)` puts a copy in a new stack, 80 px down and right of the source, in front. `card` copies
   the card fresh, `counters` keeps its counters, face number and tapped state, and `stack` copies its whole stack
   (primary, attachments and unders, each with its state). Every copied card gets a new ID. Custom P/T is kept in
   all three.
@@ -507,8 +509,8 @@ Rules the battlefield store enforces:
 ## Undo
 
 Undo (#215) takes back **structural** changes only: cards arriving, leaving or changing stacks. Cast and added
-cards, tokens, copies, removals, attaching and putting under, detaching, exploding, melding and unmelding, and
-Clear board. Taps, counters, flips, moves and arranging aren't steps.
+cards, tokens, copies, removals, attaching and putting under, detaching, exploding, melding and unmelding, going on
+an adventure and casting its creature (#340), and Clear board. Taps, counters, flips, moves and arranging aren't steps.
 
 - Each public battlefield action that makes one is wrapped in `step` (`undoable(…)` in the store's return), so
   one user action is one step, bulk actions included; actions it calls aren't steps of their own. An action that
@@ -519,6 +521,8 @@ Clear board. Taps, counters, flips, moves and arranging aren't steps.
   counters after a removal stays so after the removal is undone. Stacks still on the board keep their current
   position and z-order; stacks that left come back where they were. Undo cancels placing cards and drops a
   Room's door choice whose card left.
+- Going on an adventure costs a card its tapped state, counters and custom P/T, so a layout also notes those for
+  adventure cards, and undoing the step gives them back.
 - A step also keeps the log entries its action recorded (`log.capture`). Undo takes them out of the log
   (`log.drop`), so an undone cast isn't counted as cast; redo puts them back in time order (`log.restore`).
 - Redo goes until a new step is taken. Undo keeps the newest 50 steps (`UNDO_LIMIT`), in memory only: a reload
