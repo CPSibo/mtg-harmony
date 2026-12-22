@@ -75,10 +75,17 @@ self.addEventListener('fetch', (event) => {
   }
   // ignoreVary: module scripts are CORS requests with an Origin header, and a
   // server's Vary: Origin would otherwise miss the copies install cached.
-  event.respondWith(
-    caches.match(request, { ignoreVary: true }).then((hit) => hit || fetch(request)),
-  );
+  event.respondWith(cached(request).then((hit) => hit || fetch(request)));
 });
+
+/**
+ * A file from this build's cache, else the previous build's: icons and the
+ * manifest have the same name in both.
+ */
+async function cached(request) {
+  const hit = await caches.match(request, { cacheName: CACHE, ignoreVary: true });
+  return hit || caches.match(request, { ignoreVary: true });
+}
 
 /** The page from the network, or the cached shell when that's slow or fails. */
 async function page(request) {
@@ -90,8 +97,7 @@ async function page(request) {
   } catch {
     // Offline: fall through to the cache.
   }
-  const shell = await caches.match('/', { cacheName: CACHE, ignoreVary: true });
-  return shell || (await caches.match('/', { ignoreVary: true })) || network;
+  return (await cached('/')) || network;
 }
 `;
 }

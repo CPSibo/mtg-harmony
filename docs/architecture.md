@@ -755,7 +755,8 @@ build, the manifest and icons. `app/pwa/register.ts` registers it after load; th
 - Same-origin files are cache first; their names are content-hashed. Matches ignore `Vary`, because module
   scripts are CORS requests and the server answers with `Vary: Origin`.
 - A new build installs its own cache and takes over at once. It keeps the previous build's cache, so a tab still
-  on the old build can load its lazy chunks; older caches go.
+  on the old build can load its lazy chunks; older caches go. Its own cache comes first: the icons and manifest
+  have the same name in both (#343).
 - Scryfall requests and card images go to the network as before. Offline, images the browser hasn't cached
   don't load.
 - `_headers` serves `sw.js` with `no-cache`.
