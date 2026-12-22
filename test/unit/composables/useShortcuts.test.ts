@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { pushLayer, removeLayer } from '~/components/shared/dialogLayers';
 import { useShortcuts } from '~/composables/useShortcuts';
 
 const stops: (() => void)[] = [];
@@ -114,6 +115,22 @@ describe('useShortcuts', () => {
       press('t', {}, field);
     }
     expect(slash).not.toHaveBeenCalled();
+  });
+
+  // #341: they acted on the board hidden behind the dialog.
+  it.each([
+    [true, 0],
+    [false, 1],
+  ])('with a dialog open, modal %s, runs %i times', (modal, times) => {
+    const tap = vi.fn();
+    register({ 't-t': tap });
+    const el = document.createElement('div');
+    const entry = { modal, dialog: el, layer: el };
+    pushLayer(entry);
+    press('t');
+    press('t');
+    removeLayer(entry);
+    expect(tap).toHaveBeenCalledTimes(times);
   });
 
   it('stops listening once unregistered', () => {

@@ -59,8 +59,8 @@ export interface CardIdentity {
  * Every printing of a card from Scryfall, newest first, one grid page at a
  * time (#114). `unique=prints` gives one entry per printing, foil and
  * non-foil together. `set` filters on Scryfall by set code. Scryfall sends up
- * to 175 cards per request; the next request is made only when the grid pages
- * past what's loaded. "No matches" (404) and an unknown set (400) are empty.
+ * to 175 cards per request; more requests are made only when the grid pages
+ * past what's loaded, as many as that page needs (#343). "No matches" (404) and an unknown set (400) are empty.
  */
 export function usePrintings(
   card: MaybeRefOrGetter<CardIdentity>,
@@ -81,6 +81,10 @@ export function usePrintings(
     const start = (page.value - 1) * PRINTINGS_PAGE_SIZE;
     return loaded.value.slice(start, start + PRINTINGS_PAGE_SIZE);
   });
+
+  /** Whether the grid's page needs printings that aren't loaded yet. */
+  const pagedPastLoaded = () =>
+    page.value * PRINTINGS_PAGE_SIZE > loaded.value.length;
 
   async function request(url: URL | string, abort: AbortController) {
     status.value = 'pending';
@@ -106,7 +110,10 @@ export function usePrintings(
         })),
       ];
       total.value = body.total_cards ?? loaded.value.length;
-      nextPage = body.has_more ? body.next_page : undefined;
+      // An empty page ends it, or the loop below might not.
+      nextPage =
+        body.has_more && body.data?.length ? body.next_page : undefined;
+      if (nextPage && pagedPastLoaded()) return await request(nextPage, abort);
       status.value = 'success';
     } catch (ex) {
       if (abort.signal.aborted) return;
@@ -142,13 +149,9 @@ export function usePrintings(
     { immediate: true },
   );
 
-  // Fetch Scryfall's next page once the grid pages past what's loaded.
-  watch(page, (p) => {
-    if (
-      nextPage &&
-      status.value !== 'pending' &&
-      p * PRINTINGS_PAGE_SIZE > loaded.value.length
-    ) {
+  // Fetch more from Scryfall once the grid pages past what's loaded.
+  watch(page, () => {
+    if (nextPage && status.value !== 'pending' && pagedPastLoaded()) {
       void request(nextPage, (inFlight = new AbortController()));
     }
   });

@@ -822,7 +822,8 @@ function guardedTouchMove(e: TouchEvent) {
 }
 
 function guardedTouchEnd(e: TouchEvent) {
-  if (anyCardIsDragging.value || box.active) return;
+  // Even during a card drag or a box: a finger that was panning may be the
+  // one lifted, and one never forgotten turns the next pan into a pinch (#341).
   onTouchEnd(e);
   // No preventDefault here — we want the browser to synthesize
   // click/tap events so buttons and other child controls work.

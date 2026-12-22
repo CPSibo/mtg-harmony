@@ -45,9 +45,12 @@
           :faces="faces"
           class="w-0 min-w-full"
         />
+        <!-- Not beside the image: a face-down card has no faces to read, and
+             its text stays hidden (#342). -->
         <SharedCardText
-          v-else
+          v-else-if="!showImage"
           :card="card.scryfallInfo"
+          :face="textFace"
           role="img"
           :aria-label="card.scryfallInfo.name"
           class="w-72 max-w-full shrink-0"
@@ -416,6 +419,7 @@ import {
 } from '~/features/battlefield';
 import SharedCardImage from '~/components/shared/CardImage.vue';
 import {
+  aspectFace,
   canTurn,
   doorNames,
   isLandscape,
@@ -722,6 +726,16 @@ const unmeld = () => {
 };
 
 const faces = computed(() => (props.card ? shownFaces(props.card) : []));
+
+// The face that's up, as on the board (#266).
+const textFace = computed(
+  () =>
+    props.card &&
+    aspectFace(props.card.scryfallInfo, {
+      flipped: !!props.card.flipped,
+      turned: false,
+    }),
+);
 
 const showImage = computed(
   () => !!props.card && showsImage(props.card, settings.imagesEnabled),

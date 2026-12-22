@@ -90,7 +90,8 @@ The flow:
 3. `register()` binds each command's `kbds` with `useShortcuts` (`composables/useShortcuts.ts`, #308), in the syntax
    of Nuxt UI's `defineShortcuts`, which it replaced. Chords use a dash: `b-a` means "b, then a" within 800 ms.
    Modifiers use an underscore: `meta_shift_z` (`meta` is Ctrl off a Mac). Space is `space`. Keys typed into a text
-   field or editable text are ignored. It returns the function that unregisters them.
+   field or editable text are ignored, and so is every key while a modal dialog is open (#341). It returns the
+   function that unregisters them.
 4. The registry's `paletteGroups` turns every widget into a group of `AppCombobox` items. The palette
    (`features/palette/components/FloatingBar.vue`) opens with `/` or the search button at the top of the screen.
 
@@ -225,8 +226,8 @@ value, version)`), and `load(key, version)` ignores, with a warning, a save of a
   archive, then reloads). Errors after startup are only logged.
 - Stores build their defaults from a `createDefaults()` factory where the defaults hold objects or arrays, so no
   two store instances share them.
-- `reset()` returns a store to its defaults. `useReset()` builds the menu's three levels from these: **Clear
-  board** (battlefield, for board wipes), **New game** (plus On-deck's queue and shown card, and a new game in the
+- `reset()` returns a store to its defaults, but for the battlefield's `center`, which follows the view. `useReset()` builds the menu's three levels from these: **Clear
+  board** (the cards on the battlefield, for board wipes; grid snapping stays on, #340), **New game** (plus On-deck's queue and shown card, and a new game in the
   event log) and **Reset app** (plus settings, the input mode, the tour's seen flag and the whole event log). Each shows one toast. Every setting,
   On-deck's batch size, minimum queue and image preload included, lives in `useSettingsStore`, so Reset app
   restores them all (#159); the input mode goes back to its guess from the device.
@@ -333,7 +334,8 @@ revoked once replaced. With reduced motion there's no fade, only the wait.
 - Mouse: drag to pan, wheel to zoom around the cursor. Trackpad pinch arrives as a wheel event with `ctrlKey`.
 - Touch: one finger pans, two fingers pinch-zoom around their midpoint. Lifting one finger mid-pinch resumes the
   pan with the other.
-- Position and scale are clamped so the canvas always fills the window. Scale is capped at 3.
+- Position and scale are clamped so the canvas always fills the window, again when the window is resized or turned
+  (#341). Scale is capped at 3.
 - When a pan or zoom ends, the visible center is written to the battlefield store, and new stacks appear there.
   It isn't written on every frame: that was too slow.
 - The board's size, the gesture state and the speeds are plain variables; only `position`, `scale` and
@@ -343,8 +345,8 @@ revoked once replaced. With reduced motion there's no fade, only the wait.
 ### Dragging stacks (`useScaledDraggable`)
 
 Each stack (`BoardCardStack.vue`) uses `useBoardDraggable`. A capture-phase `pointerdown` on the stack starts a
-drag; window listeners exist only while it lasts, so idle stacks cost nothing per pointer move. It divides pointer movement by the
-board's scale, snaps to `snapScale` (0, off, by default; turning it on uses 10) and clamps the stack inside the canvas. Stacks are placed with
+drag; window listeners exist only while it lasts, so idle stacks cost nothing per pointer move. It follows the board
+point under the pointer (`boardPoint`), so a wheel zoom mid-drag keeps the card there (#341), snaps to `snapScale` (0, off, by default; turning it on uses 10) and clamps the stack inside the canvas. Stacks are placed with
 `transform: translate()`, not `left`/`top`, so a move skips layout; the clamp bounds are measured once when a drag
 starts; and a dragged stack is its own GPU layer. On drop it calls
 `battlefield.setStackPosition()`. It reads the board's scale from the store (`boardScale()`) as the drag moves,
@@ -471,7 +473,9 @@ Rules the battlefield store enforces:
   card face up. After a cast from an open side pane, the pane stays open for 750 ms so the flip shows, then closes;
   a press in it keeps it open. A full-screen panel closes at once to uncover the cast, and the flip waits for it to
   open again. Reduced motion skips the flip and closes at once.
-- `copyCard(card, mode)` puts a copy in a new stack, 40 px down and right of the source, in front. `card` copies
+- New stacks stay whole on the board (#340), since the pan stops at its edge: `keepOnBoard` clamps them, and copies,
+  exploded rows, taken-out unders and unmelded halves go the other way where they'd run off (`stepOnBoard`).
+- `copyCard(card, mode)` puts a copy in a new stack, 80 px down and right of the source, in front. `card` copies
   the card fresh, `counters` keeps its counters, face number and tapped state, and `stack` copies its whole stack
   (primary, attachments and unders, each with its state). Every copied card gets a new ID. Custom P/T is kept in
   all three.
@@ -504,8 +508,8 @@ Rules the battlefield store enforces:
 ## Undo
 
 Undo (#215) takes back **structural** changes only: cards arriving, leaving or changing stacks. Cast and added
-cards, tokens, copies, removals, attaching and putting under, detaching, exploding, melding and unmelding, and
-Clear board. Taps, counters, flips, moves and arranging aren't steps.
+cards, tokens, copies, removals, attaching and putting under, detaching, exploding, melding and unmelding, going on
+an adventure and casting its creature (#340), and Clear board. Taps, counters, flips, moves and arranging aren't steps.
 
 - Each public battlefield action that makes one is wrapped in `step` (`undoable(…)` in the store's return), so
   one user action is one step, bulk actions included; actions it calls aren't steps of their own. An action that
@@ -516,6 +520,8 @@ Clear board. Taps, counters, flips, moves and arranging aren't steps.
   counters after a removal stays so after the removal is undone. Stacks still on the board keep their current
   position and z-order; stacks that left come back where they were. Undo cancels placing cards and drops a
   Room's door choice whose card left.
+- Going on an adventure costs a card its tapped state, counters and custom P/T, so a layout also notes those for
+  adventure cards, and undoing the step gives them back.
 - A step also keeps the log entries its action recorded (`log.capture`). Undo takes them out of the log
   (`log.drop`), so an undone cast isn't counted as cast; redo puts them back in time order (`log.restore`).
 - Redo goes until a new step is taken. Undo keeps the newest 50 steps (`UNDO_LIMIT`), in memory only: a reload
@@ -748,7 +754,8 @@ build, the manifest and icons. `app/pwa/register.ts` registers it after load; th
 - Same-origin files are cache first; their names are content-hashed. Matches ignore `Vary`, because module
   scripts are CORS requests and the server answers with `Vary: Origin`.
 - A new build installs its own cache and takes over at once. It keeps the previous build's cache, so a tab still
-  on the old build can load its lazy chunks; older caches go.
+  on the old build can load its lazy chunks; older caches go. Its own cache comes first: the icons and manifest
+  have the same name in both (#343).
 - Scryfall requests and card images go to the network as before. Offline, images the browser hasn't cached
   don't load.
 - `_headers` serves `sw.js` with `no-cache`.

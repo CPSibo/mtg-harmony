@@ -180,6 +180,26 @@ describe('the service worker (#169)', () => {
     expect(await other!.text()).toBe('from network');
   });
 
+  // #343: icons and the manifest keep their names, so the older copy won.
+  it('prefers this build’s copy of a file to the previous one’s', async () => {
+    const sw = runWorker('v2', ['/', '/favicon.ico']);
+    sw.stores.set(
+      `${CACHE_PREFIX}v1`,
+      new Map([
+        ['/favicon.ico', new Response('old icon')],
+        ['/assets/old-chunk.js', new Response('old chunk')],
+      ]),
+    );
+    await sw.lifecycle('install');
+
+    const icon = await sw.request('https://app.test/favicon.ico');
+    const chunk = await sw.request('https://app.test/assets/old-chunk.js');
+
+    expect(await icon!.text()).toBe('cached /favicon.ico');
+    // A tab still on the old build can load its lazy chunks.
+    expect(await chunk!.text()).toBe('old chunk');
+  });
+
   it('leaves Scryfall and other sites alone', async () => {
     const sw = runWorker();
     await sw.lifecycle('install');

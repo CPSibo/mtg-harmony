@@ -41,8 +41,14 @@ interface ArchiveSchema extends DBSchema {
   };
 }
 
-async function open(): Promise<IDBPDatabase<ArchiveSchema> | null> {
-  if (typeof indexedDB === 'undefined') return null;
+/** Errors that mean there's no IndexedDB to be had, rather than a bad moment. */
+const UNAVAILABLE_ERRORS = ['SecurityError', 'InvalidStateError'];
+
+/** The database, or why there is none, as in `ArchiveResult`. */
+async function open(): Promise<
+  IDBPDatabase<ArchiveSchema> | 'unavailable' | 'failed'
+> {
+  if (typeof indexedDB === 'undefined') return 'unavailable';
   try {
     return await openDB<ArchiveSchema>(DB_NAME, 1, {
       upgrade(db) {
@@ -54,15 +60,18 @@ async function open(): Promise<IDBPDatabase<ArchiveSchema> | null> {
       },
     });
   } catch (ex) {
-    // Private windows in some browsers, or storage blocked.
     console.error('Could not open the event log archive.', ex);
-    return null;
+    // Private windows in some browsers, or storage blocked. Anything else,
+    // such as a full disk, may pass, so the game is kept to retry (#343).
+    return ex instanceof DOMException && UNAVAILABLE_ERRORS.includes(ex.name)
+      ? 'unavailable'
+      : 'failed';
   }
 }
 
 /**
  * How an archive write went. `unavailable`: there's no IndexedDB here, so
- * there never will be an archive. `failed`: there is one, but this write
+ * there never will be an archive. `failed`: it didn't open, or this write
  * didn't land (storage full, a transient error), so it's worth retrying.
  */
 type ArchiveResult = 'archived' | 'unavailable' | 'failed';
@@ -77,7 +86,7 @@ export async function archiveEntries(
 ): Promise<ArchiveResult> {
   if (!entries.length) return 'archived';
   const db = await open();
-  if (!db) return 'unavailable';
+  if (typeof db === 'string') return db;
 
   const byGame = new Map<string, EventEntry[]>();
   for (const entry of entries) {
@@ -120,7 +129,7 @@ export async function archiveEntries(
 /** Every archived entry, oldest first, or null when there's no archive. */
 export async function loadArchive(): Promise<EventEntry[] | null> {
   const db = await open();
-  if (!db) return null;
+  if (typeof db === 'string') return null;
   try {
     const tx = db.transaction(['games', 'gameEntries'], 'readonly');
     const order = await tx.objectStore('games').index('end').getAllKeys();
@@ -148,7 +157,7 @@ export async function loadArchive(): Promise<EventEntry[] | null> {
 /** Empties the archive. */
 export async function clearArchive(): Promise<void> {
   const db = await open();
-  if (!db) return;
+  if (typeof db === 'string') return;
   try {
     const tx = db.transaction(['games', 'gameEntries'], 'readwrite');
     void tx.objectStore('games').clear();

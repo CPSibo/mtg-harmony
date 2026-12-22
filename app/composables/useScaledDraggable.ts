@@ -13,6 +13,12 @@ interface UseBoardDraggableOptions {
   initialValue?: Position;
   /** The board's zoom; pointer movement is divided by it. */
   scale?: MaybeRefOrGetter<number>;
+  /**
+   * The board point under a screen point. With it, the element stays under
+   * the pointer when the board pans or zooms mid-drag (#341); without it, or
+   * while it's null, only `scale` counts.
+   */
+  boardPoint?: (screen: Position) => Position | null;
   /** Grid size in board pixels; 0 doesn't snap. */
   snapScale?: MaybeRefOrGetter<number>;
   /** Board pixels from the element's origin to the point that snaps to the
@@ -51,7 +57,8 @@ export function useBoardDraggable(
 
   // The gesture's state; only the handlers read it.
   let pointerId: number | null = null;
-  let startPointer: Position = { x: 0, y: 0 };
+  // Where on the element the pointer holds it, in board pixels.
+  let grab: Position = { x: 0, y: 0 };
   let start: Position = { x: 0, y: 0 };
   // How far the element can go, in board pixels. Measured when a drag
   // starts, not on every move: reading layout each move forces a layout.
@@ -63,6 +70,10 @@ export function useBoardDraggable(
     y.value = p.y;
   }, smoothing);
 
+  const boardPoint = (e: PointerEvent): Position => {
+    const p = { x: e.clientX, y: e.clientY };
+    return options.boardPoint?.(p) ?? { x: p.x / scale(), y: p.y / scale() };
+  };
   const clamp = (v: number, hi: number) => Math.min(Math.max(v, 0), hi);
   const snapTo = (v: number, grid: number, off: number) =>
     grid > 0 ? Math.round((v + off) / grid) * grid - off : v;
@@ -89,8 +100,9 @@ export function useBoardDraggable(
     // stopping the event: buttons on the stack still get their clicks.
     e.preventDefault();
     pointerId = e.pointerId;
-    startPointer = { x: e.clientX, y: e.clientY };
     start = { x: x.value, y: y.value };
+    const p = boardPoint(e);
+    grab = { x: p.x - start.x, y: p.y - start.y };
     measureBounds();
     offset = options.snapOffset?.() ?? { x: 0, y: 0 };
     follower.jump(start);
@@ -104,17 +116,10 @@ export function useBoardDraggable(
   function onMove(e: PointerEvent) {
     if (e.pointerId !== pointerId) return;
     e.preventDefault();
-    const p = { x: e.clientX, y: e.clientY };
-    const s = scale();
+    const p = boardPoint(e);
     follower.to({
-      x: clamp(
-        snapTo(start.x + (p.x - startPointer.x) / s, snap(), offset.x),
-        max.x,
-      ),
-      y: clamp(
-        snapTo(start.y + (p.y - startPointer.y) / s, snap(), offset.y),
-        max.y,
-      ),
+      x: clamp(snapTo(p.x - grab.x, snap(), offset.x), max.x),
+      y: clamp(snapTo(p.y - grab.y, snap(), offset.y), max.y),
     });
     options.onMove?.(e);
   }
