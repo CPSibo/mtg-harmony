@@ -47,6 +47,27 @@ describe('useBoardDraggable', () => {
     scope.stop();
   });
 
+  // #341: a wheel zoom mid-drag slid the card out from under the pointer.
+  it('stays under the pointer when the board zooms mid-drag', () => {
+    const view = { x: -200, y: -100, scale: 1 };
+    const { el, drag, scope } = setup({
+      scale: () => view.scale,
+      boardPoint: (p) => ({
+        x: (p.x - view.x) / view.scale,
+        y: (p.y - view.y) / view.scale,
+      }),
+    });
+    el.dispatchEvent(pointer('pointerdown', 10, 10));
+    const grab = { x: 210 - 100, y: 110 - 50 };
+    window.dispatchEvent(pointer('pointermove', 300, 200));
+    Object.assign(view, { x: -700, y: -400, scale: 2 });
+    window.dispatchEvent(pointer('pointermove', 302, 200));
+
+    expect(drag.x.value).toBeCloseTo((302 + 700) / 2 - grab.x);
+    expect(drag.y.value).toBeCloseTo((200 + 400) / 2 - grab.y);
+    scope.stop();
+  });
+
   it('moves by the pointer distance divided by the scale, then reports the end', () => {
     const onEnd = vi.fn();
     const { el, drag, scope } = setup({ scale: 2, onEnd });
