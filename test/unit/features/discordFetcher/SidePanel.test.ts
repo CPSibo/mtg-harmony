@@ -117,6 +117,23 @@ describe('SidePanel (#171)', () => {
     expect(useDiscordFetcherStore().card?.scryfallInfo.name).toBe('Bear 2');
   });
 
+  // #343: the open state is shared, so a leftover timer closed the next panel.
+  it('leaves no timer behind that closes the next panel', async () => {
+    await openPanel();
+    // The flip, and so the wait before closing, needs the panel fully open.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    buttonNamed('Next card').click();
+    await flushPromises();
+    buttonNamed('Cast to board').click();
+    await flushPromises();
+    expect(onDeckOpen.value).toBe(true);
+
+    unmountAll();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    expect(onDeckOpen.value).toBe(true);
+  });
+
   it('shows the next card after a cast from the palette, while closed', async () => {
     mountInApp(SidePanel);
     await flushPromises();
